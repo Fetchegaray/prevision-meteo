@@ -182,6 +182,8 @@ dialog::backdrop{background:rgba(5,15,25,.45)}
 .rtehead>div{display:grid;gap:2px}.rtehead b{font-family:var(--f-disp);font-size:1.2rem;font-weight:600}
 .rtehead .wide2{grid-column:1/-1}
 .wpt tr.start td{color:var(--muted)}
+#vyStrip .arr{box-shadow:inset 3px 0 0 var(--ink)}
+tr.req td{border-bottom:2px solid var(--ink)}
 .navgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .navgrid div{background:var(--bg);border-radius:6px;padding:8px 10px;display:grid;gap:0}
 .navgrid b{font-family:var(--f-disp);font-size:1.9rem;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -386,6 +388,26 @@ dialog::backdrop{background:rgba(5,15,25,.45)}
     </div>
     <p class="note">Cada fila es el tramo que llega a ese waypoint, como en OpenCPN. Marcación °T (carta): rumbo verdadero del tramo tomado de la carta. Vacía = se usa la marcación calculada (loxodrómica, como en la carta Mercator y en OpenCPN). Velocidad: elegí «General» (una sola para toda la ruta) o «Individual por tramo»; en modo individual, un tramo vacío usa la general. Sin velocidad se muestran distancias y marcaciones, pero no TEC, ETA ni pronóstico por hora de paso. TEC: tiempo estimado del tramo. Latitud y longitud aceptan 38° 02.4' S o -38.04.</p>
   </div>
+</section>
+<section aria-labelledby="h-voy">
+  <h2 id="h-voy">Zarpada y ventana meteorológica</h2>
+  <div class="panel stack">
+    <div class="thr">
+      <label for="vyDep">Zarpada<input type="datetime-local" id="vyDep"></label>
+      <label for="vyReq">Ventana requerida (h, opcional)<input type="number" id="vyReq" min="1" max="384" step="1" placeholder="ej. 72"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="vyFind">Buscar primera zarpada que cumpla</button></div>
+    </div>
+    <div class="verdict" id="vyVerdict"><b>—</b><span class="muted">Cargá la derrota y la zarpada.</span></div>
+    <div class="inst" id="vyStats"></div>
+    <div><div class="strip" id="vyStrip"></div><div class="daylbls" id="vyLbls"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--go)"></i>Apto</span><span><i style="background:var(--warn)"></i>Marginal</span><span><i style="background:var(--stop)"></i>No apto</span><span><i style="background:var(--line)"></i>Sin pronóstico</span><span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--muted) 3px 5px)"></i>Noche</span><span><i style="background:var(--ink)"></i>Arribo</span></div></div>
+    <canvas id="vyChart" aria-label="Viento y ola durante la travesía"></canvas>
+    <p class="note">Con la zarpada y las velocidades de la planilla, la app ubica al buque hora por hora sobre la derrota y toma el pronóstico ponderado de ese lugar y esa hora. Ventana requerida: horas seguidas desde la zarpada que tienen que estar dentro de los límites del perfil elegido; si supera la duración de la travesía, el resto se evalúa en el destino. Si la dejás vacía se evalúa solo la travesía.</p>
+  </div>
+  <details class="panel" id="vyLogBox" open>
+    <summary>Bitácora prevista hora por hora</summary>
+    <div class="tbl"><table><thead><tr><th>Hora</th><th>+h</th><th>Posición</th><th>Milla</th><th>Rumbo</th><th>Viento</th><th>Recibido</th><th>Ráfaga</th><th>Hs</th><th>Tp</th><th>Ola por</th><th>Lluvia</th><th>Visib.</th><th>Confianza</th><th>Estado</th></tr></thead><tbody id="vyBody"></tbody></table></div>
+  </details>
 </section>
 <section aria-labelledby="h-dep">
   <h2 id="h-dep">Mejor hora de salida</h2>
@@ -716,7 +738,7 @@ const EXTRA=[{id:"metno",name:"MET Norway",org:"Instituto Meteorológico de Noru
 const W3={id:"ww3",name:"NOAA WaveWatch III",w:1.0};
 const SERVICES=[{k:"om",name:"Open-Meteo",det:"7 modelos meteorológicos"},{k:"mar",name:"Open-Meteo Marine",det:"olas, corriente y marea"},{k:"metno",name:"MET Norway",det:"viento, ráfagas, lluvia, niebla"},{k:"gfs",name:"NOAA GFS",det:"viento y lluvia"},{k:"ww3",name:"NOAA WaveWatch III",det:"olas"}];
 function wOf(id,per){const m=MODELS.find(x=>x.id===id);if(m)return m.w;if(id==="metno")return per.ecmwf_ifs025?0.6:1.2;if(id==="noaagfs")return per.gfs_seamless?0.5:1.0;return 1;}
-function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const t=legsInfo().tt;if(t)end+=t*36e5;}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
+function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const t=legsInfo().tt;if(t)end+=t*36e5;const d=S.route.dep||n;end=Math.max(end,d+Math.max(t||0,num(S.route.reqH)||0)*36e5+36e5);}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
 const memCache={};const CACHE_KEY="prevnaval-ultimo2";
 function why(msg){msg=String(msg||"");
   if(/overload/i.test(msg))return {t:"Open-Meteo está saturado en este momento; se usan los otros servicios y se reintenta en 5 minutos.",retry:5*60e3};
@@ -1253,6 +1275,52 @@ function passRows(dep){
 }
 function depScore(rows){if(rows.some(r=>r.na))return null;const L0=P();const s=Math.max(...rows.map(r=>r.st.s)),night=rows.some(r=>r.st.night);
   const sev=Math.max(...rows.map(r=>Math.max((r.wind||0)/L0.wind,(r.gust||0)/L0.gust,(r.hs||0)/L0.wave)));return {s:night&&s<2?2:s,sev,night:night&&s<2};}
+// ---------- Travesía desde una zarpada ----------
+function voyageRows(dep,H){
+  const {legs,tt}=legsInfo();if(tt==null||!D)return null;const smp=D.L.map(x=>x.loc);const hours=Math.ceil(Math.max(tt,H||0));const rows=[];
+  for(let h=0;h<=hours;h++){const t=dep+h*36e5;let pos,dist,course,dest=false;
+    if(h<=tt){const L=legs.find(l=>h>=l.t0&&h<=l.t0+l.dt+1e-9)||legs[legs.length-1];const fr=L.dt?clamp((h-L.t0)/L.dt,0,1):1;pos=interp(L.a,L.b,fr);dist=L.s+fr*L.d;course=L.c;}
+    else{const w=S.route.wps;pos=w[w.length-1];dist=legs.length?legs[legs.length-1].s+legs[legs.length-1].d:0;course=null;dest=true;}
+    let li=0,bd=1e9;smp.forEach((sp,k)=>{const d=Math.abs(sp.dist-dist);if(d<bd){bd=d;li=k;}});
+    const i=idxAt(t);if(i==null){rows.push({h,ms:t,pos,dist,course,dest,na:true,st:{s:2,p:{},night:false,ok:false}});continue;}
+    const e=ens(D.L[li],i);Object.assign(e,{h,ms:t,i,pos,dist,course,dest,day:sunUp(t,pos.lat,pos.lon)});e.st=evalRow(e,false);rows.push(e);}
+  return {rows,tt,hours};
+}
+function reqCheck(rows,H){const lim=H||Math.ceil(rows.length-1);let fail=null;for(const r of rows){if(r.h>=lim)break;if(r.na){fail={r,na:true};break;}if(!r.st.ok){fail={r};break;}}return {lim,fail,ok:!fail};}
+function renderVoyage(){
+  if(!D||S.mode!=="route")return;const LI=legsInfo();
+  $("vyDep").value=toLocalInput(S.route.dep||nowHour());$("vyReq").value=S.route.reqH??"";
+  if(LI.tt==null){$("vyVerdict").className="verdict";$("vyVerdict").innerHTML="<b>Falta la velocidad</b><span>Cargá la velocidad general o la de cada tramo en la planilla de derrota.</span>";["vyStats","vyStrip","vyLbls","vyBody"].forEach(id=>$(id).innerHTML="");return;}
+  const dep=S.route.dep||nowHour(),H=num(S.route.reqH),V=voyageRows(dep,H);if(!V)return;const rows=V.rows,L0=P();
+  const voy=rows.filter(r=>!r.dest&&!r.na),arr=dep+V.tt*36e5;
+  const ck=reqCheck(rows,H||Math.ceil(V.tt)+1);
+  const mx=k=>voy.length?Math.max(...voy.map(r=>r[k]||0)):null;
+  const v=$("vyVerdict"),reason=f2=>f2.na?"no hay pronóstico disponible para esa hora (más allá del alcance de los modelos)":"excede "+(whyTxt(f2.r.st)||"horario de luz");
+  if(ck.ok){v.className="verdict "+(rows.slice(0,ck.lim).some(r=>r.st.s===1)?"warn":"go");v.innerHTML=`<b>${H?`Cumple la ventana de ${H} h`:"Travesía dentro de límites"}</b><span>Zarpada ${when(dep)} · arribo ${when(arr)} (${fmtTEC(V.tt)}) · perfil «${esc(L0.name)}». ${rows.slice(0,ck.lim).some(r=>r.st.s===1)?"Hay horas marginales (≥ 80 % de algún límite).":""}</span>`;}
+  else{const r=ck.fail.r;v.className="verdict "+(ck.fail.na?"":"stop");v.innerHTML=`<b>${H?`No cumple la ventana de ${H} h`:"La travesía sale de límites"}</b><span>Se corta a las ${r.h} h de la zarpada (${when(r.ms)}) ${r.dest?"en destino":`en la milla ${f(r.dist)} (${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)})`}: ${reason(ck.fail)}. Ventana disponible: ${r.h} h.</span>`;}
+  const cnt=[0,1,2].map(sv=>voy.filter(r=>r.st.s===sv).length);
+  $("vyStats").innerHTML=[["Arribo",when(arr),fmtTEC(V.tt)],["Viento máx. en ruta",f(mx("wind"))+" kn","ráfaga "+f(mx("gust"))+" kn"],["Ola máx. en ruta",f(mx("hs"),1)+" m","Tp "+f(mx("tp"))+" s"],["Horas de navegación",`${cnt[0]} aptas`,`${cnt[1]} marginales · ${cnt[2]} no aptas`]].map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b class="mono" style="font-size:1.25rem">${x[1]}</b><span class="muted">${x[2]}</span></div>`).join("");
+  const arrH=Math.round(V.tt);
+  stripInto("vyStrip","vyLbls",rows.map(r=>({cls:r.na?"na":CL[r.st.s],nt:r.day===0,ms:r.ms,tip:`+${r.h} h · ${when(r.ms)} · ${r.dest?"en destino":"milla "+f(r.dist)} · ${r.na?"sin pronóstico":TX[r.st.s]+" · "+f(r.wind)+"/"+f(r.gust)+" kn · "+f(r.hs,1)+" m"}`})),null);
+  const cells=$("vyStrip").children;if(cells[arrH])cells[arrH].classList.add("arr");
+  drawMain($("vyChart"),rows.filter(r=>!r.na));
+  const cls=(x,l)=>{const q=lvl(x,l);return q===2?"bad":q===1?"mid":"";};
+  let html="",ld="";
+  rows.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
+    const req=H&&r.h===H-1?" req":"";
+    if(r.na){html+=`<tr class="${req.trim()}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt">${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td colspan="11" class="txt muted">Sin pronóstico disponible para esta hora</td></tr>`;return;}
+    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.dest?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.dest?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`;});
+  $("vyBody").innerHTML=html;
+}
+function findDeparture(){
+  if(!D)return;const LI=legsInfo();if(LI.tt==null){$("vyVerdict").innerHTML="<b>Falta la velocidad</b><span>Cargá la velocidad en la planilla.</span>";return;}
+  const H=num(S.route.reqH)||Math.ceil(LI.tt)+1,start=Math.max(nowHour(),S.route.dep||nowHour()),end=D.ms[D.n-1]-H*36e5;
+  for(let t=start;t<=end;t+=36e5){const V=voyageRows(t,H);if(reqCheck(V.rows,H).ok){S.route.dep=t;save();renderRouteEd();render();$("vyVerdict").scrollIntoView({block:"nearest"});return;}}
+  $("vyVerdict").className="verdict stop";$("vyVerdict").innerHTML=`<b>Sin zarpada posible</b><span>Desde ${when(start)} y dentro del alcance del pronóstico (hasta ${when(D.ms[D.n-1])}) no hay ninguna zarpada con ${H} h seguidas dentro de los límites del perfil «${esc(P().name)}».</span>`;
+}
+$("vyDep").addEventListener("change",()=>{S.route.dep=fromLocalInput($("vyDep").value);save();renderRouteEd();if(D)render();});
+$("vyReq").addEventListener("change",()=>{const v=$("vyReq").value;S.route.reqH=v===""?null:Math.max(1,Math.round(+v));save();if(D)render();});
+$("vyFind").addEventListener("click",findDeparture);
 function renderRoute(){
   const smp=D.L.map(x=>x.loc);if(smp.length<2)return;const L0=P();const LI=legsInfo();
   if(LI.tt==null){$("verdict").className="verdict";$("verdict").innerHTML=`<b>Falta la velocidad</b><span>Para calcular horas de paso y el pronóstico por tramo cargá la velocidad general o la de ${LI.missing.length===1?"el tramo "+LI.missing[0]:"los tramos "+LI.missing.join(", ")}.</span>`;$("depStrip").innerHTML="";$("depLbls").innerHTML="";$("depList").innerHTML="";$("rBody").innerHTML="";colorSamples(null);renderRoutePoint();return;}
@@ -1261,6 +1329,7 @@ function renderRoute(){
   const deps=[];for(let t=a;t<=b&&deps.length<400;t+=36e5)deps.push(t);
   const evals=deps.map(t=>({t,sc:depScore(passRows(t))}));
   if(!S.route.dep||S.route.dep<nowHour())S.route.dep=a;
+  if(S.route.dep>a+(deps.length-1)*36e5){/* zarpada fuera de la ventana: la franja de salidas no la marca */}
   const selK=Math.round((S.route.dep-a)/36e5);
   stripInto("depStrip","depLbls",evals.map((x,k)=>({cls:x.sc?CL[x.sc.s]:"na",nt:false,ms:x.t,i:k,tip:`Salida ${when(x.t)} · `+(x.sc?(x.sc.night?"llega o pasa de noche":TX[x.sc.s]):"sin pronóstico para todo el viaje")})),selK);
   const good=evals.filter(x=>x.sc&&x.sc.s<2);const firstOk=good[0];
@@ -1282,6 +1351,7 @@ function renderRoute(){
   $("rBody").innerHTML=rows.map((r,k)=>r.na?`<tr><td class="txt">${esc(r.s.name||"Punto "+(k+1))}</td><td>${f(r.s.dist,1)}</td><td>${when(r.eta)}</td><td colspan="11" class="txt muted">Fuera del pronóstico disponible</td></tr>`:
     `<tr class="${r.day===0?"night":""}"><td class="txt">${esc(r.s.name||"Punto "+(k+1))}</td><td>${f(r.s.dist,1)}</td><td>${when(r.eta)}</td><td>${f(r.s.course)}°</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${relSector(r.dir,r.s.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${relSector(r.wd,r.s.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`).join("");
   drawRoute($("rChart"),rows);
+  renderVoyage();
   // por punto
   const sel=$("rPtSel"),prev=sel.value;
   sel.innerHTML=smp.map((s,k)=>`<option value="${k}">${esc((s.name||"Punto "+(k+1))+" · milla "+f(s.dist))}</option>`).join("");if(prev&&+prev<smp.length)sel.value=prev;
@@ -1612,6 +1682,8 @@ const SECS=[
   {id:"subgraf",label:"Gráfico de corriente y visibilidad",modes:["point"],chart:"chart2"},
   {id:"wps",label:"Planilla de derrota (waypoints)",modes:["route","nav"]},
   {id:"salidas",label:"Mejor hora de salida",modes:["route"]},
+  {id:"voy",label:"Zarpada y ventana meteorológica (bitácora prevista)",modes:["route"]},
+  {id:"vygraf",label:"Gráfico de la travesía",modes:["route"],chart:"vyChart"},
   {id:"tramos",label:"Tramos por hora de paso",modes:["route"]},
   {id:"rgraf",label:"Gráfico a lo largo de la ruta",modes:["route"],chart:"rChart"},
   {id:"limites",label:"Límites del perfil",modes:["point","route"]}];
@@ -1638,6 +1710,7 @@ function blocks(ids){const out=[],w=win(),L0=P();
     else if(id==="wps"){out.push({t:T,kv:wpHead()});out.push({t:"Waypoints",tbl:wpData(),sheet:"Planilla de derrota"});}
     else if(id==="salidas")out.push({t:T,list:[...$("depList").querySelectorAll("li")].map(li=>[...li.children].filter(c=>c.tagName!=="BUTTON").map(txt).filter(Boolean).join(" · ")||txt(li))});
     else if(id==="tramos")out.push({t:T,tbl:domTable("rBody")});
+    else if(id==="voy"){out.push({t:"Zarpada y ventana meteorológica",kv:[["Zarpada",when(S.route.dep||nowHour())],["Ventana requerida",num(S.route.reqH)?S.route.reqH+" h":"solo la travesía"],["Resultado",[...$("vyVerdict").children].map(txt).join(" — ")]].concat([...$("vyStats").children].map(c=>[txt(c.children[0]),[...c.children].slice(1).map(txt).join(" · ")]))});out.push({t:"Bitácora prevista hora por hora",tbl:domTable("vyBody")});}
     else if(id==="limites")out.push({t:T+" · "+L0.name,kv:[["Viento máx.",L0.wind+" kn"],["Ráfaga máx.",L0.gust+" kn"],["Hs máx.",L0.wave+" m"],["Lluvia máx.",L0.rain+" mm/h"],["Visibilidad mín.",L0.fog+" nm"],["Solo horas de luz",L0.day?"Sí":"No"]]});
     else if(sec.chart)out.push({t:T,chart:sec.chart});});
   return out;}

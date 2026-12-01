@@ -234,6 +234,7 @@ dialog::backdrop{background:rgba(5,15,25,.45)}
   </div>
 </div>
 
+<div class="lt-warn" id="staleWarn" hidden><b>Sin actualizar</b><span id="staleTxt"></span></div>
 <div class="lt-warn" id="ltWarn" hidden><b>Menos exacto</b><span id="ltTxt"></span></div>
 
 <!-- Planificador -->
@@ -696,8 +697,8 @@ function legsInfo(){
 }
 function routeSamples(){
   const w=S.route.wps;if(w.length<2)return [];const {legs,tot}=legsInfo();
-  const n=clamp(Math.ceil(tot/12)+1,2,20),cuts=new Set();for(let k=0;k<n;k++)cuts.add(+(tot*k/(n-1)).toFixed(6));legs.forEach(l=>{cuts.add(+l.s.toFixed(6));});
-  let ds=[...cuts].sort((a,b)=>a-b);if(ds.length>24){const k=ds.length-1;ds=[...new Set(Array.from({length:24},(_,i)=>ds[Math.round(i*k/23)]))];}const out=[];
+  const n=clamp(Math.ceil(tot/20)+1,2,10),cuts=new Set();for(let k=0;k<n;k++)cuts.add(+(tot*k/(n-1)).toFixed(6));legs.forEach(l=>{cuts.add(+l.s.toFixed(6));});
+  let ds=[...cuts].sort((a,b)=>a-b);if(ds.length>14){const k=ds.length-1;ds=[...new Set(Array.from({length:14},(_,i)=>ds[Math.round(i*k/13)]))];}const out=[];
   ds.forEach(s=>{let L=legs.find(l=>s<l.s+l.d-1e-9)||legs[legs.length-1];const t=L.d?(s-L.s)/L.d:0;const p=interp(L.a,L.b,clamp(t,0,1));
     const wi=Math.abs(s-L.s)<1e-6?L.i:Math.abs(s-(L.s+L.d))<1e-6?L.i+1:-1;
     out.push({lat:p.lat,lon:p.lon,dist:s,course:L.c,tOff:L.t0!=null&&L.v?L.t0+(s-L.s)/L.v:null,name:wi>=0?(w[wi].name||("WP "+(wi+1))):""});});
@@ -708,23 +709,53 @@ function locations(){return S.mode==="route"?routeSamples():S.mode==="nav"?[]:[{
 // ======================= Descarga =======================
 let D=null,loading=false,nextTimer=null,nextAt=null,srcState={};
 const norm=r=>Array.isArray(r)?r:[r];
+// Open-Meteo gratuito limita consultas por minuto, hora y día por conexión; una consulta con varios
+// puntos, más de 10 variables o más de 2 semanas cuenta como varias. Por eso: modelos agrupados en una
+// sola consulta, solo los días necesarios, caché de 20 min y últimos datos buenos guardados.
+function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const t=legsInfo().tt;if(t)end+=t*36e5;}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
+const memCache={};const CACHE_KEY="prevnaval-ultimo";
+function why(msg){msg=String(msg||"");
+  if(/429/.test(msg)||/limit exceeded/i.test(msg)){if(/minut/i.test(msg))return {t:"Open-Meteo limitó las consultas por minuto desde tu conexión. Se reintenta solo en un minuto.",retry:65e3};
+    if(/hour/i.test(msg))return {t:"Open-Meteo limitó las consultas de esta hora desde tu conexión (plan gratuito). Se reintenta en la próxima hora.",retry:null};
+    if(/da(y|ily)/i.test(msg))return {t:"Se agotó el cupo diario gratuito de Open-Meteo para tu conexión; se renueva mañana.",retry:null};
+    return {t:"Open-Meteo limitó las consultas desde tu conexión. Se reintenta en unos minutos.",retry:5*60e3};}
+  if(/failed to fetch|networkerror|load failed/i.test(msg))return {t:"No hubo respuesta de Open-Meteo: puede ser un corte momentáneo del servicio o de tu conexión. Se reintenta en 2 minutos.",retry:120e3};
+  if(/^5\d\d/.test(msg))return {t:"Open-Meteo tuvo un error interno ("+msg+"). Se reintenta en 2 minutos.",retry:120e3};
+  return {t:"Open-Meteo respondió: "+msg,retry:null};}
 async function fetchAll(locs){
+  const fd=daysNeeded();
   const la=locs.map(l=>l.lat.toFixed(4)).join(","),lo=locs.map(l=>l.lon.toFixed(4)).join(",");
-  const base=`latitude=${la}&longitude=${lo}&timezone=GMT&past_days=3&forecast_days=16`;
+  const key=la+"|"+lo+"|"+fd;
+  const mc=memCache[key];if(mc&&Date.now()-mc.at<20*60e3){srcState=mc.src;return mc.raw;}
+  const base=`latitude=${la}&longitude=${lo}&timezone=GMT&past_days=3&forecast_days=${fd}`;
   const W="https://api.open-meteo.com/v1/forecast?",M="https://marine-api.open-meteo.com/v1/marine?";
-  const jobs=[];
-  jobs.push(j(W+base+"&wind_speed_unit=kn&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,precipitation_probability,is_day,temperature_2m,visibility").then(r=>({k:"bm",r})));
-  MODELS.forEach(m=>jobs.push(j(W+base+`&wind_speed_unit=kn&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&models=${m.id}`).then(r=>({k:"m:"+m.id,r}))));
   const mv="wave_height,wave_direction,wave_period,wind_wave_height,swell_wave_height,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl";
-  jobs.push(j(M+base+"&hourly="+mv).then(r=>({k:"mar",r})));
-  WAVES.forEach(m=>jobs.push(j(M+base+`&hourly=wave_height&models=${m.id}`).then(r=>({k:"w:"+m.id,r}))));
-  const res=await Promise.allSettled(jobs);const out={};srcState={};
-  const keys=["bm",...MODELS.map(m=>"m:"+m.id),"mar",...WAVES.map(m=>"w:"+m.id)];
-  res.forEach((x,i)=>{const k=keys[i];if(x.status==="fulfilled"){out[k]=norm(x.value.r);srcState[k]={ok:true};}else srcState[k]={ok:false,msg:x.reason&&x.reason.message};});
+  const wv="wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation";
+  const out={};srcState={};
+  const [bm,mod,mar,wav]=await Promise.allSettled([
+    j(W+base+"&wind_speed_unit=kn&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,precipitation_probability,is_day,temperature_2m,visibility"),
+    j(W+base+`&wind_speed_unit=kn&hourly=${wv}&models=${MODELS.map(m=>m.id).join(",")}`),
+    j(M+base+"&hourly="+mv),
+    j(M+base+`&hourly=wave_height&models=${WAVES.map(m=>m.id).join(",")}`)]);
+  if(bm.status==="fulfilled"){out.bm=norm(bm.value);srcState.bm={ok:true};}else{srcState.bm={ok:false,msg:bm.reason.message};}
+  const has=(arr,k)=>arr&&arr.some(o=>o.hourly&&o.hourly[k]&&o.hourly[k].some(v=>v!=null));
+  // modelos meteorológicos: una sola consulta; si falla, uno por uno (sin repetir si ya se agotó el cupo)
+  if(mod.status==="fulfilled"){const r=norm(mod.value);MODELS.forEach(m=>{const ok=has(r,"wind_speed_10m_"+m.id);if(ok)out["m:"+m.id]=r;srcState["m:"+m.id]=ok?{ok:true}:{ok:false,msg:"sin datos para este lugar o plazo"};});}
+  else if(!/429/.test(mod.reason.message)){const rs=await Promise.allSettled(MODELS.map(m=>j(W+base+`&wind_speed_unit=kn&hourly=${wv}&models=${m.id}`)));
+    rs.forEach((x,i)=>{const id=MODELS[i].id;if(x.status==="fulfilled"){out["m:"+id]=norm(x.value);srcState["m:"+id]={ok:true};}else srcState["m:"+id]={ok:false,msg:x.reason.message};});}
+  else MODELS.forEach(m=>srcState["m:"+m.id]={ok:false,msg:mod.reason.message});
+  if(mar.status==="fulfilled"){out.mar=norm(mar.value);srcState.mar={ok:true};}else srcState.mar={ok:false,msg:mar.reason.message};
+  if(wav.status==="fulfilled"){const r=norm(wav.value);WAVES.forEach(m=>{const ok=has(r,"wave_height_"+m.id);if(ok)out["w:"+m.id]=r;srcState["w:"+m.id]=ok?{ok:true}:{ok:false,msg:"sin datos para este lugar"};});}
+  else if(!/429/.test(wav.reason.message)){const rs=await Promise.allSettled(WAVES.map(m=>j(M+base+`&hourly=wave_height&models=${m.id}`)));
+    rs.forEach((x,i)=>{const id=WAVES[i].id;if(x.status==="fulfilled"){out["w:"+id]=norm(x.value);srcState["w:"+id]={ok:true};}else srcState["w:"+id]={ok:false,msg:x.reason.message};});}
+  else WAVES.forEach(m=>srcState["w:"+m.id]={ok:false,msg:wav.reason.message});
   // celdas costeras sin oleaje: reintentar eligiendo la celda de mar más cercana
   if(out.mar&&out.mar.some(o=>!o.hourly||!o.hourly.wave_height||o.hourly.wave_height.every(v=>v==null))){
     try{const r2=norm(await j(M+base+"&cell_selection=sea&hourly="+mv));r2.forEach((o,i)=>{const a=out.mar[i];if(!a||!a.hourly||a.hourly.wave_height.every(v=>v==null))out.mar[i]=Object.assign(o,{_shift:true});});}catch(e){}
   }
+  if(!out.bm){const e=new Error(srcState.bm.msg);e.key=key;throw e;}
+  out._fd=fd;memCache[key]={at:Date.now(),raw:out,src:srcState};
+  try{const txt=JSON.stringify({key,at:Date.now(),raw:out,src:srcState});if(txt.length<2.5e6)localStorage.setItem(CACHE_KEY,txt);}catch(e){}
   return out;
 }
 const pick=(H,k,id)=>H?(H[k]||H[k+"_"+id]||null):null;
@@ -1035,9 +1066,17 @@ async function reload(){
   const locs=locations();const my=++reqId;
   if(!locs.length){D=null;$("verdict").className="verdict";$("verdict").innerHTML="<b>Sin ruta</b><span>Agregá al menos dos waypoints tocando el mapa o con el buscador.</span>";colorSamples(null);return;}
   loading=true;$("refresh").disabled=true;$("refresh").textContent="Actualizando…";
-  try{const raw=await fetchAll(locs);if(my!==reqId)return;D=build(raw,locs);D.mode=S.mode;render();loadSat();}
-  catch(e){if(my!==reqId)return;$("errs").textContent="No se pudo consultar el pronóstico: "+e.message+". Revisá la conexión y tocá «Actualizar ahora».";if(!D){$("verdict").className="verdict stop";$("verdict").innerHTML="<b>Sin datos</b><span>No se pudo consultar el pronóstico. Revisá la conexión a internet.</span>";}}
-  finally{if(my===reqId){loading=false;$("refresh").disabled=false;$("refresh").textContent="Actualizar ahora";schedule();}}
+  let retry=null;
+  try{const raw=await fetchAll(locs);if(my!==reqId)return;D=build(raw,locs);D.fd=raw._fd;D.mode=S.mode;D.stale=null;render();loadSat();}
+  catch(e){if(my!==reqId)return;const w2=why(e.message);retry=w2.retry;
+    let used=false;
+    if(!D||D.mode!==S.mode){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");const la=locs.map(l=>l.lat.toFixed(4)).join(","),lo=locs.map(l=>l.lon.toFixed(4)).join(",");
+      if(c&&c.key.startsWith(la+"|"+lo+"|")&&Date.now()-c.at<36*36e5){srcState=c.src||{};D=build(c.raw,locs);D.at=c.at;D.fd=c.raw._fd;D.mode=S.mode;used=true;}}catch(_){}}
+    else used=true;
+    if(used&&D){D.stale=w2.t;render();}
+    else{$("verdict").className="verdict stop";$("verdict").innerHTML=`<b>Sin datos</b><span>${esc(w2.t)}</span>`;}
+    $("errs").textContent="No se pudo actualizar: "+w2.t+" (detalle: "+e.message+")";}
+  finally{if(my===reqId){loading=false;$("refresh").disabled=false;$("refresh").textContent="Actualizar ahora";schedule();if(retry){clearTimeout(nextTimer);nextAt=new Date(Date.now()+retry);$("nextAt").textContent=hhmm(nextAt.getTime());nextTimer=setTimeout(reload,retry);}}}
 }
 function schedule(){clearTimeout(nextTimer);const n=new Date();nextAt=new Date(n);nextAt.setMinutes(2,0,0);if(nextAt<=n)nextAt.setHours(nextAt.getHours()+1);$("nextAt").textContent=hhmm(nextAt.getTime());nextTimer=setTimeout(reload,nextAt-n);}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nextAt&&new Date()>nextAt)reload();});
@@ -1051,11 +1090,13 @@ function renderSrc(){
   const st=k=>srcState[k]||{ok:false};
   $("srcState").innerHTML=MODELS.map(m=>`<span class="${st("m:"+m.id).ok?"on":"off"}" title="${esc(st("m:"+m.id).msg||"")}">${m.name}</span>`).join("")+WAVES.map(m=>`<span class="${st("w:"+m.id).ok?"on":"off"}" title="${esc(st("w:"+m.id).msg||"")}">${m.name}</span>`).join("")+`<span class="${st("mar").ok?"on":"off"}">Corriente y marea (Mercator)</span>`;
   const bad=Object.keys(srcState).filter(k=>!srcState[k].ok);
-  $("errs").textContent=bad.length?`Fuentes sin respuesta en esta actualización: ${bad.length}. El cálculo usa las que respondieron.`:"";
+  if(!D||!D.stale)$("errs").textContent=bad.length?`Fuentes sin respuesta en esta actualización: ${bad.length}. El cálculo usa las que respondieron. (${bad.map(k=>k.replace(/^[mw]:/,"")+": "+(srcState[k].msg||"")).join(" · ")})`:"";
 }
 function render(){
   if(!D)return;
+  if(!loading&&!D.stale&&D.fd&&daysNeeded()>D.fd){reload();return;}
   $("updAt").textContent=new Date(D.at).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  $("staleWarn").hidden=!D.stale;if(D.stale)$("staleTxt").textContent=`Mostrando los datos de las ${hhmm(D.at)} del ${dayName(D.at)}. ${D.stale}`;
   const w=win(),long=(w.to-Math.max(w.from,nowHour()))/36e5>78;
   $("ltWarn").hidden=!long;
   $("ltTxt").textContent=`Ventana ${w.label}: más allá de 3 días la confianza baja (media hasta el día 6, baja después). Algunos modelos no llegan tan lejos: UKMO y ICON cubren unos 7 días, ARPEGE 4, GEM 10, JMA 11, ECMWF 15 y GFS 16. Sirve para planificar; confirmá con la ventana de 72 h antes de salir.`;

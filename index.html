@@ -1947,7 +1947,9 @@ async function startSession(tok,remember){
   $("authBar").hidden=true;$("authOut").hidden=false;syncStatus(SES.dirty?"Guardando…":"Sincronizado","go");
   renderAll();reload();if(SES.dirty)syncNow();}
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("authPw").value;if(!pw)return;$("authGo").disabled=true;$("authMsg").textContent="Descifrando…";
-  let tok;try{tok=await openToken(SES.vault,pw);}catch(err){$("authMsg").textContent="Contraseña incorrecta.";$("authGo").disabled=false;return;}
+  let tok=null;const t0=pw.trim(),vars=[...new Set([pw,t0,t0+" "," "+t0,t0+"\n"].flatMap(x=>[x,x.normalize("NFC"),x.normalize("NFD")]))];$("authMsg").textContent="Verificando…";
+  for(const x of vars){try{tok=await openToken(SES.vault,x);break;}catch(err){}}
+  if(!tok){$("authMsg").textContent=`Contraseña incorrecta (se recibieron ${[...pw].length} caracteres${/^\s|\s$/.test(pw)?", con espacios al principio o al final":""}).`;$("authGo").disabled=false;return;}
   try{await startSession(tok,$("authRem").checked);$("authPw").value="";}catch(err){SES.tok=null;$("authMsg").textContent="No se pudieron leer tus datos: "+err.message;syncStatus("Sin conexión con GitHub","stop");}
   $("authGo").disabled=false;});
 $("authSkip").addEventListener("click",()=>{$("authBar").hidden=true;});
@@ -1960,13 +1962,13 @@ $("accOpen").addEventListener("click",()=>{$("accMsg").textContent="";$("accOut"
 $("accClose").addEventListener("click",()=>{$("accTok").value="";$("accPw").value="";$("accPw2").value="";accTokTmp=null;$("accDlg").close();});
 $("accForm").addEventListener("submit",async e=>{e.preventDefault();const tok=$("accTok").value.trim(),pw=$("accPw").value,pw2=$("accPw2").value;
   if(!/^(github_pat_|ghp_)/.test(tok)){$("accMsg").textContent="Eso no parece un token de GitHub (empieza con github_pat_).";return;}
-  if(pw.length<14){$("accMsg").textContent="Usá una contraseña más larga: al menos 14 caracteres (una frase de varias palabras).";return;}
-  if(pw!==pw2){$("accMsg").textContent="Las contraseñas no coinciden.";return;}
+  if(pw.trim().length<14){$("accMsg").textContent="Usá una contraseña más larga: al menos 14 caracteres (una frase de varias palabras).";return;}
+  if(pw.trim().normalize("NFC")!==pw2.trim().normalize("NFC")){$("accMsg").textContent="Las contraseñas no coinciden.";return;}
   $("accGo").disabled=true;$("accMsg").textContent="Probando el acceso al repositorio…";
   try{const r=await fetch(`https://api.github.com/repos/${DATA_REPO}`,{headers:ghHdr(tok),cache:"no-store"});
     if(r.status===401)throw new Error("GitHub rechazó el token");if(r.status===404)throw new Error(`el token no tiene acceso a ${DATA_REPO}`);if(!r.ok)throw new Error("GitHub respondió "+r.status);
     const info=await r.json();if(info.permissions&&!info.permissions.push)throw new Error("el token puede leer pero no escribir: dale permiso Contents «Read and write»");
-    $("accMsg").textContent="Acceso correcto. Cifrando…";const v=await sealToken(tok,pw);accTokTmp=tok;
+    $("accMsg").textContent="Acceso correcto. Cifrando…";const v=await sealToken(tok,pw.trim().normalize("NFC"));accTokTmp=tok;
     $("accOut").value=JSON.stringify(v);$("accOut").hidden=false;$("accCopy").hidden=false;$("accUse").hidden=false;
     $("accMsg").textContent="Listo. Copiá el texto cifrado y pasámelo por el chat para incorporarlo a la app: sin tu contraseña es ilegible. Mientras tanto podés usarlo ya en este equipo.";}
   catch(err){$("accMsg").textContent="No se pudo: "+err.message+".";}

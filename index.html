@@ -214,9 +214,22 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <div class="upd">
     <div><div class="lbl">Actualizado</div><div class="mono" id="updAt">—</div></div>
     <div><div class="lbl">Próxima</div><div class="mono" id="nextAt">—</div></div>
+    <div><div class="lbl">Mis datos</div><div class="mono" id="syncSt">En este equipo</div></div>
     <button id="refresh" type="button">Actualizar ahora</button>
   </div>
 </header>
+
+<div class="panel noprint" id="authBar" hidden>
+  <form id="authForm" style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center">
+    <span><b>Tus datos privados</b> <span class="muted">buques, rutas, sondajes y lugares guardados en tu repositorio privado</span></span>
+    <label for="authPw" class="sr" style="position:absolute;left:-9999px">Contraseña</label>
+    <input type="password" id="authPw" placeholder="Contraseña" autocomplete="current-password" style="max-width:280px">
+    <button type="submit" id="authGo">Entrar</button>
+    <label class="chk" for="authRem"><input type="checkbox" id="authRem"> Recordar en este equipo</label>
+    <button type="button" class="ghost small" id="authSkip">Seguir sin mis datos</button>
+    <span class="note" id="authMsg" role="status"></span>
+  </form>
+</div>
 
 <!-- Barra de control -->
 <div class="panel ctrl noprint">
@@ -373,12 +386,14 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <div><span class="lbl">Para</span><b id="wpTo">—</b></div>
       <div><span class="lbl">Distancia</span><b id="wpDist" class="mono">—</b></div>
       <label for="wpSpeed">Velocidad general (kn, opcional)<input type="number" id="wpSpeed" min="0.1" step="0.1" placeholder="sin cargar"></label>
+      <label for="wpSpeedTow">Velocidad remolcando (kn, opcional)<input type="number" id="wpSpeedTow" min="0.1" step="0.1" placeholder="del buque"></label>
+      <label for="wpVessel">Buque<select id="wpVessel"></select></label>
       <label for="wpSpdMode">Velocidad por tramo<select id="wpSpdMode"><option value="gen">General para toda la ruta</option><option value="leg">Individual por tramo</option></select></label>
       <div><span class="lbl">En ruta</span><b id="wpTot" class="mono">—</b></div>
       <label for="wpDep">Partida<input type="datetime-local" id="wpDep"></label>
       <label for="wpUtc">Hora<select id="wpUtc"><option value="0">Hora local</option><option value="1">UTC</option></select></label>
     </div>
-    <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA / ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
+    <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th>Modo del tramo</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA</th><th>Detención en el WP</th><th>ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center" class="noprint">
       <button type="button" class="ghost small" id="wpAdd">Agregar waypoint</button>
       <label class="ghost small" for="wpImp" style="display:inline-flex;gap:6px;align-items:center;font-size:.82rem">Importar GPX / Excel / CSV <input type="file" id="wpImp" accept=".gpx,.xlsx,.xls,.csv" style="width:auto"></label>
@@ -408,6 +423,30 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <summary>Bitácora prevista hora por hora</summary>
     <div class="tbl"><table><thead><tr><th>Hora</th><th>+h</th><th>Posición</th><th>Milla</th><th>Rumbo</th><th>Viento</th><th>Recibido</th><th>Ráfaga</th><th>Hs</th><th>Tp</th><th>Ola por</th><th>Lluvia</th><th>Visib.</th><th>Confianza</th><th>Estado</th></tr></thead><tbody id="vyBody"></tbody></table></div>
   </details>
+</section>
+<section aria-labelledby="h-fuel">
+  <h2 id="h-fuel">Combustible de la operación</h2>
+  <div class="panel stack">
+    <div class="thr">
+      <label for="fuVessel">Buque<select id="fuVessel"></select></label>
+      <label for="fuRob">A bordo al zarpar<input type="number" id="fuRob" min="0" step="any" placeholder="según sondaje"></label>
+      <label for="fuRobU">Unidad<select id="fuRobU"><option value="L">litros</option><option value="m3">m³</option></select></label>
+      <label for="fuRes">Reserva mínima al llegar (%)<input type="number" id="fuRes" min="0" max="300" step="1"></label>
+      <label for="fuCur">Moneda<select id="fuCur"><option value="ARS">Pesos (ARS)</option><option value="USD">Dólares (USD)</option></select></label>
+      <label for="fuPrice">Precio por litro<input type="number" id="fuPrice" min="0" step="any" placeholder="opcional"></label>
+      <label class="chk" for="fuFac"><input type="checkbox" id="fuFac"> Aplicar ajuste del buque por sondajes</label>
+    </div>
+    <div class="thr">
+      <label class="chk" for="fuMet"><input type="checkbox" id="fuMet"> Ajuste por meteorología</label>
+      <label for="fuMetPct">Aumento del consumo de máquinas (%)<input type="number" id="fuMetPct" min="0" max="200" step="1"></label>
+      <label for="fuMetW">Viento de proa/amura desde (kn)<input type="number" id="fuMetW" min="0" step="1"></label>
+      <label for="fuMetH">Ola de proa/amura desde (m)<input type="number" id="fuMetH" min="0" step="0.1"></label>
+    </div>
+    <div class="verdict" id="fuVerdict"><b>—</b><span class="muted">Elegí el buque y cargá la derrota.</span></div>
+    <div class="inst" id="fuStats"></div>
+    <div class="tbl"><table><thead><tr><th>Etapa</th><th>Modo</th><th>Horas</th><th>Máquinas principales (L)</th><th>Generador (L)</th><th>Ajuste meteo (L)</th><th>Total (L)</th><th>Total (m³)</th><th>Costo</th></tr></thead><tbody id="fuBody"></tbody></table></div>
+    <p class="note">Navegando y remolcando: horas del tramo × (máquinas principales del modo + generador). Detenciones: horas × generador. El ajuste por meteorología suma el porcentaje al consumo de máquinas principales solo en las horas en que la bitácora prevista marca viento u ola de proa o amura por encima de los umbrales. El ajuste del buque multiplica todo por el factor que surge de los sondajes cargados en «Buques».</p>
+  </div>
 </section>
 <section aria-labelledby="h-dep">
   <h2 id="h-dep">Mejor hora de salida</h2>
@@ -549,11 +588,61 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
 </section>
 
+<section aria-labelledby="h-ves" id="secVes" class="noprint">
+  <h2 id="h-ves">Buques</h2>
+  <div class="panel stack">
+    <div class="tbl"><table><thead><tr><th>Buque</th><th>Tipo</th><th>Unidad</th><th>Generador</th><th>MP navegando</th><th>MP remolcando</th><th>Vel. navegando</th><th>Vel. remolcando</th><th>Ajuste por sondajes</th><th>Estado</th><th></th></tr></thead><tbody id="vsBody"></tbody></table></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button type="button" id="vsNew">Alta de buque</button><label class="chk" for="vsShowOff"><input type="checkbox" id="vsShowOff"> Mostrar buques dados de baja</label></div>
+  </div>
+  <div class="panel stack" id="vsLogPanel" hidden>
+    <h3 id="vsLogTitle">Sondajes y consumo real</h3>
+    <div class="cal-sum"><div><div class="lbl">Ajuste por sondajes</div><div class="big" id="vsFac">—</div></div><div class="muted" id="vsFacTxt" style="min-width:0;max-width:70ch">—</div></div>
+    <div id="vsSug"></div>
+    <form class="thr" id="lgForm">
+      <label for="lgKind">Registro<select id="lgKind"><option value="viaje">Por viaje</option><option value="parte">Parte diario</option></select></label>
+      <label for="lgD">Fecha (inicio)<input type="date" id="lgD" required></label>
+      <label for="lgD2">Fecha fin (viaje)<input type="date" id="lgD2"></label>
+      <label for="lgU">Unidad del sondaje<select id="lgU"><option value="L">litros</option><option value="m3">m³</option></select></label>
+      <label for="lgA">A bordo al inicio<input type="number" id="lgA" min="0" step="any" required></label>
+      <label for="lgB">A bordo al final<input type="number" id="lgB" min="0" step="any" required></label>
+      <label for="lgLoad">Carga recibida en el período<input type="number" id="lgLoad" min="0" step="any" placeholder="0"></label>
+      <label for="lgN">Horas navegando<input type="number" id="lgN" min="0" step="0.5" placeholder="0"></label>
+      <label for="lgT">Horas remolcando<input type="number" id="lgT" min="0" step="0.5" placeholder="0"></label>
+      <label for="lgS">Horas detenido (solo generador)<input type="number" id="lgS" min="0" step="0.5" placeholder="0"></label>
+      <label for="lgNote">Nota<input type="text" id="lgNote" maxlength="100" placeholder="p. ej. remolque Poseidon"></label>
+      <button type="submit">Agregar registro</button>
+    </form>
+    <div class="note" id="lgMsg" role="status"></div>
+    <div class="tbl"><table><thead><tr><th>Fecha</th><th>Registro</th><th>Consumo real (L)</th><th>Estimado (L)</th><th>Real / estimado</th><th>H. navegando</th><th>H. remolcando</th><th>H. detenido</th><th>Nota</th><th></th></tr></thead><tbody id="lgBody"></tbody></table></div>
+    <p class="note">Consumo real = a bordo al inicio + carga recibida − a bordo al final. Estimado = horas de cada modo × consumos cargados en la ficha. El ajuste es la mediana de real / estimado. Con al menos 3 registros que mezclen modos (por ejemplo días de remolque, de navegación y de fondeo) la app calcula además los consumos sugeridos de cada modo; vos decidís si los adoptás.</p>
+  </div>
+  <dialog id="vsDlg" aria-labelledby="vsDlgH">
+    <h2 id="vsDlgH">Alta de buque</h2>
+    <form id="vsForm" class="thr" style="margin-top:12px">
+      <label for="vsName">Nombre<input type="text" id="vsName" required maxlength="60"></label>
+      <label for="vsType">Tipo<select id="vsType"><option>ASD</option><option>Convencional</option><option>Otro</option></select></label>
+      <label for="vsMmsi">Matrícula o MMSI (opcional)<input type="text" id="vsMmsi" maxlength="30"></label>
+      <label for="vsUnit">Unidad de consumo<select id="vsUnit"><option value="L">L/h</option><option value="m3">m³/h</option></select></label>
+      <label for="vsGen">Generador<input type="number" id="vsGen" min="0" step="any" required></label>
+      <label for="vsMpN">Máquinas principales navegando<input type="number" id="vsMpN" min="0" step="any"></label>
+      <label for="vsMpT">Máquinas principales remolcando<input type="number" id="vsMpT" min="0" step="any"></label>
+      <label for="vsVN">Velocidad típica navegando (kn)<input type="number" id="vsVN" min="0" step="0.1"></label>
+      <label for="vsVT">Velocidad típica remolcando (kn)<input type="number" id="vsVT" min="0" step="0.1"></label>
+      <label for="vsNotes">Notas<input type="text" id="vsNotes" maxlength="120"></label>
+      <label class="chk" for="vsActive"><input type="checkbox" id="vsActive" checked> Activo</label>
+    </form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" id="vsSave">Guardar</button><button type="button" class="ghost" id="vsCancel">Cancelar</button><button type="button" class="ghost" id="vsDel" hidden>Eliminar buque</button></div>
+    <p class="note" id="vsMsg" role="status"></p>
+  </dialog>
+</section>
+
 <section class="noprint" aria-labelledby="h-cfg">
   <h2 id="h-cfg">Datos guardados</h2>
   <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <button type="button" class="ghost" id="expBtn">Exportar configuración</button>
     <label class="ghost" for="impFile" style="display:inline-flex"><span class="lbl" style="margin-right:8px">Importar</span><input type="file" id="impFile" accept="application/json,.json" style="width:auto"></label>
+    <button type="button" class="ghost" id="accOpen">Configurar acceso</button>
+    <button type="button" class="ghost" id="authOut" hidden>Cerrar sesión</button>
     <span class="note" id="cfgMsg">Lugares, perfiles, límites y observaciones se guardan en este navegador. Exportá el archivo para pasarlo a otro equipo o celular.</span>
   </div>
   <p class="err" id="errs"></p>
@@ -561,6 +650,19 @@ tr.req td{border-bottom:2px solid var(--ink)}
 
 </div>
 
+<dialog id="accDlg" aria-labelledby="accH">
+  <h2 id="accH">Configurar acceso</h2>
+  <p class="note">Pegá el token de GitHub del repositorio privado y elegí tu contraseña. El token se cifra con la contraseña <b>en este equipo</b> y no se envía a ningún lado: la app solo prueba que tenga acceso al repositorio.</p>
+  <form id="accForm" class="stack" style="margin-top:10px">
+    <label for="accTok" class="lbl">Token de GitHub<input type="password" id="accTok" autocomplete="off" placeholder="github_pat_…"></label>
+    <label for="accPw" class="lbl">Contraseña (una frase larga)<input type="password" id="accPw" autocomplete="new-password"></label>
+    <label for="accPw2" class="lbl">Repetir contraseña<input type="password" id="accPw2" autocomplete="new-password"></label>
+    <button type="submit" id="accGo">Probar y cifrar</button>
+  </form>
+  <p class="note" id="accMsg" role="status"></p>
+  <textarea id="accOut" readonly rows="6" hidden style="width:100%;font:.72rem var(--f-mono);padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="accCopy" hidden>Copiar texto cifrado</button><button type="button" class="ghost" id="accUse" hidden>Usar ya en este equipo</button><button type="button" class="ghost" id="accClose">Cerrar</button></div>
+</dialog>
 <dialog id="expDlg" aria-labelledby="expH">
   <h2 id="expH">Exportar</h2>
   <p class="note">Elegí qué incluir. El Excel lleva una hoja por sección; los gráficos van solo en el PDF.</p>
@@ -671,10 +773,10 @@ let S={fav:FAV_DEF.slice(),prof:JSON.parse(JSON.stringify(PROF_DEF)),profKey:"bu
   cfg:{crit:"pond",win:"72",from:null,to:null,integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},
   obs:OBS_SEED.slice(),vobs:[],
   place:{name:"Inspección Maldonado",lat:-34.9667,lon:-55.0667,depth:20,favId:"f6"},
-  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point"};
+  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point",vessels:[],fuelLogs:[],del:{}};
 try{
   const s=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(s){S=Object.assign(S,s);S.routes=S.routes||[];S.nav=Object.assign({arr:0.1,active:1},S.nav||{});S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},s.cfg||{});
+  if(s){S=Object.assign(S,s);S.routes=S.routes||[];S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.nav=Object.assign({arr:0.1,active:1},S.nav||{});S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},s.cfg||{});
     for(const k in PROF_DEF)S.prof[k]=Object.assign({},PROF_DEF[k],(s.prof||{})[k]||{});}
   else{ // migración desde la app anterior (mismo navegador)
     const oc=JSON.parse(localStorage.getItem("buceo-cfg")||"null");
@@ -686,7 +788,13 @@ try{
     if(Array.isArray(ov))S.vobs=ov.map(o=>Object.assign({lat:-34.9667,lon:-55.0667},o));
   }
 }catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+// ---- sesión con el repositorio privado de datos ----
+const DATA_REPO="Fetchegaray/prevision-datos",DATA_PATH="datos.json";
+const VAULT=null; // acceso cifrado con la contraseña del usuario (se completa al configurar el acceso)
+const TOKKEY="prevnaval-acceso";
+const SES={tok:null,sha:null,dirty:false,busy:false,timer:null,last:null,vault:VAULT};
+const SYNC_KEYS=["fav","prof","profKey","cfg","obs","vobs","place","route","routes","nav","vessels","fuelLogs","del"];
+const save=()=>{if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
 const P=()=>S.prof[S.profKey]||S.prof.buceo;
 // enlace compartido: #p=lat,lon  ó  #r=lat,lon;lat,lon&v=6
 (function readHash(){
@@ -710,12 +818,22 @@ const CONF=["alta","media","baja"];
 
 // ======================= Ubicaciones a consultar =======================
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
+const STOPS=["Fondeo","Inspección subacuática","Espera de ventana","Maniobra","Puerto"];
+const curVessel=()=>(S.vessels||[]).find(v=>v.id===S.route.vessel)||null;
+function modeSpeed(mode){const vs=curVessel();
+  if(mode==="tow")return num(S.route.speedTow)||(vs&&num(vs.vTow))||num(S.route.speed)||(vs&&num(vs.vNav))||null;
+  return num(S.route.speed)||(vs&&num(vs.vNav))||null;}
+// tiempos en horas desde la zarpada; cada waypoint puede tener una detención (stopH) que corre lo que sigue
 function legsInfo(){
-  const w=S.route.wps,legs=[];let tot=0,tt=0;
-  let okT=true;const perLeg=S.route.spdMode==="leg",gen=num(S.route.speed);
-  for(let i=0;i<w.length-1;i++){const rh=rhumb(w[i],w[i+1]),d=rh.d,cc=rh.c,c=num(w[i].crsF)??cc,v=(perLeg?num(w[i].spd):null)||gen||null;
-    const dt=v?d/v:null;legs.push({i,a:w[i],b:w[i+1],d,c,cc,v,s:tot,t0:okT?tt:null,dt});tot+=d;if(dt==null)okT=false;else tt+=dt;}
-  return {legs,tot,tt:okT?tt:null,missing:legs.filter(l=>!l.v).map(l=>l.i+1)};
+  const w=S.route.wps,legs=[],stops=[];let tot=0,tt=0;
+  let okT=true;const perLeg=S.route.spdMode==="leg";
+  const st0=num(w.length?w[0].stopH:null)||0;if(w.length&&st0>0){stops.push({i:0,h0:0,h1:st0,type:w[0].stopT||"Detención",s:0});tt+=st0;}
+  for(let i=0;i<w.length-1;i++){const rh=rhumb(w[i],w[i+1]),d=rh.d,cc=rh.c,c=num(w[i].crsF)??cc,mode=w[i].mode==="tow"?"tow":"nav",v=(perLeg?num(w[i].spd):null)||modeSpeed(mode)||null;
+    const dt=v?d/v:null;legs.push({i,a:w[i],b:w[i+1],d,c,cc,v,mode,s:tot,t0:okT?tt:null,dt});tot+=d;if(dt==null)okT=false;else tt+=dt;
+    const sh=num(w[i+1].stopH)||0;if(sh>0&&i+1<w.length-1){if(okT)stops.push({i:i+1,h0:tt,h1:tt+sh,type:w[i+1].stopT||"Detención",s:tot});if(okT)tt+=sh;}}
+  const lastSh=w.length>1?(num(w[w.length-1].stopH)||0):0;
+  if(okT&&lastSh>0)stops.push({i:w.length-1,h0:tt,h1:tt+lastSh,type:w[w.length-1].stopT||"Detención",s:tot,final:true});
+  return {legs,stops,tot,tt:okT?tt:null,tEnd:okT?tt+lastSh:null,missing:legs.filter(l=>!l.v).map(l=>l.i+1)};
 }
 function routeSamples(){
   const w=S.route.wps;if(w.length<2)return [];const {legs,tot}=legsInfo();
@@ -738,7 +856,7 @@ const EXTRA=[{id:"metno",name:"MET Norway",org:"Instituto Meteorológico de Noru
 const W3={id:"ww3",name:"NOAA WaveWatch III",w:1.0};
 const SERVICES=[{k:"om",name:"Open-Meteo",det:"7 modelos meteorológicos"},{k:"mar",name:"Open-Meteo Marine",det:"olas, corriente y marea"},{k:"metno",name:"MET Norway",det:"viento, ráfagas, lluvia, niebla"},{k:"gfs",name:"NOAA GFS",det:"viento y lluvia"},{k:"ww3",name:"NOAA WaveWatch III",det:"olas"}];
 function wOf(id,per){const m=MODELS.find(x=>x.id===id);if(m)return m.w;if(id==="metno")return per.ecmwf_ifs025?0.6:1.2;if(id==="noaagfs")return per.gfs_seamless?0.5:1.0;return 1;}
-function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const t=legsInfo().tt;if(t)end+=t*36e5;const d=S.route.dep||n;end=Math.max(end,d+Math.max(t||0,num(S.route.reqH)||0)*36e5+36e5);}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
+function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const LI=legsInfo(),t=LI.tEnd;if(t)end+=t*36e5;const d=S.route.dep||n;end=Math.max(end,d+Math.max(t||0,num(S.route.reqH)||0)*36e5+36e5);}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
 const memCache={};const CACHE_KEY="prevnaval-ultimo2";
 function why(msg){msg=String(msg||"");
   if(/overload/i.test(msg))return {t:"Open-Meteo está saturado en este momento; se usan los otros servicios y se reintenta en 5 minutos.",retry:5*60e3};
@@ -814,7 +932,7 @@ async function fetchAll(locs){
   const anyWind=MODELS.some(m=>out["m:"+m.id])||out.metno||out.gfs;
   if(!anyWind){const e=new Error([srcState.om.msg,srcState.metno.msg,srcState.gfs.msg].filter(Boolean)[0]||"ningún servicio respondió");throw e;}
   out._fd=fd;if(SERVICES.every(x=>(srcState[x.k]||{}).ok))memCache[key]={at:Date.now(),raw:out,src:srcState};
-  try{const txt=JSON.stringify({key,at:Date.now(),raw:out,src:srcState});if(txt.length<3e6)localStorage.setItem(CACHE_KEY,txt);}catch(e){}
+  if(!SES.tok){try{const txt=JSON.stringify({key,at:Date.now(),raw:out,src:srcState});if(txt.length<3e6)localStorage.setItem(CACHE_KEY,txt);}catch(e){}}
   return out;
 }
 const pick=(H,k,id)=>H?(H[k]||H[k+"_"+id]||null):null;
@@ -1007,7 +1125,7 @@ $("favAdd").addEventListener("click",()=>{
   const name=(S.place.name&&S.place.name!=="Punto personalizado")?S.place.name:"Punto "+S.place.lat.toFixed(3)+", "+S.place.lon.toFixed(3);
   if(S.place.favId){const x=S.fav.find(y=>y.id===S.place.favId);if(x){Object.assign(x,{lat:S.place.lat,lon:S.place.lon,depth:S.place.depth,wg:S.place.wg,turb:S.place.turb});save();$("cfgMsg").textContent="Lugar actualizado.";return;}}
   const id="f"+Date.now();S.fav.push({id,name,lat:S.place.lat,lon:S.place.lon,depth:S.place.depth,wg:S.place.wg,turb:S.place.turb});S.place.favId=id;S.place.name=name;save();renderPlace();});
-$("favDel").addEventListener("click",()=>{S.fav=S.fav.filter(x=>x.id!==S.place.favId);S.place.favId=null;save();renderPlace();});
+$("favDel").addEventListener("click",()=>{tomb(S.place.favId);S.fav=S.fav.filter(x=>x.id!==S.place.favId);S.place.favId=null;save();renderPlace();});
 $("pDepthHint").addEventListener("click",e=>{if(!e.target.closest("#pDepthUse"))return;const m=$("pDepthHint").textContent.match(/≈\s*(\d+)/);if(!m)return;$("pDepth").value=m[1];$("pDepth").dispatchEvent(new Event("change"));});
 $("pDepth").addEventListener("change",()=>{S.place.depth=+$("pDepth").value||20;const x=S.fav.find(y=>y.id===S.place.favId);if(x)x.depth=S.place.depth;save();if(D)render();});
 $("pWg").addEventListener("change",()=>{S.place.wg=$("pWg").value.replace(/\D/g,"");const x=S.fav.find(y=>y.id===S.place.favId);if(x)x.wg=S.place.wg;save();renderExt();});
@@ -1037,20 +1155,20 @@ function renderRouteEd(){
   else $("rInfo").textContent="—";
   $("rName").value=S.route.name||"";
   $("rSaved").innerHTML=S.routes.length?S.routes.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join(""):'<option value="">Sin rutas guardadas</option>';
-  renderWpTable();
+  renderWpTable();renderFuel();
 }
 $("wps").addEventListener("click",e=>{const w=S.route.wps;const a=e.target.closest("[data-rm]"),u=e.target.closest("[data-up]");
   if(a){w.splice(+a.dataset.rm,1);}else if(u){const i=+u.dataset.up;if(i>0)[w[i-1],w[i]]=[w[i],w[i-1]];}else return;save();routeChanged();});
 $("rSpeed").addEventListener("change",()=>{const v=$("rSpeed").value;S.route.speed=v===""?null:Math.max(0.1,+v);save();renderRouteEd();if(D)render();});
 $("rDep").addEventListener("change",()=>{S.route.dep=fromLocalInput($("rDep").value);save();if(D)render();});
-$("rRev").addEventListener("click",()=>{const w=S.route.wps,n=w.length;const legs=w.slice(0,n-1).map(x=>({f:x.crsF,r:x.crsR,v:x.spd}));
-  w.reverse();w.forEach((x,i)=>{const L=legs[n-2-i];if(L){x.crsF=num(L.r)??(num(L.f)!=null?(num(L.f)+180)%360:null);x.crsR=L.f;x.spd=L.v;}else{x.crsF=null;x.crsR=null;x.spd=null;}});save();routeChanged();});
+$("rRev").addEventListener("click",()=>{const w=S.route.wps,n=w.length;const legs=w.slice(0,n-1).map(x=>({f:x.crsF,r:x.crsR,v:x.spd,m:x.mode}));
+  w.reverse();w.forEach((x,i)=>{const L=legs[n-2-i];if(L){x.crsF=num(L.r)??(num(L.f)!=null?(num(L.f)+180)%360:null);x.crsR=L.f;x.spd=L.v;x.mode=L.m;}else{x.crsF=null;x.crsR=null;x.spd=null;x.mode=null;}});save();routeChanged();});
 $("rName").addEventListener("change",()=>{S.route.name=$("rName").value.trim();save();renderWpTable();});
 $("rSave").addEventListener("click",()=>{if(S.route.wps.length<2){$("rInfo").textContent="Agregá al menos dos waypoints antes de guardar.";return;}
   const name=S.route.name||("Ruta "+new Date().toLocaleDateString("es-AR"));S.route.name=name;const ex=S.routes.find(r=>r.name===name);const data={name,wps:JSON.parse(JSON.stringify(S.route.wps)),speed:S.route.speed};
   if(ex)Object.assign(ex,data);else S.routes.push(Object.assign({id:"r"+Date.now()},data));save();renderRouteEd();$("rSaved").value=(ex||S.routes[S.routes.length-1]).id;});
 $("rLoad").addEventListener("click",()=>{const r=S.routes.find(x=>x.id===$("rSaved").value);if(!r)return;S.route.wps=JSON.parse(JSON.stringify(r.wps));S.route.speed=r.speed||6;S.route.name=r.name;S.nav.active=1;save();routeChanged(true);});
-$("rDelR").addEventListener("click",()=>{S.routes=S.routes.filter(x=>x.id!==$("rSaved").value);save();renderRouteEd();});
+$("rDelR").addEventListener("click",()=>{tomb($("rSaved").value);S.routes=S.routes.filter(x=>x.id!==$("rSaved").value);save();renderRouteEd();});
 // ---- planilla de derrota (formato OpenCPN) ----
 const fmtTEC=h=>{if(h==null||isNaN(h))return "—";const t=Math.round(h*3600);const d=Math.floor(t/86400),H=Math.floor(t%86400/3600),M=Math.floor(t%3600/60),Sx=t%60;return d?`${d}d ${H}H ${M}M`:H?`${H}H ${M}M`:`${M}M ${Sx}S`;};
 const llDisp=(v,isLat)=>fmtDM(v,isLat,1).replace("°","° ");
@@ -1058,32 +1176,41 @@ function whenR(ms){if(!S.route.utc)return when(ms);const d=new Date(ms);return `
 function renderWpTable(){
   const w=S.route.wps,{legs,tot,tt}=legsInfo();const dep=S.route.dep||nowHour();
   $("wpName").value=S.route.name||"";$("wpFrom").textContent=w.length?(w[0].name||"WP 1"):"—";$("wpTo").textContent=w.length>1?(w[w.length-1].name||"WP "+w.length):"—";
-  $("wpDist").textContent=legs.length?f(tot,1)+" MN":"—";$("wpTot").textContent=!legs.length?"—":tt==null?"falta velocidad":fmtTEC(tt);$("wpSpeed").value=S.route.speed??"";$("wpSpdMode").value=S.route.spdMode==="leg"?"leg":"gen";$("wpSpdClear").hidden=S.route.spdMode!=="leg";$("wpDep").value=toLocalInput(dep);$("wpUtc").value=S.route.utc?"1":"0";
-  if(!w.length){$("wpBody").innerHTML='<tr><td colspan="14" class="txt muted">Sin waypoints. Tocá el mapa, usá el buscador o importá un GPX de OpenCPN o una planilla.</td></tr>';return;}
+  const LIx=legsInfo();$("wpDist").textContent=legs.length?f(tot,1)+" MN":"—";$("wpTot").textContent=!legs.length?"—":tt==null?"falta velocidad":fmtTEC(LIx.tEnd)+(LIx.stops.length?` (${LIx.stops.length} detención${LIx.stops.length>1?"es":""})`:"");
+  $("wpSpeedTow").value=S.route.speedTow??"";const vsl=curVessel();$("wpSpeedTow").placeholder=vsl&&num(vsl.vTow)?"del buque: "+f(vsl.vTow,1):"opcional";$("wpSpeed").placeholder=vsl&&num(vsl.vNav)?"del buque: "+f(vsl.vNav,1):"sin cargar";
+  $("wpVessel").innerHTML='<option value="">Sin buque asignado</option>'+(S.vessels||[]).filter(v=>v.active!==false||v.id===S.route.vessel).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");$("wpVessel").value=S.route.vessel||"";$("wpSpeed").value=S.route.speed??"";$("wpSpdMode").value=S.route.spdMode==="leg"?"leg":"gen";$("wpSpdClear").hidden=S.route.spdMode!=="leg";$("wpDep").value=toLocalInput(dep);$("wpUtc").value=S.route.utc?"1":"0";
+  if(!w.length){$("wpBody").innerHTML='<tr><td colspan="17" class="txt muted">Sin waypoints. Tocá el mapa, usá el buscador o importá un GPX de OpenCPN o una planilla.</td></tr>';return;}
   const perLeg=S.route.spdMode==="leg";
   $("wpBody").innerHTML=w.map((p,i)=>{const L=i?legs[i-1]:null,q=i?w[i-1]:null;const eta=!L?dep:(L.t0!=null&&L.dt!=null?dep+(L.t0+L.dt)*36e5:null);const cum=L?L.s+L.d:0;
+    const sh=num(p.stopH)||0,etd=eta==null?null:eta+sh*36e5;
     const warn=L&&num(q.crsF)!=null&&Math.abs(((num(q.crsF)-L.cc+540)%360)-180)>5;
     const ang=(k,ph,lab)=>`<input class="n3" data-f="${k}" data-leg="${i-1}" type="number" min="0" max="360" step="0.5" value="${q[k]??""}" placeholder="${String(Math.round(ph)).padStart(3,"0")}" aria-label="${lab}">`;
     return `<tr data-i="${i}" class="${i?"":"start"}"><td>${i?i:"---"}</td><td><input class="nm" data-f="name" value="${esc(p.name||"")}" placeholder="WP ${i+1}" aria-label="Nombre WP ${i+1}"></td>
+      <td>${L?`<select data-f="mode" data-leg="${i-1}" aria-label="Modo tramo ${i}"><option value="nav"${q.mode!=="tow"?" selected":""}>Navegando</option><option value="tow"${q.mode==="tow"?" selected":""}>Remolcando</option></select>`:"—"}</td>
       <td>${L?ang("crsF",L.cc,"Marcación de carta tramo "+i):"—"}</td>
       <td class="${warn?"mid":""}" title="${warn?"Difiere más de 5° de la marcación de carta":""}">${L?String(Math.round(L.cc)).padStart(3,"0")+" °T":"—"}</td>
       <td>${L?f(L.d,1)+" MN":"—"}</td><td>${f(cum,1)} MN</td>
       <td><input class="ll" data-f="lat" value="${llDisp(p.lat,true)}" aria-label="Latitud WP ${i+1}"></td><td><input class="ll" data-f="lon" value="${llDisp(p.lon,false)}" aria-label="Longitud WP ${i+1}"></td>
       <td>${L?fmtTEC(L.dt):"—"}</td>
-      <td>${!L?"—":perLeg?`<input class="n3" data-f="spd" data-leg="${i-1}" type="number" min="0.1" step="0.1" value="${q.spd??""}" placeholder="${num(S.route.speed)!=null?f(S.route.speed,1):"—"}" aria-label="Velocidad tramo ${i}">`:(L.v?f(L.v,1):'<span class="muted">—</span>')}</td>
-      <td>${eta==null?'<span class="muted">—</span>':whenR(eta)}</td><td><input class="nt" data-f="note" value="${esc(p.note||"")}" aria-label="Notas WP ${i+1}"></td>
+      <td>${!L?"—":perLeg?`<input class="n3" data-f="spd" data-leg="${i-1}" type="number" min="0.1" step="0.1" value="${q.spd??""}" placeholder="${num(modeSpeed(L.mode))!=null?f(modeSpeed(L.mode),1):"—"}" aria-label="Velocidad tramo ${i}">`:(L.v?f(L.v,1):'<span class="muted">—</span>')}</td>
+      <td>${eta==null?'<span class="muted">—</span>':whenR(eta)}</td>
+      <td style="white-space:nowrap"><select data-f="stopT" aria-label="Tipo de detención WP ${i+1}"><option value="">—</option>${STOPS.map(x=>`<option${p.stopT===x?" selected":""}>${x}</option>`).join("")}</select> <input class="n3" data-f="stopH" type="number" min="0" step="0.5" value="${p.stopH??""}" placeholder="h" aria-label="Horas de detención WP ${i+1}"></td>
+      <td>${etd==null||!sh?'<span class="muted">—</span>':whenR(etd)}</td><td><input class="nt" data-f="note" value="${esc(p.note||"")}" aria-label="Notas WP ${i+1}"></td>
       <td><button type="button" class="ghost small" data-mv="-1" aria-label="Subir">↑</button> <button type="button" class="ghost small" data-mv="1" aria-label="Bajar">↓</button> <button type="button" class="ghost small" data-del="1" aria-label="Quitar">✕</button></td></tr>`;}).join("");
 }
 $("wpBody").addEventListener("change",e=>{const inp=e.target.closest("[data-f]");if(!inp)return;const i=+inp.closest("tr").dataset.i,k=inp.dataset.f,v=inp.value;
   const w=S.route.wps[inp.dataset.leg!=null?+inp.dataset.leg:i];
   if(k==="lat"||k==="lon"){const x=parseOne(v,k==="lat");if(x==null){$("wpMsg").textContent=`No reconozco «${v}» como ${k==="lat"?"latitud":"longitud"}.`;renderWpTable();return;}w[k]=x;$("wpMsg").textContent="";save();routeChanged();return;}
   if(k==="name"||k==="note"){w[k]=v.trim();save();renderRouteEd();drawMap(false);return;}
+  if(k==="mode"||k==="stopT"){w[k]=v||null;if(k==="stopT"&&v&&!num(w.stopH))w.stopH=null;save();renderRouteEd();if(D)render();return;}
   w[k]=num(v);if((k==="crsF"||k==="crsR")&&w[k]!=null)w[k]=((w[k]%360)+360)%360;save();renderRouteEd();if(D)render();});
 $("wpBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.closest("tr").dataset.i,w=S.route.wps;
   if(b.dataset.del){w.splice(i,1);}else if(b.dataset.mv){const j=i+(+b.dataset.mv);if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]];}else return;save();routeChanged();});
 $("wpName").addEventListener("change",()=>{S.route.name=$("wpName").value.trim();save();renderRouteEd();});
 $("wpSpeed").addEventListener("change",()=>{const v=$("wpSpeed").value;S.route.speed=v===""?null:Math.max(0.1,+v);save();renderRouteEd();if(D)render();});
 $("wpSpdMode").addEventListener("change",()=>{S.route.spdMode=$("wpSpdMode").value;save();renderRouteEd();if(D)render();});
+$("wpSpeedTow").addEventListener("change",()=>{const v=$("wpSpeedTow").value;S.route.speedTow=v===""?null:Math.max(0.1,+v);save();renderRouteEd();if(D)render();});
+$("wpVessel").addEventListener("change",()=>{S.route.vessel=$("wpVessel").value||null;save();renderRouteEd();if(D)render();});
 $("wpSpdClear").addEventListener("click",()=>{S.route.wps.forEach(x=>x.spd=null);save();renderRouteEd();if(D)render();});
 $("wpDep").addEventListener("change",()=>{S.route.dep=fromLocalInput($("wpDep").value);save();renderRouteEd();if(D)render();});
 $("wpUtc").addEventListener("change",()=>{S.route.utc=$("wpUtc").value==="1";save();renderWpTable();});
@@ -1095,7 +1222,7 @@ function toGpx(){const w=S.route.wps,dep=new Date(S.route.dep||nowHour()).toISOS
       <sym>diamond</sym>
       <type>WPT</type>
       <extensions>
-        <opencpn:arrival_radius>${(S.nav.arr||0.1).toFixed(3)}</opencpn:arrival_radius>${S.route.spdMode==="leg"&&num(p.spd)!=null?`\n        <opencpn:planned_speed>${num(p.spd)}</opencpn:planned_speed>`:""}${num(p.crsF)!=null?`\n        <prev:course_chart>${num(p.crsF)}</prev:course_chart>`:""}${num(p.crsR)!=null?`\n        <prev:course_chart_reverse>${num(p.crsR)}</prev:course_chart_reverse>`:""}
+        <opencpn:arrival_radius>${(S.nav.arr||0.1).toFixed(3)}</opencpn:arrival_radius>${S.route.spdMode==="leg"&&num(p.spd)!=null?`\n        <opencpn:planned_speed>${num(p.spd)}</opencpn:planned_speed>`:""}${num(p.crsF)!=null?`\n        <prev:course_chart>${num(p.crsF)}</prev:course_chart>`:""}${num(p.crsR)!=null?`\n        <prev:course_chart_reverse>${num(p.crsR)}</prev:course_chart_reverse>`:""}${p.mode==="tow"?`\n        <prev:mode>tow</prev:mode>`:""}${num(p.stopH)?`\n        <prev:stop_hours>${num(p.stopH)}</prev:stop_hours>\n        <prev:stop_type>${xmlEsc(p.stopT||"Detención")}</prev:stop_type>`:""}
       </extensions>
     </rtept>`).join("\n");
   return `<?xml version="1.0" encoding="utf-8"?>
@@ -1118,7 +1245,7 @@ function fromGpx(text){const x=new DOMParser().parseFromString(text,"application
   const ext=(el,n)=>{const e=[...el.getElementsByTagName("*")].find(k=>k.localName===n);return e?e.textContent.trim():"";};
   const rte=[...x.getElementsByTagName("*")].find(k=>k.localName==="rte");
   const pts=rte?[...rte.children].filter(k=>k.localName==="rtept"):[...x.getElementsByTagName("*")].filter(k=>k.localName==="wpt");
-  const wps=pts.map(p=>({lat:+p.getAttribute("lat"),lon:+p.getAttribute("lon"),name:tag(p,"name"),note:tag(p,"desc"),spd:num(ext(p,"planned_speed")),crsF:num(ext(p,"course_chart")),crsR:num(ext(p,"course_chart_reverse"))})).filter(p=>!isNaN(p.lat)&&!isNaN(p.lon));
+  const wps=pts.map(p=>({lat:+p.getAttribute("lat"),lon:+p.getAttribute("lon"),name:tag(p,"name"),note:tag(p,"desc"),spd:num(ext(p,"planned_speed")),crsF:num(ext(p,"course_chart")),crsR:num(ext(p,"course_chart_reverse")),mode:ext(p,"mode")==="tow"?"tow":null,stopH:num(ext(p,"stop_hours")),stopT:ext(p,"stop_type")||null})).filter(p=>!isNaN(p.lat)&&!isNaN(p.lon));
   const out={wps,name:rte?tag(rte,"name"):""};if(rte){const sp=num(ext(rte,"planned_speed"));if(sp)out.speed=sp;const dp=ext(rte,"planned_departure");if(dp&&!isNaN(Date.parse(dp)))out.dep=Date.parse(dp);if(/UTC/i.test(ext(rte,"time_display")))out.utc=true;}
   return out;}
 $("wpGpx").addEventListener("click",()=>{if(S.route.wps.length<2){$("wpMsg").textContent="Se necesitan al menos dos waypoints.";return;}
@@ -1277,14 +1404,16 @@ function depScore(rows){if(rows.some(r=>r.na))return null;const L0=P();const s=M
   const sev=Math.max(...rows.map(r=>Math.max((r.wind||0)/L0.wind,(r.gust||0)/L0.gust,(r.hs||0)/L0.wave)));return {s:night&&s<2?2:s,sev,night:night&&s<2};}
 // ---------- Travesía desde una zarpada ----------
 function voyageRows(dep,H){
-  const {legs,tt}=legsInfo();if(tt==null||!D)return null;const smp=D.L.map(x=>x.loc);const hours=Math.ceil(Math.max(tt,H||0));const rows=[];
-  for(let h=0;h<=hours;h++){const t=dep+h*36e5;let pos,dist,course,dest=false;
-    if(h<=tt){const L=legs.find(l=>h>=l.t0&&h<=l.t0+l.dt+1e-9)||legs[legs.length-1];const fr=L.dt?clamp((h-L.t0)/L.dt,0,1):1;pos=interp(L.a,L.b,fr);dist=L.s+fr*L.d;course=L.c;}
-    else{const w=S.route.wps;pos=w[w.length-1];dist=legs.length?legs[legs.length-1].s+legs[legs.length-1].d:0;course=null;dest=true;}
+  const {legs,stops,tt,tEnd}=legsInfo();if(tt==null||!D)return null;const smp=D.L.map(x=>x.loc);const hours=Math.ceil(Math.max(tEnd,H||0));const rows=[];const w=S.route.wps;
+  for(let h=0;h<=hours;h++){const t=dep+h*36e5;let pos,dist,course,dest=false,stop=null,mode=null;
+    const sp=stops.find(x=>h>=x.h0&&h<x.h1);
+    if(sp){pos=w[sp.i];dist=sp.s;course=null;stop=sp.type;dest=!!sp.final;}
+    else if(h<=tt){const L=legs.find(l=>h>=l.t0&&h<=l.t0+l.dt+1e-9)||legs[legs.length-1];const fr=L.dt?clamp((h-L.t0)/L.dt,0,1):1;pos=interp(L.a,L.b,fr);dist=L.s+fr*L.d;course=L.c;mode=L.mode;}
+    else{pos=w[w.length-1];dist=legs.length?legs[legs.length-1].s+legs[legs.length-1].d:0;course=null;dest=true;}
     let li=0,bd=1e9;smp.forEach((sp,k)=>{const d=Math.abs(sp.dist-dist);if(d<bd){bd=d;li=k;}});
-    const i=idxAt(t);if(i==null){rows.push({h,ms:t,pos,dist,course,dest,na:true,st:{s:2,p:{},night:false,ok:false}});continue;}
-    const e=ens(D.L[li],i);Object.assign(e,{h,ms:t,i,pos,dist,course,dest,day:sunUp(t,pos.lat,pos.lon)});e.st=evalRow(e,false);rows.push(e);}
-  return {rows,tt,hours};
+    const i=idxAt(t);if(i==null){rows.push({h,ms:t,pos,dist,course,dest,stop,mode,na:true,st:{s:2,p:{},night:false,ok:false}});continue;}
+    const e=ens(D.L[li],i);Object.assign(e,{h,ms:t,i,pos,dist,course,dest,stop,mode,day:sunUp(t,pos.lat,pos.lon)});e.st=evalRow(e,false);rows.push(e);}
+  return {rows,tt,tEnd,hours};
 }
 function reqCheck(rows,H){const lim=H||Math.ceil(rows.length-1);let fail=null;for(const r of rows){if(r.h>=lim)break;if(r.na){fail={r,na:true};break;}if(!r.st.ok){fail={r};break;}}return {lim,fail,ok:!fail};}
 function renderVoyage(){
@@ -1293,11 +1422,11 @@ function renderVoyage(){
   if(LI.tt==null){$("vyVerdict").className="verdict";$("vyVerdict").innerHTML="<b>Falta la velocidad</b><span>Cargá la velocidad general o la de cada tramo en la planilla de derrota.</span>";["vyStats","vyStrip","vyLbls","vyBody"].forEach(id=>$(id).innerHTML="");return;}
   const dep=S.route.dep||nowHour(),H=num(S.route.reqH),V=voyageRows(dep,H);if(!V)return;const rows=V.rows,L0=P();
   const voy=rows.filter(r=>!r.dest&&!r.na),arr=dep+V.tt*36e5;
-  const ck=reqCheck(rows,H||Math.ceil(V.tt)+1);
+  const ck=reqCheck(rows,H||Math.ceil(V.tEnd)+1);
   const mx=k=>voy.length?Math.max(...voy.map(r=>r[k]||0)):null;
   const v=$("vyVerdict"),reason=f2=>f2.na?"no hay pronóstico disponible para esa hora (más allá del alcance de los modelos)":"excede "+(whyTxt(f2.r.st)||"horario de luz");
   if(ck.ok){v.className="verdict "+(rows.slice(0,ck.lim).some(r=>r.st.s===1)?"warn":"go");v.innerHTML=`<b>${H?`Cumple la ventana de ${H} h`:"Travesía dentro de límites"}</b><span>Zarpada ${when(dep)} · arribo ${when(arr)} (${fmtTEC(V.tt)}) · perfil «${esc(L0.name)}». ${rows.slice(0,ck.lim).some(r=>r.st.s===1)?"Hay horas marginales (≥ 80 % de algún límite).":""}</span>`;}
-  else{const r=ck.fail.r;v.className="verdict "+(ck.fail.na?"":"stop");v.innerHTML=`<b>${H?`No cumple la ventana de ${H} h`:"La travesía sale de límites"}</b><span>Se corta a las ${r.h} h de la zarpada (${when(r.ms)}) ${r.dest?"en destino":`en la milla ${f(r.dist)} (${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)})`}: ${reason(ck.fail)}. Ventana disponible: ${r.h} h.</span>`;}
+  else{const r=ck.fail.r;v.className="verdict "+(ck.fail.na?"":"stop");v.innerHTML=`<b>${H?`No cumple la ventana de ${H} h`:"La travesía sale de límites"}</b><span>Se corta a las ${r.h} h de la zarpada (${when(r.ms)}) ${r.stop?`durante ${r.stop.toLowerCase()} en la milla ${f(r.dist)}`:r.dest?"en destino":`en la milla ${f(r.dist)} (${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)})`}: ${reason(ck.fail)}. Ventana disponible: ${r.h} h.</span>`;}
   const cnt=[0,1,2].map(sv=>voy.filter(r=>r.st.s===sv).length);
   $("vyStats").innerHTML=[["Arribo",when(arr),fmtTEC(V.tt)],["Viento máx. en ruta",f(mx("wind"))+" kn","ráfaga "+f(mx("gust"))+" kn"],["Ola máx. en ruta",f(mx("hs"),1)+" m","Tp "+f(mx("tp"))+" s"],["Horas de navegación",`${cnt[0]} aptas`,`${cnt[1]} marginales · ${cnt[2]} no aptas`]].map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b class="mono" style="font-size:1.25rem">${x[1]}</b><span class="muted">${x[2]}</span></div>`).join("");
   const arrH=Math.round(V.tt);
@@ -1309,12 +1438,12 @@ function renderVoyage(){
   rows.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
     const req=H&&r.h===H-1?" req":"";
     if(r.na){html+=`<tr class="${req.trim()}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt">${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td colspan="11" class="txt muted">Sin pronóstico disponible para esta hora</td></tr>`;return;}
-    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.dest?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.dest?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.stop?esc(r.stop)+(r.dest?" (destino)":""):r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.course==null?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.course==null?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`;});
   $("vyBody").innerHTML=html;
 }
 function findDeparture(){
   if(!D)return;const LI=legsInfo();if(LI.tt==null){$("vyVerdict").innerHTML="<b>Falta la velocidad</b><span>Cargá la velocidad en la planilla.</span>";return;}
-  const H=num(S.route.reqH)||Math.ceil(LI.tt)+1,start=Math.max(nowHour(),S.route.dep||nowHour()),end=D.ms[D.n-1]-H*36e5;
+  const H=num(S.route.reqH)||Math.ceil(LI.tEnd)+1,start=Math.max(nowHour(),S.route.dep||nowHour()),end=D.ms[D.n-1]-H*36e5;
   for(let t=start;t<=end;t+=36e5){const V=voyageRows(t,H);if(reqCheck(V.rows,H).ok){S.route.dep=t;save();renderRouteEd();render();$("vyVerdict").scrollIntoView({block:"nearest"});return;}}
   $("vyVerdict").className="verdict stop";$("vyVerdict").innerHTML=`<b>Sin zarpada posible</b><span>Desde ${when(start)} y dentro del alcance del pronóstico (hasta ${when(D.ms[D.n-1])}) no hay ninguna zarpada con ${H} h seguidas dentro de los límites del perfil «${esc(P().name)}».</span>`;
 }
@@ -1351,7 +1480,7 @@ function renderRoute(){
   $("rBody").innerHTML=rows.map((r,k)=>r.na?`<tr><td class="txt">${esc(r.s.name||"Punto "+(k+1))}</td><td>${f(r.s.dist,1)}</td><td>${when(r.eta)}</td><td colspan="11" class="txt muted">Fuera del pronóstico disponible</td></tr>`:
     `<tr class="${r.day===0?"night":""}"><td class="txt">${esc(r.s.name||"Punto "+(k+1))}</td><td>${f(r.s.dist,1)}</td><td>${when(r.eta)}</td><td>${f(r.s.course)}°</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${relSector(r.dir,r.s.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${relSector(r.wd,r.s.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`).join("");
   drawRoute($("rChart"),rows);
-  renderVoyage();
+  renderVoyage();renderFuel();
   // por punto
   const sel=$("rPtSel"),prev=sel.value;
   sel.innerHTML=smp.map((s,k)=>`<option value="${k}">${esc((s.name||"Punto "+(k+1))+" · milla "+f(s.dist))}</option>`).join("");if(prev&&+prev<smp.length)sel.value=prev;
@@ -1558,8 +1687,8 @@ async function turbAt(d,h1,h2){const A=await histArrays(d),[a,b]=utcRange(d,h1,h
   const v=A.ms.map((m,i)=>m>=a&&m<=b?T[i].T:null).filter(x=>x!=null);if(!v.length)throw new Error("sin datos para ese horario");return v.reduce((p,q)=>p+q,0)/v.length;}
 $("cfMode").addEventListener("change",()=>{S.cfg.curMode=$("cfMode").value;save();render();renderCal();});
 $("cfManual").addEventListener("input",()=>{S.cfg.curF=+$("cfManual").value||1;save();render();renderCal();});
-$("oBody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.obs=S.obs.filter(o=>o.id!==b.dataset.del);save();render();renderCal();});
-$("vBody").addEventListener("click",e=>{const b=e.target.closest("[data-vdel]");if(!b)return;S.vobs=S.vobs.filter(o=>o.id!==b.dataset.vdel);save();render();renderVcal();});
+$("oBody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;tomb(b.dataset.del);S.obs=S.obs.filter(o=>o.id!==b.dataset.del);save();render();renderCal();});
+$("vBody").addEventListener("click",e=>{const b=e.target.closest("[data-vdel]");if(!b)return;tomb(b.dataset.vdel);S.vobs=S.vobs.filter(o=>o.id!==b.dataset.vdel);save();render();renderVcal();});
 $("oForm").addEventListener("submit",async e=>{e.preventDefault();
   const d=$("oDate").value,h1=+$("oH1").value,h2=+$("oH2").value,min=+$("oMin").value,mx=$("oMax").value===""?null:+$("oMax").value;
   if(!d||h2<h1){$("oMsg").textContent="Revisá la fecha y que «Hasta» no sea menor que «Desde».";return;}
@@ -1668,6 +1797,189 @@ $("nFull").addEventListener("click",async()=>{const el=$("map");try{if(document.
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),200));
 $("nWx").addEventListener("click",()=>{if(!NV.fix){$("nStatus").textContent="Todavía no hay posición GPS.";return;}S.mode="point";renderCtrl();setPlace({name:"Mi posición",lat:NV.fix.lat,lon:NV.fix.lon,depth:S.place.depth||20},true);});
 
+// ======================= Buques y combustible =======================
+const toL=(v,unit)=>v==null?null:(unit==="m3"?v*1000:v);
+const rateL=(v,k)=>toL(num(v[k]),v.unit);
+const fmtL=x=>x==null||isNaN(x)?"—":Math.round(x).toLocaleString("es-AR");
+const fmtM3=x=>x==null||isNaN(x)?"—":(x/1000).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=(x,cur)=>x==null||isNaN(x)?"—":(cur==="USD"?"US$ ":"$ ")+Math.round(x).toLocaleString("es-AR");
+const tomb=id=>{S.del=S.del||{};S.del[id]=Date.now();};
+const logReal=x=>{const u=x.unit==="m3"?1000:1;return ((num(x.robA)||0)+(num(x.load)||0)-(num(x.robB)||0))*u;};
+const logEst=(v,x)=>{const g=rateL(v,"gen")||0,n=rateL(v,"mpNav")||0,t=rateL(v,"mpTow")||0,hN=num(x.hN)||0,hT=num(x.hT)||0,hD=num(x.hD)||0;return hN*(n+g)+hT*(t+g)+hD*g;};
+function lsq(X,y){const k=X[0].length,A=Array.from({length:k},()=>new Array(k).fill(0)),b=new Array(k).fill(0);
+  X.forEach((r,i)=>{for(let a=0;a<k;a++){b[a]+=r[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=r[a]*r[c];}});
+  const sc=Math.max(...A.map((r,i)=>Math.abs(r[i])))||1;
+  for(let c=0;c<k;c++){let pv=c;for(let r=c+1;r<k;r++)if(Math.abs(A[r][c])>Math.abs(A[pv][c]))pv=r;if(Math.abs(A[pv][c])<1e-6*sc)return null;[A[c],A[pv]]=[A[pv],A[c]];[b[c],b[pv]]=[b[pv],b[c]];
+    for(let r=0;r<k;r++){if(r===c)continue;const m=A[r][c]/A[c][c];for(let q=c;q<k;q++)A[r][q]-=m*A[c][q];b[r]-=m*b[c];}}
+  return b.map((v,i)=>v/A[i][i]);}
+function calibV(v){
+  const L=(S.fuelLogs||[]).filter(x=>x.vid===v.id).map(x=>({x,real:logReal(x),est:logEst(v,x)})).filter(o=>o.real>0);
+  const rat=L.filter(o=>o.est>0).map(o=>o.real/o.est);
+  let sug=null;const cols=[["gen",o=>(num(o.x.hN)||0)+(num(o.x.hT)||0)+(num(o.x.hD)||0)],["mpNav",o=>num(o.x.hN)||0],["mpTow",o=>num(o.x.hT)||0]].filter(c=>L.some(o=>c[1](o)>0));
+  if(cols.length&&L.length>=Math.max(3,cols.length)){const sol=lsq(L.map(o=>cols.map(c=>c[1](o))),L.map(o=>o.real));if(sol&&sol.every(x=>x>=0)){sug={};cols.forEach((c,i)=>sug[c[0]]=sol[i]);}}
+  return {n:L.length,factor:rat.length?median(rat):null,min:rat.length?Math.min(...rat):null,max:rat.length?Math.max(...rat):null,sug};}
+// ---- listado de buques ----
+let vsSel=null,vsEdit=null;
+function renderVessels(){
+  const show=$("vsShowOff").checked,list=(S.vessels||[]).filter(v=>show||v.active!==false);
+  const u=v=>v.unit==="m3"?"m³/h":"L/h",val=(v,k)=>num(v[k])==null?"—":f(num(v[k]),v.unit==="m3"?3:0);
+  $("vsBody").innerHTML=list.length?list.map(v=>{const c=calibV(v);return `<tr class="${vsSel===v.id?"selrow":""}"><td class="txt"><b>${esc(v.name)}</b>${v.mmsi?`<br><span class="muted">${esc(v.mmsi)}</span>`:""}</td><td class="txt">${esc(v.type||"")}</td><td class="txt">${u(v)}</td><td>${val(v,"gen")}</td><td>${val(v,"mpNav")}</td><td>${val(v,"mpTow")}</td><td>${num(v.vNav)==null?"—":f(v.vNav,1)}</td><td>${num(v.vTow)==null?"—":f(v.vTow,1)}</td>
+    <td>${c.factor?"×"+f(c.factor,2)+` <span class="muted">(${c.n})</span>`:'<span class="muted">sin registros</span>'}</td><td><span class="chip ${v.active===false?"na":"go"}">${v.active===false?"De baja":"Activo"}</span></td>
+    <td style="white-space:nowrap"><button type="button" class="ghost small" data-ved="${v.id}">Editar</button> <button type="button" class="ghost small" data-vlog="${v.id}">Sondajes</button></td></tr>`;}).join(""):`<tr><td colspan="11" class="txt muted">Sin buques cargados. Tocá «Alta de buque».</td></tr>`;
+  renderVesselLogs();
+}
+function openVessel(v){vsEdit=v?v.id:null;$("vsDlgH").textContent=v?"Editar buque":"Alta de buque";$("vsMsg").textContent="";$("vsDel").hidden=!v;$("vsDel").textContent="Eliminar buque";$("vsDel").dataset.arm="";
+  const x=v||{unit:"L",type:"ASD",active:true};$("vsName").value=x.name||"";$("vsType").value=x.type||"ASD";$("vsMmsi").value=x.mmsi||"";$("vsUnit").value=x.unit||"L";
+  [["vsGen","gen"],["vsMpN","mpNav"],["vsMpT","mpTow"],["vsVN","vNav"],["vsVT","vTow"]].forEach(([id,k])=>$(id).value=x[k]??"");$("vsNotes").value=x.notes||"";$("vsActive").checked=x.active!==false;$("vsDlg").showModal();}
+$("vsNew").addEventListener("click",()=>openVessel(null));$("vsCancel").addEventListener("click",()=>$("vsDlg").close());
+$("vsShowOff").addEventListener("change",renderVessels);
+$("vsSave").addEventListener("click",()=>{if(!$("vsName").value.trim()){$("vsMsg").textContent="Poné el nombre del buque.";return;}if($("vsGen").value===""){$("vsMsg").textContent="Cargá el consumo del generador.";return;}
+  const data={name:$("vsName").value.trim(),type:$("vsType").value,mmsi:$("vsMmsi").value.trim(),unit:$("vsUnit").value,gen:num($("vsGen").value),mpNav:num($("vsMpN").value),mpTow:num($("vsMpT").value),vNav:num($("vsVN").value),vTow:num($("vsVT").value),notes:$("vsNotes").value.trim(),active:$("vsActive").checked,ts:Date.now()};
+  if(vsEdit){const v=S.vessels.find(x=>x.id===vsEdit);Object.assign(v,data);}else{const id="b"+Date.now();S.vessels.push(Object.assign({id},data));if(!S.route.vessel)S.route.vessel=id;}
+  save();$("vsDlg").close();renderVessels();renderRouteEd();});
+$("vsDel").addEventListener("click",()=>{const b=$("vsDel");if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Confirmar: se borran el buque y sus sondajes";return;}
+  const id=vsEdit;S.vessels=S.vessels.filter(x=>x.id!==id);tomb(id);S.fuelLogs=(S.fuelLogs||[]).filter(x=>{if(x.vid===id){tomb(x.id);return false;}return true;});if(S.route.vessel===id)S.route.vessel=null;if(vsSel===id)vsSel=null;save();$("vsDlg").close();renderVessels();renderRouteEd();});
+$("vsBody").addEventListener("click",e=>{const a=e.target.closest("[data-ved]"),b=e.target.closest("[data-vlog]");if(a)openVessel(S.vessels.find(x=>x.id===a.dataset.ved));if(b){vsSel=vsSel===b.dataset.vlog?null:b.dataset.vlog;renderVessels();if(vsSel)$("vsLogPanel").scrollIntoView({block:"nearest"});}});
+function renderVesselLogs(){
+  const v=(S.vessels||[]).find(x=>x.id===vsSel);$("vsLogPanel").hidden=!v;if(!v)return;
+  $("vsLogTitle").textContent="Sondajes y consumo real · "+v.name;$("lgU").value=v.unit||"L";
+  const c=calibV(v),U=v.unit==="m3"?"m³/h":"L/h",cv=x=>v.unit==="m3"?f(x/1000,3):f(x,0);
+  $("vsFac").textContent=c.factor?"×"+f(c.factor,2):"—";
+  $("vsFacTxt").textContent=!c.n?"Sin registros todavía: las estimaciones usan los consumos de la ficha tal cual.":`Con ${c.n} registro${c.n>1?"s":""}: el consumo real fue en promedio ${c.factor>=1?"un "+f((c.factor-1)*100)+" % mayor":"un "+f((1-c.factor)*100)+" % menor"} que lo estimado${c.n>1?` (entre ×${f(c.min,2)} y ×${f(c.max,2)})`:""}. Se aplica en «Combustible de la operación» si está marcado.${c.n<3?" Con pocos registros el ajuste es aproximado.":""}`;
+  $("vsSug").innerHTML=c.sug?`<div class="lt-warn" style="border-style:solid;border-color:var(--go);background:var(--go-bg)"><b style="color:var(--go)">Sugeridos</b><span>Según los sondajes: ${c.sug.gen!=null?`generador ${cv(c.sug.gen)} ${U}`:""}${c.sug.mpNav!=null?` · MP navegando ${cv(c.sug.mpNav)} ${U}`:""}${c.sug.mpTow!=null?` · MP remolcando ${cv(c.sug.mpTow)} ${U}`:""}. En la ficha: generador ${num(v.gen)??"—"}, navegando ${num(v.mpNav)??"—"}, remolcando ${num(v.mpTow)??"—"} ${U}. <button type="button" class="small" id="vsAdopt">Adoptar sugeridos</button></span></div>`:(c.n?`<p class="note">Para calcular consumos sugeridos por modo hacen falta al menos 3 registros que combinen modos distintos.</p>`:"");
+  const logs=(S.fuelLogs||[]).filter(x=>x.vid===v.id).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+  $("lgBody").innerHTML=logs.length?logs.map(x=>{const r=logReal(x),e=logEst(v,x);return `<tr><td>${(x.d||"").split("-").reverse().join("/")}${x.d2&&x.d2!==x.d?" – "+x.d2.split("-").reverse().join("/"):""}</td><td class="txt">${x.kind==="parte"?"Parte diario":"Viaje"}</td><td>${fmtL(r)}</td><td>${fmtL(e)}</td><td class="${e&&Math.abs(r/e-1)>0.25?"mid":""}">${e?"×"+f(r/e,2):"—"}</td><td>${f(num(x.hN)||0,1)}</td><td>${f(num(x.hT)||0,1)}</td><td>${f(num(x.hD)||0,1)}</td><td class="txt">${esc(x.note||"")}</td><td><button type="button" class="ghost small" data-lgdel="${x.id}">Quitar</button></td></tr>`;}).join(""):`<tr><td colspan="10" class="txt muted">Sin registros de sondaje para este buque.</td></tr>`;
+}
+$("vsSug").addEventListener("click",e=>{if(e.target.id!=="vsAdopt")return;const v=S.vessels.find(x=>x.id===vsSel);const c=calibV(v);if(!c.sug)return;const k=v.unit==="m3"?1/1000:1;
+  ["gen","mpNav","mpTow"].forEach(q=>{if(c.sug[q]!=null)v[q]=+(c.sug[q]*k).toFixed(v.unit==="m3"?4:1);});v.ts=Date.now();save();renderVessels();renderRouteEd();});
+$("lgForm").addEventListener("submit",e=>{e.preventDefault();const v=S.vessels.find(x=>x.id===vsSel);if(!v)return;
+  const x={id:"g"+Date.now(),vid:v.id,kind:$("lgKind").value,d:$("lgD").value,d2:$("lgD2").value||null,unit:$("lgU").value,robA:num($("lgA").value),robB:num($("lgB").value),load:num($("lgLoad").value)||0,hN:num($("lgN").value)||0,hT:num($("lgT").value)||0,hD:num($("lgS").value)||0,note:$("lgNote").value.trim(),ts:Date.now()};
+  if(logReal(x)<=0){$("lgMsg").textContent="El consumo calculado da cero o negativo: revisá los sondajes y la carga recibida.";return;}
+  if(!(x.hN+x.hT+x.hD)){$("lgMsg").textContent="Cargá las horas de cada modo del período.";return;}
+  S.fuelLogs=S.fuelLogs||[];S.fuelLogs.push(x);save();$("lgForm").reset();$("lgU").value=v.unit||"L";$("lgMsg").textContent=`Registro agregado: consumo real ${fmtL(logReal(x))} L, estimado ${fmtL(logEst(v,x))} L.`;renderVessels();renderRouteEd();});
+$("lgBody").addEventListener("click",e=>{const b=e.target.closest("[data-lgdel]");if(!b)return;S.fuelLogs=S.fuelLogs.filter(x=>x.id!==b.dataset.lgdel);tomb(b.dataset.lgdel);save();renderVessels();renderRouteEd();});
+// ---- combustible de la operación ----
+const FUEL_DEF={robU:"L",res:20,cur:"ARS",met:false,metPct:15,metW:15,metH:1,fac:true};
+function fuelCfg(){S.route.fuel=Object.assign({},FUEL_DEF,S.route.fuel||{});return S.route.fuel;}
+function fuelCalc(){
+  const v=curVessel(),F=fuelCfg(),w=S.route.wps;
+  if(w.length<2)return {err:"Cargá la derrota (al menos dos waypoints)."};
+  if(!v)return {err:"Elegí el buque de la operación. Si no está, dalo de alta en «Buques»."};
+  const LI=legsInfo();if(LI.tt==null)return {err:"Falta la velocidad en algún tramo: cargala en la planilla o en la ficha del buque."};
+  const g=rateL(v,"gen")||0,mN=rateL(v,"mpNav"),mT=rateL(v,"mpTow");
+  if(mN==null&&LI.legs.some(l=>l.mode!=="tow"))return {err:`Falta el consumo de máquinas principales navegando de ${v.name} (ficha del buque).`};
+  if(mT==null&&LI.legs.some(l=>l.mode==="tow"))return {err:`Falta el consumo de máquinas principales remolcando de ${v.name} (ficha del buque).`};
+  const cal=calibV(v),fac=F.fac&&cal.factor?cal.factor:1;
+  let rowsV=null;if(F.met&&D&&D.mode==="route"){const VV=voyageRows(S.route.dep||nowHour(),null);rowsV=VV?VV.rows:null;}
+  const head=x=>x==="proa"||x==="amura";
+  const flagged=(h0,h1)=>{if(!rowsV)return 0;let n=0;rowsV.forEach(r=>{if(r.na||r.course==null||r.h<h0||r.h>=h1)return;if((r.wind>=F.metW&&head(relSector(r.dir,r.course)))||(r.hs!=null&&r.hs>=F.metH&&head(relSector(r.wd,r.course))))n++;});return Math.min(n,Math.ceil(h1-h0));};
+  const items=[];
+  LI.stops.forEach(st=>{const h=st.h1-st.h0;items.push({t:st.h0,name:`${st.type} en ${w[st.i].name||"WP "+(st.i+1)}`,mode:"Detenido (generador)",kind:"stop",h,mp:0,gen:h*g,met:0});});
+  LI.legs.forEach(L=>{const mp=L.mode==="tow"?mT:mN,fh=F.met?flagged(L.t0,L.t0+L.dt):0;items.push({t:L.t0,name:`${L.a.name||"WP "+(L.i+1)} → ${L.b.name||"WP "+(L.i+2)}`,mode:L.mode==="tow"?"Remolcando":"Navegando",kind:L.mode,h:L.dt,mp:L.dt*mp,gen:L.dt*g,met:Math.min(fh,L.dt)*mp*F.metPct/100,fh});});
+  items.sort((a,b)=>a.t-b.t);items.forEach(x=>{x.tot=(x.mp+x.gen+x.met)*fac;});
+  const sum=k=>items.reduce((a,x)=>a+x[k],0),total=sum("tot");
+  const hrs=k=>items.filter(x=>x.kind===k).reduce((a,x)=>a+x.h,0);
+  const robL=num(F.rob)!=null?num(F.rob)*(F.robU==="m3"?1000:1):null,reserve=total*(num(F.res)||0)/100;
+  return {items,total,fac,cal,reserve,robL,arrive:robL!=null?robL-total:null,price:num(F.price),cur:F.cur,F,v,hN:hrs("nav"),hT:hrs("tow"),hD:hrs("stop"),mp:sum("mp")*fac,gen:sum("gen")*fac,met:sum("met")*fac,metOff:F.met&&!rowsV};
+}
+function renderFuel(){
+  const F=fuelCfg();
+  $("fuVessel").innerHTML='<option value="">Elegí el buque…</option>'+(S.vessels||[]).filter(v=>v.active!==false||v.id===S.route.vessel).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");$("fuVessel").value=S.route.vessel||"";
+  $("fuRob").value=F.rob??"";$("fuRobU").value=F.robU;$("fuRes").value=F.res??"";$("fuCur").value=F.cur;$("fuPrice").value=F.price??"";$("fuPrice").previousSibling&&($("fuPrice").parentElement.firstChild.textContent=`Precio por litro (${F.cur==="USD"?"US$":"$"})`);
+  $("fuMet").checked=!!F.met;$("fuMetPct").value=F.metPct;$("fuMetW").value=F.metW;$("fuMetH").value=F.metH;$("fuFac").checked=F.fac!==false;["fuMetPct","fuMetW","fuMetH"].forEach(id=>$(id).disabled=!F.met);
+  const C=fuelCalc(),v=$("fuVerdict");
+  if(C.err){v.className="verdict";v.innerHTML=`<b>Sin cálculo</b><span>${esc(C.err)}</span>`;$("fuStats").innerHTML="";$("fuBody").innerHTML="";return;}
+  if(C.robL==null){v.className="verdict";v.innerHTML=`<b>${fmtL(C.total)} L</b><span>Consumo estimado de la operación (${fmtM3(C.total)} m³). Cargá el combustible a bordo al zarpar para saber con cuánto llegás.</span>`;}
+  else if(C.arrive<0){v.className="verdict stop";v.innerHTML=`<b>No alcanza</b><span>Faltan ${fmtL(-C.arrive)} L (${fmtM3(-C.arrive)} m³) para completar la operación, sin contar la reserva de ${fmtL(C.reserve)} L.</span>`;}
+  else if(C.arrive<C.reserve){v.className="verdict warn";v.innerHTML=`<b>Por debajo de la reserva</b><span>Llega con ${fmtL(C.arrive)} L (${fmtM3(C.arrive)} m³); la reserva del ${F.res} % es ${fmtL(C.reserve)} L. Faltan ${fmtL(C.reserve-C.arrive)} L para cubrirla.</span>`;}
+  else{v.className="verdict go";v.innerHTML=`<b>Alcanza</b><span>Llega con ${fmtL(C.arrive)} L (${fmtM3(C.arrive)} m³), por encima de la reserva del ${F.res} % (${fmtL(C.reserve)} L).</span>`;}
+  $("fuStats").innerHTML=[["Consumo total",fmtL(C.total)+" L",fmtM3(C.total)+" m³"],["Costo",C.price!=null?money(C.total*C.price,C.cur):"—",C.price!=null?`a ${C.cur==="USD"?"US$":"$"} ${C.price}/L`:"Cargá el precio por litro"],["Horas",`${f(C.hN,1)} nav · ${f(C.hT,1)} rem`,`${f(C.hD,1)} h detenido`],["Ajustes",C.fac!==1?"×"+f(C.fac,2)+" sondajes":"sin ajuste por sondajes",C.F.met?(C.metOff?"meteo: esperando pronóstico":`meteo +${C.F.metPct} %: ${fmtL(C.met)} L`):"meteo: desactivado"]].map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b class="mono" style="font-size:1.2rem">${x[1]}</b><span class="muted">${x[2]}</span></div>`).join("");
+  const cost=x=>C.price!=null?money(x*C.price,C.cur):"—";
+  $("fuBody").innerHTML=C.items.map(x=>`<tr><td class="txt">${esc(x.name)}</td><td class="txt">${x.mode}</td><td>${f(x.h,1)}</td><td>${fmtL(x.mp*C.fac)}</td><td>${fmtL(x.gen*C.fac)}</td><td>${x.met?fmtL(x.met*C.fac)+(x.fh?` <span class="muted">(${x.fh} h)</span>`:""):"—"}</td><td><b>${fmtL(x.tot)}</b></td><td>${fmtM3(x.tot)}</td><td>${cost(x.tot)}</td></tr>`).join("")+
+    `<tr class="ens"><td class="txt">Total</td><td></td><td>${f(C.hN+C.hT+C.hD,1)}</td><td>${fmtL(C.mp)}</td><td>${fmtL(C.gen)}</td><td>${C.met?fmtL(C.met):"—"}</td><td>${fmtL(C.total)}</td><td>${fmtM3(C.total)}</td><td>${cost(C.total)}</td></tr>`+
+    (C.robL!=null?`<tr><td class="txt">A bordo al llegar</td><td colspan="5" class="txt muted">al zarpar ${fmtL(C.robL)} L − consumo ${fmtL(C.total)} L · reserva ${F.res} % = ${fmtL(C.reserve)} L</td><td><b>${fmtL(C.arrive)}</b></td><td>${fmtM3(C.arrive)}</td><td></td></tr>`:"");
+}
+$("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value||null;save();renderRouteEd();if(D)render();});
+[["fuRob","rob"],["fuRes","res"],["fuPrice","price"],["fuMetPct","metPct"],["fuMetW","metW"],["fuMetH","metH"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{fuelCfg()[k]=num($(id).value);save();renderFuel();}));
+[["fuRobU","robU"],["fuCur","cur"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{fuelCfg()[k]=$(id).value;save();renderFuel();}));
+[["fuMet","met"],["fuFac","fac"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{fuelCfg()[k]=$(id).checked;save();renderFuel();}));
+
+// ======================= Acceso y sincronización (repositorio privado) =======================
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s2="";for(let i=0;i<u.length;i+=0x8000)s2+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s2);};
+const ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
+async function sealToken(tok,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await deriveKey(pw,salt,iter);return {v:1,iter,salt:b64(salt),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,enc.encode(tok)))};}
+async function openToken(v,pw){const k=await deriveKey(pw,ub64(v.salt),v.iter);return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(v.iv)},k,ub64(v.ct)));}
+const ghHdr=t=>({Authorization:"Bearer "+t,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+const GHC=`https://api.github.com/repos/${DATA_REPO}/contents/${DATA_PATH}`;
+async function ghGet(){const r=await fetch(GHC,{headers:ghHdr(SES.tok),cache:"no-store"});
+  if(r.status===404)return {sha:null,doc:null};if(r.status===401)throw new Error("el acceso venció o fue revocado: generá un token nuevo y volvé a configurar el acceso");if(!r.ok)throw new Error("GitHub respondió "+r.status);
+  const j=await r.json();return {sha:j.sha,doc:JSON.parse(dec.decode(ub64(j.content.replace(/\s/g,""))))};}
+async function ghPut(doc,sha){const body={message:"Actualización desde la app ("+new Date().toLocaleString("es-AR")+")",content:b64(enc.encode(JSON.stringify(doc,null,1)))};if(sha)body.sha=sha;
+  const r=await fetch(GHC,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHdr(SES.tok)),body:JSON.stringify(body)});
+  if(r.status===409||r.status===422){const e=new Error("conflicto");e.conflict=true;throw e;}if(r.status===401)throw new Error("el acceso venció o fue revocado");if(!r.ok)throw new Error("GitHub respondió "+r.status);
+  return (await r.json()).content.sha;}
+const pickDoc=()=>{const d={v:1,saved:Date.now()};SYNC_KEYS.forEach(k=>d[k]=S[k]);return d;};
+function applyDoc(d){SYNC_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.routes=S.routes||[];
+  S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},S.cfg||{});for(const k in PROF_DEF)S.prof[k]=Object.assign({},PROF_DEF[k],(S.prof||{})[k]||{});}
+function mergeDoc(r,l){const out=Object.assign({},r,l),del=Object.assign({},r.del||{},l.del||{});out.del=del;
+  ["fav","routes","obs","vobs","vessels","fuelLogs"].forEach(k=>{const m={};(r[k]||[]).forEach(x=>m[x.id]=x);(l[k]||[]).forEach(x=>{const y=m[x.id];if(!y||(x.ts||0)>=(y.ts||0))m[x.id]=x;});out[k]=Object.values(m).filter(x=>!del[x.id]);});
+  return out;}
+function syncStatus(t,cls){$("syncSt").textContent=t;$("syncSt").style.color=cls?`var(--${cls})`:"";}
+function syncSoon(){clearTimeout(SES.timer);syncStatus("Cambios sin guardar…","warn");SES.timer=setTimeout(syncNow,2500);}
+async function syncNow(retry){
+  if(!SES.tok||!SES.dirty)return;if(SES.busy){SES.timer=setTimeout(syncNow,1500);return;}SES.busy=true;syncStatus("Guardando…");
+  try{SES.dirty=false;SES.sha=await ghPut(pickDoc(),SES.sha);SES.last=Date.now();syncStatus("Guardado "+hhmm(SES.last),"go");}
+  catch(e){SES.dirty=true;
+    if(e.conflict&&!retry){try{const r=await ghGet();applyDoc(mergeDoc(r.doc||{},pickDoc()));SES.sha=r.sha;SES.busy=false;renderSoft();return syncNow(true);}catch(e2){e=e2;}}
+    if(/fetch|network/i.test(e.message)){syncStatus("Sin conexión: cambios pendientes","warn");SES.timer=setTimeout(syncNow,30000);}
+    else syncStatus("No se pudo guardar: "+e.message,"stop");}
+  finally{SES.busy=false;}}
+function renderSoft(){renderVessels();renderCtrl();renderPlace();renderRouteEd();renderCV();if(D)render();}
+async function startSession(tok,remember){
+  SES.tok=tok;syncStatus("Conectando…");
+  const r=await ghGet();const hadLocal=!!localStorage.getItem(KEY);
+  if(r.doc){applyDoc(hadLocal?mergeDoc(r.doc,pickDoc()):r.doc);SES.sha=r.sha;if(hadLocal){SES.dirty=true;}}
+  else{SES.sha=null;SES.dirty=true;}
+  // en modo sesión no quedan datos en el equipo
+  try{localStorage.removeItem(KEY);localStorage.removeItem(CACHE_KEY);if(remember)localStorage.setItem(TOKKEY,tok);else localStorage.removeItem(TOKKEY);}catch(e){}
+  $("authBar").hidden=true;$("authOut").hidden=false;syncStatus(SES.dirty?"Guardando…":"Sincronizado","go");
+  renderAll();reload();if(SES.dirty)syncNow();}
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("authPw").value;if(!pw)return;$("authGo").disabled=true;$("authMsg").textContent="Descifrando…";
+  let tok;try{tok=await openToken(SES.vault,pw);}catch(err){$("authMsg").textContent="Contraseña incorrecta.";$("authGo").disabled=false;return;}
+  try{await startSession(tok,$("authRem").checked);$("authPw").value="";}catch(err){SES.tok=null;$("authMsg").textContent="No se pudieron leer tus datos: "+err.message;syncStatus("Sin conexión con GitHub","stop");}
+  $("authGo").disabled=false;});
+$("authSkip").addEventListener("click",()=>{$("authBar").hidden=true;});
+$("authOut").addEventListener("click",()=>{if(SES.dirty&&!confirmLeave())return;try{localStorage.removeItem(TOKKEY);}catch(e){}SES.tok=null;SES.dirty=false;location.reload();});
+const confirmLeave=()=>{$("cfgMsg").textContent="Hay cambios guardándose; esperá a que diga «Guardado» y volvé a tocar «Cerrar sesión».";syncNow();return false;};
+window.addEventListener("beforeunload",e=>{if(SES.tok&&SES.dirty){e.preventDefault();e.returnValue="";}});
+// configurar acceso
+let accTokTmp=null;
+$("accOpen").addEventListener("click",()=>{$("accMsg").textContent="";$("accOut").hidden=true;$("accCopy").hidden=true;$("accUse").hidden=true;$("accDlg").showModal();});
+$("accClose").addEventListener("click",()=>{$("accTok").value="";$("accPw").value="";$("accPw2").value="";accTokTmp=null;$("accDlg").close();});
+$("accForm").addEventListener("submit",async e=>{e.preventDefault();const tok=$("accTok").value.trim(),pw=$("accPw").value,pw2=$("accPw2").value;
+  if(!/^(github_pat_|ghp_)/.test(tok)){$("accMsg").textContent="Eso no parece un token de GitHub (empieza con github_pat_).";return;}
+  if(pw.length<14){$("accMsg").textContent="Usá una contraseña más larga: al menos 14 caracteres (una frase de varias palabras).";return;}
+  if(pw!==pw2){$("accMsg").textContent="Las contraseñas no coinciden.";return;}
+  $("accGo").disabled=true;$("accMsg").textContent="Probando el acceso al repositorio…";
+  try{const r=await fetch(`https://api.github.com/repos/${DATA_REPO}`,{headers:ghHdr(tok),cache:"no-store"});
+    if(r.status===401)throw new Error("GitHub rechazó el token");if(r.status===404)throw new Error(`el token no tiene acceso a ${DATA_REPO}`);if(!r.ok)throw new Error("GitHub respondió "+r.status);
+    const info=await r.json();if(info.permissions&&!info.permissions.push)throw new Error("el token puede leer pero no escribir: dale permiso Contents «Read and write»");
+    $("accMsg").textContent="Acceso correcto. Cifrando…";const v=await sealToken(tok,pw);accTokTmp=tok;
+    $("accOut").value=JSON.stringify(v);$("accOut").hidden=false;$("accCopy").hidden=false;$("accUse").hidden=false;
+    $("accMsg").textContent="Listo. Copiá el texto cifrado y pasámelo por el chat para incorporarlo a la app: sin tu contraseña es ilegible. Mientras tanto podés usarlo ya en este equipo.";}
+  catch(err){$("accMsg").textContent="No se pudo: "+err.message+".";}
+  $("accGo").disabled=false;$("accTok").value="";});
+$("accCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("accOut").value);$("accCopy").textContent="Copiado";}catch(e){$("accOut").select();}});
+$("accUse").addEventListener("click",async()=>{if(!accTokTmp)return;$("accDlg").close();try{await startSession(accTokTmp,false);}catch(err){syncStatus("No se pudo conectar: "+err.message,"stop");}accTokTmp=null;});
+if(location.hash==="#acceso")setTimeout(()=>$("accOpen").click(),300);
+async function initSession(){
+  let rem=null;try{rem=localStorage.getItem(TOKKEY);}catch(e){}
+  if(rem){try{await startSession(rem,true);return;}catch(e){syncStatus("Sin conexión con GitHub","stop");}}
+  if(SES.vault){$("authBar").hidden=false;syncStatus("Sin iniciar sesión");}else syncStatus("En este equipo");
+}
+
 // ======================= Exportar a PDF y Excel =======================
 const LIB={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",auto:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};
 const _ls={};function loadScript(src){return _ls[src]=_ls[src]||new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>{delete _ls[src];ko(new Error("no se pudo cargar "+src.split("/")[5]));};document.head.appendChild(sc);});}
@@ -1684,6 +1996,7 @@ const SECS=[
   {id:"salidas",label:"Mejor hora de salida",modes:["route"]},
   {id:"voy",label:"Zarpada y ventana meteorológica (bitácora prevista)",modes:["route"]},
   {id:"vygraf",label:"Gráfico de la travesía",modes:["route"],chart:"vyChart"},
+  {id:"fuel",label:"Combustible de la operación",modes:["route","nav"]},
   {id:"tramos",label:"Tramos por hora de paso",modes:["route"]},
   {id:"rgraf",label:"Gráfico a lo largo de la ruta",modes:["route"],chart:"rChart"},
   {id:"limites",label:"Límites del perfil",modes:["point","route"]}];
@@ -1695,10 +2008,11 @@ function domTable(tbodyId){const tb=$(tbodyId),tbl=tb.closest("table");const H=[
   return {head:keep.map(i=>H[i]),rows};}
 const kvCards=ids=>ids.map(([lab,a,b])=>[lab,[txt($(a)),b?txt($(b)):""].filter(Boolean).join(" · ")]);
 function wpData(){const w=S.route.wps,{legs}=legsInfo(),dep=S.route.dep||nowHour();
-  const head=["P","Para waypoint","Marcación °T (carta)","Marcación calculada °T","Distancia tramo (MN)","Distancia total (MN)","Latitud","Longitud","TEC","Velocidad (kn)","ETA / ETD","Notas","Lat decimal","Lon decimal"];
-  const rows=w.map((p,i)=>{const L=i?legs[i-1]:null,q=i?w[i-1]:null;return [i?i:"---",p.name||("WP "+(i+1)),L?(num(q.crsF)??""):"",L?Math.round(L.cc):"",L?+L.d.toFixed(1):"",+(L?L.s+L.d:0).toFixed(1),llDisp(p.lat,true),llDisp(p.lon,false),L&&L.dt!=null?fmtTEC(L.dt):"",L&&L.v?+L.v:"",!L?whenR(dep):(L.t0!=null&&L.dt!=null?whenR(dep+(L.t0+L.dt)*36e5):""),p.note||"",+p.lat.toFixed(6),+p.lon.toFixed(6)];});
+  const head=["P","Para waypoint","Modo del tramo","Marcación °T (carta)","Marcación calculada °T","Distancia tramo (MN)","Distancia total (MN)","Latitud","Longitud","TEC","Velocidad (kn)","ETA","Detención","Horas de detención","ETD","Notas","Lat decimal","Lon decimal"];
+  const rows=w.map((p,i)=>{const L=i?legs[i-1]:null,q=i?w[i-1]:null;const eta=!L?dep:(L.t0!=null&&L.dt!=null?dep+(L.t0+L.dt)*36e5:null);const sh=num(p.stopH)||0;
+    return [i?i:"---",p.name||("WP "+(i+1)),L?(L.mode==="tow"?"Remolcando":"Navegando"):"",L?(num(q.crsF)??""):"",L?Math.round(L.cc):"",L?+L.d.toFixed(1):"",+(L?L.s+L.d:0).toFixed(1),llDisp(p.lat,true),llDisp(p.lon,false),L&&L.dt!=null?fmtTEC(L.dt):"",L&&L.v?+L.v:"",eta==null?"":whenR(eta),sh?(p.stopT||"Detención"):"",sh||"",sh&&eta!=null?whenR(eta+sh*36e5):"",p.note||"",+p.lat.toFixed(6),+p.lon.toFixed(6)];});
   return {head,rows};}
-function wpHead(){const w=S.route.wps,{tot,tt}=legsInfo();return [["Nombre",S.route.name||"—"],["De",w.length?w[0].name||"WP 1":"—"],["Para",w.length>1?w[w.length-1].name||("WP "+w.length):"—"],["Distancia",f(tot,1)+" MN"],["Velocidad",S.route.spdMode==="leg"?"Individual por tramo"+(num(S.route.speed)!=null?" (general "+f(S.route.speed,1)+" kn)":""):(num(S.route.speed)!=null?f(S.route.speed,1)+" kn":"sin cargar")],["En ruta",tt==null?"falta velocidad":fmtTEC(tt)],["Partida",whenR(S.route.dep||nowHour())],["Hora",S.route.utc?"UTC":"Hora local"]];}
+function wpHead(){const w=S.route.wps,{tot,tt}=legsInfo();return [["Nombre",S.route.name||"—"],["De",w.length?w[0].name||"WP 1":"—"],["Para",w.length>1?w[w.length-1].name||("WP "+w.length):"—"],["Distancia",f(tot,1)+" MN"],["Velocidad",S.route.spdMode==="leg"?"Individual por tramo"+(num(S.route.speed)!=null?" (general "+f(S.route.speed,1)+" kn)":""):(num(S.route.speed)!=null?f(S.route.speed,1)+" kn":"sin cargar")],["En ruta",tt==null?"falta velocidad":fmtTEC(legsInfo().tEnd)],["Buque",curVessel()?curVessel().name:"—"],["Partida",whenR(S.route.dep||nowHour())],["Hora",S.route.utc?"UTC":"Hora local"]];}
 function blocks(ids){const out=[],w=win(),L0=P();
   ids.forEach(id=>{const sec=SECS.find(x=>x.id===id);const T=sec.label;
     if(id==="resumen")out.push({t:T,kv:[["Consulta",S.mode==="point"?"Punto":"Ruta"],S.mode==="point"?["Lugar",S.place.name]:["Ruta",S.route.name||"Sin nombre"],S.mode==="point"?["Coordenadas",fmtCoord(S.place.lat,S.place.lon)]:["Derrota",txt($("rInfo"))],["Perfil",L0.name],["Ventana",w.label],["Criterio",S.cfg.crit==="cons"?"Conservador (peor fuente)":"Ponderado"],["Veredicto",[...$("verdict").children].map(txt).filter(Boolean).join(" — ")],["Fuentes",MODELS.filter(m=>(srcState["m:"+m.id]||{}).ok).map(m=>m.name).join(", ")+" · oleaje: "+WAVES.filter(m=>(srcState["w:"+m.id]||{}).ok).map(m=>m.name).join(", ")],["Consulta realizada",new Date(D?D.at:Date.now()).toLocaleString("es-AR")]]});
@@ -1710,6 +2024,9 @@ function blocks(ids){const out=[],w=win(),L0=P();
     else if(id==="wps"){out.push({t:T,kv:wpHead()});out.push({t:"Waypoints",tbl:wpData(),sheet:"Planilla de derrota"});}
     else if(id==="salidas")out.push({t:T,list:[...$("depList").querySelectorAll("li")].map(li=>[...li.children].filter(c=>c.tagName!=="BUTTON").map(txt).filter(Boolean).join(" · ")||txt(li))});
     else if(id==="tramos")out.push({t:T,tbl:domTable("rBody")});
+    else if(id==="fuel"){const C=fuelCalc();if(C.err){out.push({t:T,list:[C.err]});return;}const F=C.F;
+      out.push({t:T,kv:[["Buque",C.v.name],["Resultado",[...$("fuVerdict").children].map(txt).join(" — ")],["Consumo total",`${fmtL(C.total)} L · ${fmtM3(C.total)} m³`],["Costo",C.price!=null?money(C.total*C.price,C.cur)+` (a ${C.price} por litro)`:"—"],["A bordo al zarpar",C.robL!=null?fmtL(C.robL)+" L":"—"],["A bordo al llegar",C.arrive!=null?fmtL(C.arrive)+" L":"—"],["Reserva",`${F.res} % = ${fmtL(C.reserve)} L`],["Ajuste por sondajes",C.fac!==1?"×"+f(C.fac,2):"no aplicado"],["Ajuste por meteorología",F.met?`+${F.metPct} % con viento ≥ ${F.metW} kn u ola ≥ ${F.metH} m de proa o amura`:"desactivado"]]});
+      out.push({t:"Detalle de consumo",tbl:domTable("fuBody")});}
     else if(id==="voy"){out.push({t:"Zarpada y ventana meteorológica",kv:[["Zarpada",when(S.route.dep||nowHour())],["Ventana requerida",num(S.route.reqH)?S.route.reqH+" h":"solo la travesía"],["Resultado",[...$("vyVerdict").children].map(txt).join(" — ")]].concat([...$("vyStats").children].map(c=>[txt(c.children[0]),[...c.children].slice(1).map(txt).join(" · ")]))});out.push({t:"Bitácora prevista hora por hora",tbl:domTable("vyBody")});}
     else if(id==="limites")out.push({t:T+" · "+L0.name,kv:[["Viento máx.",L0.wind+" kn"],["Ráfaga máx.",L0.gust+" kn"],["Hs máx.",L0.wave+" m"],["Lluvia máx.",L0.rain+" mm/h"],["Visibilidad mín.",L0.fog+" nm"],["Solo horas de luz",L0.day?"Sí":"No"]]});
     else if(sec.chart)out.push({t:T,chart:sec.chart});});
@@ -1721,7 +2038,7 @@ async function expExcel(ids){
   const bl=blocks(ids);bl.forEach((b,k)=>{if(b.chart||b.skip)return;let aoa=[[b.t],[]];
     if(b.sheet&&k>0&&bl[k-1].kv&&bl[k-1].t.startsWith("Planilla")){/* ya agregado junto al encabezado */return;}
     if(b.kv&&b.t.startsWith("Planilla")&&bl[k+1]&&bl[k+1].sheet){aoa=aoa.concat(b.kv);aoa.push([]);aoa.push(bl[k+1].tbl.head);bl[k+1].tbl.rows.forEach(r=>aoa.push(r.map(asNum)));
-      const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=bl[k+1].tbl.head.map((h,i)=>({wch:i===1?26:i===11?30:Math.max(11,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,ws,"Planilla de derrota");used["Planilla de derrota"]=1;return;}
+      const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=bl[k+1].tbl.head.map((h,i)=>({wch:i===1?26:i===15?30:Math.max(11,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,ws,"Planilla de derrota");used["Planilla de derrota"]=1;return;}
     if(b.kv)aoa=aoa.concat(b.kv);else if(b.list)aoa=aoa.concat(b.list.map(x=>[x]));else{aoa.push(b.tbl.head);b.tbl.rows.forEach(r=>aoa.push(r.day!=null?[r.day]:r.map(asNum)));}
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=(b.tbl?b.tbl.head:[1,1]).map((h,i)=>({wch:i===0?18:Math.max(10,String(h).length+2)}));if(b.kv)ws["!cols"]=[{wch:24},{wch:90}];
     let nm=b.t.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,28).trim();while(used[nm])nm=nm.slice(0,26)+"_"+(Object.keys(used).length);used[nm]=1;XLSX.utils.book_append_sheet(wb,ws,nm);});
@@ -1759,7 +2076,7 @@ function renderCtrl(){
   const M=S.mode,nav=M==="nav";
   $("mPoint").setAttribute("aria-pressed",String(M==="point"));$("mRoute").setAttribute("aria-pressed",String(M==="route"));$("mNav").setAttribute("aria-pressed",String(nav));
   $("pointPanel").hidden=M!=="point";$("routePanel").hidden=M==="point";$("navPanel").hidden=!nav;$("viewPoint").hidden=M!=="point";$("viewRoute").hidden=M!=="route";
-  ["verdict","srcState","secThr","secWindy","cvmod","srchPanel","favPanel"].forEach(id=>$(id).hidden=nav);if(nav)$("ltWarn").hidden=true;
+  ["verdict","srcState","secThr","secWindy","cvmod","srchPanel","favPanel","secVes"].forEach(id=>$(id).hidden=nav);if(nav)$("ltWarn").hidden=true;
   document.body.classList.toggle("navmode",nav);setTimeout(()=>{if(typeof mapSize==="function")mapSize();},50);
   $("clickHint").textContent=M==="point"?"También podés tocar el mapa para elegir el punto.":M==="route"?"En modo ruta, cada toque en el mapa agrega un waypoint.":"En navegación el mapa no agrega puntos; editá la derrota en «Ruta».";
   $("nArr").value=S.nav.arr;
@@ -1811,8 +2128,8 @@ $("mapFull").addEventListener("change",()=>{S.cfg.mapFull=$("mapFull").checked;s
   const end=()=>{if(!on)return;on=false;S.cfg.mapH=$("map").offsetHeight;save();mapSize();};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
   g.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();S.cfg.mapH=clamp($("map").offsetHeight+(e.key==="ArrowDown"?40:-40),200,3000);save();mapSize();});})();
 window.addEventListener("resize",()=>{if(S.cfg.mapH==="screen"||S.cfg.mapH==null)mapSize();});
-function renderAll(){mapSize();renderCtrl();renderPlace();renderRouteEd();drawMap(true);renderCV();renderExt();setRV(true);navRender();}
-renderAll();reload();
+function renderAll(){mapSize();renderVessels();renderCtrl();renderPlace();renderRouteEd();drawMap(true);renderCV();renderExt();setRV(true);navRender();}
+renderAll();reload();initSession();
 })();
 </script>
 </body>

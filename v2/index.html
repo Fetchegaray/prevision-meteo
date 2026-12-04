@@ -585,6 +585,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <p class="note" style="margin:0">Cada punto pesa completo hasta 8 MN y va perdiendo peso hasta los 25 MN. Volver a consultar un punto ya usado no gasta ubicaciones del mes.</p>
     <p class="note" id="wgAttr" style="margin:0"></p>
   </div>
+  <div id="wxExt" class="stack"><p class="note" id="extCtx" style="margin:0"></p><div class="panel stack" id="wgHere"></div>
   <div class="tabs noprint" role="group" aria-label="Capa de Windy">
     <button type="button" data-ov="wind" aria-pressed="true">Viento</button>
     <button type="button" data-ov="gust" aria-pressed="false">Ráfagas</button>
@@ -593,8 +594,9 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <button type="button" data-ov="currents" aria-pressed="false">Corrientes</button>
   </div>
   <div class="frame"><iframe id="windy" title="Mapa Windy" loading="lazy"></iframe></div>
-  <div id="wgBox" class="panel" hidden><div class="lbl" style="margin-bottom:8px">Windguru · spot <span id="wgId"></span></div><div id="wgWidget"></div></div>
+  <div id="wgBox" class="panel" hidden><div class="lbl" style="margin-bottom:4px">Windguru · spot público N.º <span id="wgId"></span></div><p class="note" style="margin:0 0 8px">Es la tabla pública del spot de Windguru que asociaste a este lugar (campo «Spot Windguru»). <b>Puede estar a varios kilómetros del punto exacto</b> y no entra al pronóstico ponderado: el de este punto es la tabla «Windguru en las coordenadas exactas» de más arriba.</p><div id="wgWidget"></div></div>
   <div class="ext" id="extLinks"></div>
+  </div>
 </section>
 
 <!-- ================= MÓDULO SUBACUÁTICO ================= -->
@@ -938,7 +940,7 @@ async function wgLoad(){if(!SES.tok||!modOn("windguru"))return;
 function wgStart(){wgLoad();clearInterval(WG.int);WG.int=setInterval(wgLoad,10*60e3);}
 function wgPollSoon(){WG.poll.forEach(clearTimeout);WG.poll=[90,180,300].map(s2=>setTimeout(wgLoad,s2*1000));}
 const wgAge=iso=>{if(!iso)return "—";const m=Math.round((Date.now()-Date.parse(iso))/60e3);return m<60?`hace ${m} min`:m<48*60?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`;};
-function renderWG(){if(!$("wgList"))return;wgFix();if(typeof renderWgMaster==="function"){renderWgMaster();renderWgBar();}const on=!!SES.tok,doc=WG.doc;
+function renderWG(){if(!$("wgList"))return;wgFix();if(typeof renderWgMaster==="function"){renderWgMaster();renderWgBar();renderWgHere();}const on=!!SES.tok,doc=WG.doc;
   $("wgPct").value=S.wg.pct??50;$("wgAddPt").hidden=true;
   const here=wgK(S.place.lat,S.place.lon),inFixed=S.wg.fixed.some(p=>wgK(p.lat,p.lon)===here);$("wgAddPt").textContent=inFixed?"Quitar este punto":"Agregar este punto";
   [$("wgAddPt"),$("wgPct"),$("wgReload")].forEach(x=>x.disabled=!on);
@@ -2268,8 +2270,8 @@ const KINDS={remolque:"Remolque",navegacion:"Navegación",inspeccion:"Inspecció
 const KIND_PROF={remolque:"remolque",navegacion:"remolque",inspeccion:"buceo",fondeo:"fondeo",otra:null};
 const STAT={planificada:["Planificada","warn"],activa:["Activa","go"],cerrada:["Cerrada",""],cancelada:["Cancelada","stop"]};
 const VIS={ctrlBar:["consulta","op:plan","op:ventana","op:comb"],planBlock:["consulta","op:plan","op:seg"],verdict:["consulta","op:ventana"],srcState:["consulta","op:ventana"],
-  staleWarn:["consulta","op:ventana"],wgBar:["consulta","op:plan","op:ventana"],ltWarn:["consulta","op:ventana"],viewPoint:["consulta"],viewRoute:["op:plan","op:ventana","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana"],secDep:["op:ventana"],
-  rvTabs:["op:ventana"],rvWrap:["op:ventana"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles"],secWindy:["tool:windguru"],cvmod:["consulta","op:sub"],secVes:["lib:buques","op:cierre"],
+  staleWarn:["consulta","op:ventana"],wgBar:["consulta","op:plan","op:ventana"],wgApi:["tool:windguru"],wxExt:["consulta"],ltWarn:["consulta","op:ventana"],viewPoint:["consulta"],viewRoute:["op:plan","op:ventana","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana"],secDep:["op:ventana"],
+  rvTabs:["op:ventana"],rvWrap:["op:ventana"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles"],secWindy:["consulta","tool:windguru"],cvmod:["consulta","op:sub"],secVes:["lib:buques","op:cierre"],
   secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
 function viewKey(){const u=S.ui;return u.view==="op"?"op:"+u.step:u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
@@ -2282,7 +2284,7 @@ function applyView(){
   const k=viewKey();let want=null;
   if(k==="consulta"||k==="op:sub")want="point";else if(k==="op:seg")want="nav";else if(k.startsWith("op:"))want="route";
   if(k==="op:sub"){const o=curOp();if(o&&o.place)S.place=o.place;}
-  applyVis();renderViews();renderWgBar();
+  applyVis();renderViews();renderWgBar();renderWgHere();
   if(want&&S.mode!==want){S.mode=want;renderCtrl();renderPlace();renderRouteEd();renderFavs();drawMap(true);if(want==="nav")navRender();else reload();}
   else if(want){setTimeout(()=>{if(typeof mapSize==="function")mapSize();},30);}
   window.scrollTo({top:0});}
@@ -2407,23 +2409,64 @@ function renderWgBar(){const el=$("wgBar");if(!el)return;
   if(!wgOnOrg()){el.innerHTML=`<b>Windguru</b>${wgSw("wgSwOrg",false,"Usar Windguru")}<span class="muted">Apagado para la empresa: no se consulta ni suma al pronóstico. Tus puntos elegidos quedan guardados.</span>`;return;}
   if(k==="consulta"){const here=wgK(S.place.lat,S.place.lon),inList=(S.wg.pts||[]).some(p=>wgK(p.lat,p.lon)===here),fixed=S.wg.fixed.some(p=>wgK(p.lat,p.lon)===here);
     const full=!inList&&(S.wg.pts||[]).length>=WG_MAX;let st;
-    if(inList){const s=wgPointState(here);st=`<span class="wgst ${s[0]}">${esc(s[1])}</span>`;}
+    if(inList){const s=wgPointState(here);st=`<span class="wgst ${s[0]}">${esc(s[1])}</span>${s[0]!=="ok"?wgNowBtn():""}`;}
     else st=`<span class="muted">${full?"Ya elegiste los 10 puntos del plan: quitá alguno para agregar este.":"No suma al pronóstico. Activalo para descargar el pronóstico de Windguru en este lugar."}</span>`;
-    el.innerHTML=`<b>Windguru en este lugar</b>${wgSw("wgSwHere",inList,"Windguru en este lugar",(inList&&!fixed)||full)}${st}${wgMeter()}<button type="button" class="ghost small" data-wggo="1">Administrar</button>`;return;}
+    el.innerHTML=`<b>Windguru en este lugar</b>${wgSw("wgSwHere",inList,"Windguru en este lugar",(inList&&!fixed)||full)}${st}${wgMeter()}<button type="button" class="ghost small" data-wggo="1">Administrar</button>${wgNowMsgHtml()}`;return;}
   const o=curOp();if(o){const w=(o.route.wps||[]).filter(p=>p.wg);
     const st=w.length?w.map(p=>{const s=wgPointState(wgK(p.lat,p.lon));return `<span class="wgst ${s[0]}" title="${esc(s[1])}">${esc(p.name||"WP")}</span>`;}).join(" "):'<span class="muted">Ningún waypoint usa Windguru.</span>';
-    el.innerHTML=`<b>Windguru en esta operación</b>${st}${wgMeter()}${k!=="op:plan"?'<button type="button" class="ghost small" data-wgplan="1">Elegir waypoints</button>':'<span class="muted">Tildá la columna «Windguru» de la planilla en los waypoints que quieras.</span>'}`;}}
+    const pend=w.some(p=>wgPointState(wgK(p.lat,p.lon))[0]!=="ok");
+    el.innerHTML=`<b>Windguru en esta operación</b>${st}${pend?wgNowBtn():""}${wgMeter()}${k!=="op:plan"?'<button type="button" class="ghost small" data-wgplan="1">Elegir waypoints</button>':'<span class="muted">Tildá la columna «Windguru» de la planilla en los waypoints que quieras.</span>'}${wgNowMsgHtml()}`;}}
 function renderWgMaster(){const el=$("wgMaster");if(!el)return;wgFix();const on=wgOnOrg();
   el.innerHTML=`<div class="wgrow"><b style="font-size:1.05rem">Usar Windguru en la empresa</b>${wgSw("wgSwOrg2",on,"Usar Windguru en la empresa",!SES.tok)}<span class="muted">${!SES.tok?"Requiere iniciar sesión.":on?"Encendido.":"Apagado: no se consulta ni suma al pronóstico."}</span>${wgMeter()}</div>
   <ol class="wgsteps"><li><b>Elegí hasta 10 lugares.</b> Con el interruptor «Windguru en este lugar» de la Consulta rápida, en Biblioteca → Lugares, o tildando waypoints en la planilla de una operación.</li>
   <li><b>El servidor descarga su pronóstico.</b> Los puntos nuevos en la próxima hora; todos se actualizan 4 veces por día.</li>
-  <li><b>Se suma al pronóstico ponderado</b> de ese lugar con el peso que elijas abajo (50 % = vale lo mismo que todas las demás fuentes juntas).</li></ol>`;}
+  <li><b>Se suma al pronóstico ponderado</b> de ese lugar con el peso que elijas abajo (50 % = vale lo mismo que todas las demás fuentes juntas).</li></ol>
+  <div class="wgrow">${wgNowBtn("Descargar ahora los puntos nuevos")}${wgNowMsgHtml()}</div>`;}
 function wgOrgToggle(){wgFix();S.wg.on=!wgOnOrg();save();if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}renderWG();}
 document.addEventListener("click",e=>{const b=e.target.closest("#wgSwOrg,#wgSwOrg2,#wgSwHere,[data-wggo],[data-wgplan]");if(!b||b.disabled)return;
   if(b.id==="wgSwOrg"||b.id==="wgSwOrg2")wgOrgToggle();
-  else if(b.id==="wgSwHere"){wgToggleHere();renderWgBar();}
+  else if(b.id==="wgSwHere"){wgToggleHere();renderWgBar();renderWgHere();}
   else if(b.dataset.wggo)go("tool",{tool:"windguru"});
   else if(b.dataset.wgplan)go("op",{step:"plan"});});
+
+// ======================= Windguru: pronóstico exacto del lugar y botón «Descargar ahora» =======================
+const CARD16=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+const cardOf=d=>CARD16[Math.round(((d%360)+360)%360/22.5)%16];
+const wgCanNow=()=>SES.tok&&["owner","admin","planner"].includes(SB.role)&&wgOnOrg();
+const wgNowBtn=lab=>wgCanNow()?`<button type="button" class="ghost small" data-wgnow="1">${lab||"Descargar ahora"}</button>`:"";
+const wgNowMsgHtml=()=>WG.nowMsg?`<span class="note" role="status" style="margin:0">${esc(WG.nowMsg)}</span>`:"";
+function renderWgAll(){renderWgBar();renderWgHere();renderWgMaster();}
+async function wgNow(){WG.nowMsg="Pidiendo la descarga…";renderWgAll();
+  let r;try{r=await SB.c.rpc("wg_actualizar");}catch(e){r={error:e};}
+  const {data,error}=r;
+  WG.nowMsg=error?(/wg_actualizar|function|does not exist|not find/i.test(error.message||"")?"El botón todavía no está configurado en la base: falta ejecutar 005_boton_windguru.sql.":"No se pudo pedir la descarga: "+error.message):(data&&data.msg)||"Pedido enviado.";
+  if(data&&data.ok)[45,90,150,240,360].forEach(s=>setTimeout(wgLoad,s*1000));
+  renderWgAll();}
+const windBg=v=>v==null?"":v<10?"":v<15?"background:rgba(46,155,95,.18)":v<20?"background:rgba(224,160,48,.25)":v<25?"background:rgba(224,120,48,.35)":"background:rgba(200,55,45,.35)";
+function renderWgHere(){const el=$("wgHere");if(!el)return;
+  if($("extCtx"))$("extCtx").textContent=`Mapas y enlaces centrados en «${S.place.name||"Punto"}» (${llDisp(S.place.lat,true)} ${llDisp(S.place.lon,false)}).`;
+  if(!modOn("windguru")){el.hidden=true;return;}el.hidden=false;wgFix();
+  const k=wgK(S.place.lat,S.place.lon),x=WG.doc&&WG.doc.points&&WG.doc.points[k];
+  const head=`<div class="lbl">Windguru en las coordenadas exactas · ${esc(S.place.name||"Punto")}</div>`;
+  if(!SES.tok){el.innerHTML=head+'<p class="note" style="margin:0">Iniciá sesión para ver el pronóstico de Windguru de este punto.</p>';return;}
+  if(!x||!x.mix||!Array.isArray(x.mix.time)){const inList=(S.wg.pts||[]).some(p=>wgK(p.lat,p.lon)===k);
+    el.innerHTML=head+`<p class="note" style="margin:0">${!wgOnOrg()?"Windguru está apagado para la empresa.":inList?"Todavía no hay datos de este punto: se descarga en la próxima hora, o pedilo ahora.":"Este lugar no tiene Windguru activado. Activalo con el interruptor «Windguru en este lugar» de más arriba."}</p><div class="wgrow">${inList?wgNowBtn():""}${wgNowMsgHtml()}</div>`;return;}
+  const M=x.mix,cv=wgConv(x.units),T=M.time.map(t=>Date.parse(t)),now=Date.now(),W=x.wave&&Array.isArray(x.wave.time)?x.wave:null;
+  const hk=W?["HTSGW","WVHGT","SWH","HS","WAVEH","HTSG"].find(z=>Array.isArray(W[z])):null,WT=W?W.time.map(t=>Date.parse(t)):[];
+  const cols=[];for(let i=0;i<T.length&&cols.length<16;i++){if(T[i]<now-54e5)continue;if(cols.length&&T[i]-cols[cols.length-1].t<3*36e5-6e4)continue;cols.push({t:T[i],i});}
+  const wave=t=>{if(!hk)return null;let j=-1,b=9e9;WT.forEach((s,q)=>{const d=Math.abs(s-t);if(d<b){b=d;j=q;}});return j>=0&&b<54e5?W[hk][j]:null;};
+  const rain=i=>Array.isArray(M.APCP1)?M.APCP1[i]:Array.isArray(M.APCP)?M.APCP[i]:null;
+  const td=(v,st)=>`<td style="text-align:center;${st||""}">${v}</td>`;
+  const row=(lab,fn)=>`<tr><th scope="row" style="text-align:left;white-space:nowrap">${lab}</th>${cols.map(fn).join("")}</tr>`;
+  el.innerHTML=head+`<div class="note" style="margin:0">WG Mix para ${llDisp(S.place.lat,true)} ${llDisp(S.place.lon,false)} · descargado ${wgAge(x.at)}${x.wave&&x.wave.model?" · olas: "+esc(x.wave.model):""}. Es lo que entra al pronóstico ponderado.</div>
+  <div class="tbl" style="overflow-x:auto"><table style="font-size:.85rem"><thead><tr><th></th>${cols.map(c=>`<th style="text-align:center;white-space:nowrap">${dayName(c.t).split(" ")[0]}<br>${hhmm(c.t)}</th>`).join("")}</tr></thead><tbody>
+  ${row("Viento (kn)",c=>{const v=cv(M.WINDSPD&&M.WINDSPD[c.i]);return td(v==null?"—":Math.round(v),windBg(v));})}
+  ${row("Ráfaga (kn)",c=>{const v=cv(M.GUST&&M.GUST[c.i]);return td(v==null?"—":Math.round(v),windBg(v));})}
+  ${row("Dirección",c=>{const d=M.WINDDIR&&M.WINDDIR[c.i];return td(d==null?"—":`<span aria-hidden="true" style="display:inline-block;transform:rotate(${(d+180)%360}deg)">↑</span> ${cardOf(d)}`);})}
+  ${hk?row("Ola (m)",c=>{const v=wave(c.t);return td(v==null?"—":(+v).toFixed(1));}):""}
+  ${row("Lluvia (mm/h)",c=>{const v=rain(c.i);return td(v==null||v===0?"·":(+v).toFixed(1));})}
+  </tbody></table></div><div class="wgrow">${wgNowMsgHtml()}</div>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wgnow]");if(b&&!b.disabled){b.disabled=true;wgNow();}});
 
 // ======================= Exportar a PDF y Excel =======================
 const LIB={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",auto:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};

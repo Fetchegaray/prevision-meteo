@@ -347,7 +347,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <div class="place"><span class="lbl">Punto consultado</span><b id="pName">—</b><span class="mono muted" id="pCoord">—</span></div>
       <div class="grid2 noprint">
         <label for="pDepth" class="lbl">Profundidad (m)<input type="number" id="pDepth" min="1" step="1"><span class="hint" id="pDepthHint" style="text-transform:none;letter-spacing:0;font-weight:400"></span></label>
-        <label for="pWg" class="lbl">Spot Windguru (opcional)<input type="text" id="pWg" inputmode="numeric" placeholder="N.º de spot"></label>
+        <label for="pWg" class="lbl">Spot público de Windguru (opcional)<input type="text" id="pWg" inputmode="numeric" placeholder="Ej.: 51234" title="El número que aparece en la dirección del spot en windguru.cz (windguru.cz/51234). Dejalo vacío si no usás un spot."></label>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint"><button type="button" class="ghost small" id="favAdd">Guardar en lugares</button><button type="button" class="ghost small" id="favDel">Quitar de lugares</button></div>
     </div>
@@ -594,7 +594,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <button type="button" data-ov="currents" aria-pressed="false">Corrientes</button>
   </div>
   <div class="frame"><iframe id="windy" title="Mapa Windy" loading="lazy"></iframe></div>
-  <div id="wgBox" class="panel" hidden><div class="lbl" style="margin-bottom:4px">Windguru · spot público N.º <span id="wgId"></span></div><p class="note" style="margin:0 0 8px">Es la tabla pública del spot de Windguru que asociaste a este lugar (campo «Spot Windguru»). <b>Puede estar a varios kilómetros del punto exacto</b> y no entra al pronóstico ponderado: el de este punto es la tabla «Windguru en las coordenadas exactas» de más arriba.</p><div id="wgWidget"></div></div>
+  <div id="wgBox" class="panel" hidden><div class="wgrow" style="margin-bottom:4px"><div class="lbl">Windguru · spot público N.º <span id="wgId"></span></div><button type="button" class="ghost small" id="wgSpotDel">Quitar este spot</button></div><p class="note" style="margin:0 0 8px">Es la tabla pública del spot de Windguru que asociaste a este lugar (campo «Spot Windguru»). <b>Puede estar a varios kilómetros del punto exacto</b> y no entra al pronóstico ponderado: el de este punto es la tabla «Windguru en las coordenadas exactas» de más arriba.</p><div id="wgWidget"></div></div>
   <div class="ext" id="extLinks"></div>
   </div>
 </section>
@@ -2467,6 +2467,7 @@ function renderWgHere(){const el=$("wgHere");if(!el)return;
   ${row("Lluvia (mm/h)",c=>{const v=rain(c.i);return td(v==null||v===0?"·":(+v).toFixed(1));})}
   </tbody></table></div><div class="wgrow">${wgNowMsgHtml()}</div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wgnow]");if(b&&!b.disabled){b.disabled=true;wgNow();}});
+$("wgSpotDel").addEventListener("click",()=>{S.place.wg="";const x=S.fav.find(y=>y.id===S.place.favId);if(x)x.wg="";$("pWg").value="";save();renderExt();});
 
 // ======================= Exportar a PDF y Excel =======================
 const LIB={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",auto:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};

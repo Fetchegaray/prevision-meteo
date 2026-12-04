@@ -393,7 +393,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <label for="wpDep">Partida<input type="datetime-local" id="wpDep"></label>
       <label for="wpUtc">Hora<select id="wpUtc"><option value="0">Hora local</option><option value="1">UTC</option></select></label>
     </div>
-    <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th>Modo del tramo</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA</th><th>Detención en el WP</th><th>ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
+    <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th title="Pedir pronóstico de Windguru en este waypoint">Windguru</th><th>Modo del tramo</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA</th><th>Detención en el WP</th><th>ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center" class="noprint">
       <button type="button" class="ghost small" id="wpAdd">Agregar waypoint</button>
       <label class="ghost small" for="wpImp" style="display:inline-flex;gap:6px;align-items:center;font-size:.82rem">Importar GPX / Excel / CSV <input type="file" id="wpImp" accept=".gpx,.xlsx,.xls,.csv" style="width:auto"></label>
@@ -492,7 +492,19 @@ tr.req td{border-bottom:2px solid var(--ink)}
 </section>
 
 <section aria-labelledby="h-windy" id="secWindy">
-  <h2 id="h-windy">Windy y Windguru</h2>
+  <h2 id="h-windy">Windguru y Windy</h2>
+  <div class="panel stack" id="wgApi">
+    <div class="lbl">Windguru · pronóstico por API (plan PRO)</div>
+    <div id="wgStat" class="note" style="margin:0"></div>
+    <div class="tbl"><table><thead><tr><th>Punto</th><th>Origen</th><th>Posición</th><th>Descargado</th><th>Estado</th><th></th></tr></thead><tbody id="wgList"></tbody></table></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end" class="noprint">
+      <button type="button" class="ghost small" id="wgAddPt">Agregar este punto</button>
+      <label for="wgPct" style="max-width:260px">Peso de Windguru en el ponderado (%)<input type="number" id="wgPct" min="0" max="90" step="5"></label>
+      <button type="button" class="ghost small" id="wgReload">Volver a leer</button>
+    </div>
+    <p class="note" style="margin:0">Windguru entra al ponderado solo en los puntos elegidos, con el peso indicado frente al conjunto de las otras fuentes (50 % = cuenta lo mismo que todas las demás juntas). Pesa completo hasta 8 MN del punto y va perdiendo peso hasta los 25 MN. Tu plan permite 10 ubicaciones por día y 40 distintas por mes: volver a consultar un punto ya usado no consume. Con 0 puntos no se consulta Windguru.</p>
+    <p class="note" id="wgAttr" style="margin:0"></p>
+  </div>
   <div class="tabs noprint" role="group" aria-label="Capa de Windy">
     <button type="button" data-ov="wind" aria-pressed="true">Viento</button>
     <button type="button" data-ov="gust" aria-pressed="false">Ráfagas</button>
@@ -773,7 +785,7 @@ let S={fav:FAV_DEF.slice(),prof:JSON.parse(JSON.stringify(PROF_DEF)),profKey:"bu
   cfg:{crit:"pond",win:"72",from:null,to:null,integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},
   obs:OBS_SEED.slice(),vobs:[],
   place:{name:"Inspección Maldonado",lat:-34.9667,lon:-55.0667,depth:20,favId:"f6"},
-  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point",vessels:[],fuelLogs:[],del:{}};
+  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point",vessels:[],fuelLogs:[],del:{},wg:{fixed:[],pts:[],pct:50}};
 try{
   const s=JSON.parse(localStorage.getItem(KEY)||"null");
   if(s){S=Object.assign(S,s);S.routes=S.routes||[];S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.nav=Object.assign({arr:0.1,active:1},S.nav||{});S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},s.cfg||{});
@@ -793,9 +805,66 @@ const DATA_REPO="Fetchegaray/prevision-datos",DATA_PATH="datos.json";
 const VAULT={"v":1,"iter":600000,"salt":"g2bPptoX6QsyP1m8IX1I/g==","iv":"6Y6loVKAHGHDHefF","ct":"oXn4dnL2pGBkZVyg3/beVhXw8XR7rlOW1CuM1s6JmlJ8nBRItjvt8Kws1UjjEngPkinHCADmnPTiDpUGOuZrU5bFCBCSmMsPUgl4MWfUMH/CCL04xtaOZpQbNVoZ+fq1AUV/QSH88MBWjZXX2A=="}; // acceso cifrado con la contraseña del usuario (se completa al configurar el acceso)
 const TOKKEY="prevnaval-acceso";
 const SES={tok:null,sha:null,dirty:false,busy:false,timer:null,last:null,vault:VAULT};
-const SYNC_KEYS=["fav","prof","profKey","cfg","obs","vobs","place","route","routes","nav","vessels","fuelLogs","del"];
-const save=()=>{if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
+const SYNC_KEYS=["fav","prof","profKey","cfg","obs","vobs","place","route","routes","nav","vessels","fuelLogs","del","wg"];
+const save=()=>{wgSyncPts();if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
 const P=()=>S.prof[S.profKey]||S.prof.buceo;
+
+// ======================= Windguru (API) =======================
+// La consulta la hace el repositorio privado (GitHub Actions, con la clave como secreto) y deja windguru.json.
+// La app solo elige los puntos (S.wg.pts, máximo 10) y lee el resultado. Con 0 puntos no se consulta Windguru.
+const WG_MAX=10,WG_FULL=8,WG_ZERO=25; // MN: peso completo hasta 8 MN del punto, se anula a 25 MN
+const wgK=(lat,lon)=>(+lat).toFixed(2)+","+(+lon).toFixed(2);
+function wgFix(){S.wg=Object.assign({fixed:[],pts:[],pct:50},S.wg||{});S.wg.fixed=S.wg.fixed||[];}
+function wgSyncPts(){wgFix();const L=[];S.wg.fixed.forEach(p=>L.push({name:p.name||"Punto",lat:p.lat,lon:p.lon,src:"punto"}));
+  (S.route.wps||[]).forEach((p,i)=>{if(p.wg)L.push({name:p.name||("WP "+(i+1)),lat:p.lat,lon:p.lon,src:"ruta"});});
+  const seen=new Set();S.wg.pts=L.filter(p=>{const k=wgK(p.lat,p.lon);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,WG_MAX);}
+function wgShare(other){const pc=clamp(num(S.wg&&S.wg.pct)??50,0,90);return other*pc/(100-pc);}
+const WG={doc:null,at:0,err:null,int:null,poll:[]};
+function wgNear(loc){const P2=WG.doc&&WG.doc.points;if(!P2)return null;let best=null;
+  for(const k in P2){const p=P2[k];if(!p||!p.mix||!Array.isArray(p.mix.time))continue;const d=distNm(loc,{lat:p.lat,lon:p.lon});if(d<WG_ZERO&&(!best||d<best.d))best={k,p,d};}
+  if(!best)return null;best.f=best.d<=WG_FULL?1:(WG_ZERO-best.d)/(WG_ZERO-WG_FULL);return best;}
+function wgConv(u){const w=String(u&&u.wind||"knots").toLowerCase();return w.includes("m/s")||w==="ms"?x=>x==null?null:x*1.94384:w.includes("km")?x=>x==null?null:x/1.852:w.includes("mph")?x=>x==null?null:x/1.15078:x=>x;}
+function wgRain(M,T,ms){if(Array.isArray(M.APCP1))return resample(ms,T,M.APCP1);const a=M.APCP||M.PRECIP;if(!Array.isArray(a))return new Array(ms.length).fill(null);
+  const rate=a.map((v,k)=>{if(v==null)return null;const st=k?(T[k]-T[k-1])/36e5:(T[1]-T[0])/36e5||1;return v/Math.max(1,st);});return resample(ms,T,rate);}
+async function wgLoad(){if(!SES.tok)return;
+  try{const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/windguru.json`,{headers:Object.assign(ghHdr(SES.tok),{Accept:"application/vnd.github.raw"}),cache:"no-store"});
+    if(r.status===404)WG.doc=null;else if(!r.ok)throw new Error("GitHub respondió "+r.status);else WG.doc=await r.json();WG.at=Date.now();WG.err=null;}
+  catch(e){WG.err=e.message;}
+  if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}
+  renderWG();}
+function wgStart(){wgLoad();clearInterval(WG.int);WG.int=setInterval(wgLoad,10*60e3);}
+function wgPollSoon(){WG.poll.forEach(clearTimeout);WG.poll=[90,180,300].map(s2=>setTimeout(wgLoad,s2*1000));}
+const wgAge=iso=>{if(!iso)return "—";const m=Math.round((Date.now()-Date.parse(iso))/60e3);return m<60?`hace ${m} min`:m<48*60?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`;};
+function renderWG(){if(!$("wgList"))return;wgFix();const on=!!SES.tok,doc=WG.doc;
+  $("wgPct").value=S.wg.pct??50;$("wgAddPt").hidden=S.mode!=="point";
+  const here=wgK(S.place.lat,S.place.lon),inFixed=S.wg.fixed.some(p=>wgK(p.lat,p.lon)===here);$("wgAddPt").textContent=inFixed?"Quitar este punto":"Agregar este punto";
+  [$("wgAddPt"),$("wgPct"),$("wgReload")].forEach(x=>x.disabled=!on);
+  const st=[];
+  if(!on)st.push("Para usar Windguru entrá con tu contraseña («Mis datos»): la consulta la hace tu repositorio privado, donde está guardada la clave.");
+  else{
+    if(!S.wg.pts.length)st.push("<b>Sin puntos elegidos:</b> no se consulta Windguru.");
+    if(WG.err)st.push("No se pudo leer el pronóstico de Windguru: "+esc(WG.err)+".");
+    else if(!doc&&S.wg.pts.length)st.push("Todavía no hay datos de Windguru: la primera consulta tarda uno o dos minutos después de elegir los puntos.");
+    if(doc){const s0=doc.status||{};
+      const MSG={no_key:"Falta cargar la clave de la API en GitHub (secreto WINDGURU_API_KEY).",unauthorized:"Windguru rechazó la clave: revisala en GitHub (secreto WINDGURU_API_KEY).",key_shared:"Windguru bloqueó la clave por usarse desde demasiadas IPs hoy; se normaliza mañana.",location_limit:"Se alcanzó el límite de ubicaciones de tu plan.",no_active_plan:"Tu plan de Windguru no está activo.",key_expired:"La clave de Windguru venció.",key_revoked:"La clave de Windguru fue revocada."};
+      if(s0.code&&s0.code!=="ok"&&s0.code!=="idle")st.push(`<span style="color:var(--${s0.code==="deferred"?"warn":"stop"})">${esc(MSG[s0.code]||s0.msg||s0.code)}</span>`);
+      if(doc.updated)st.push(`Última descarga de Windguru: ${when(Date.parse(doc.updated))} (${wgAge(doc.updated)}). Se actualiza sola 4 veces por día.`);
+      const u=doc.usage;if(u){const a=[];if(u.locDay)a.push(`ubicaciones hoy ${u.locDay.used} de ${u.locDay.limit}`);if(u.locMonth)a.push(`en el mes ${u.locMonth.used} de ${u.locMonth.limit}`);if(u.day&&u.day.ips_limit)a.push(`IPs hoy ${u.day.ips} de ${u.day.ips_limit}`);if(a.length)st.push("Consumo del plan ("+(u.date?u.date.split("-").reverse().join("/"):"")+"): "+a.join(" · ")+".");}
+      if(doc.test)st.push('<span style="color:var(--warn)">La clave cargada es de prueba: Windguru devuelve datos alterados. Usá la clave de producción de tu plan PRO.</span>');}
+  }
+  $("wgStat").innerHTML=st.join("<br>");
+  const pts=S.wg.pts;
+  $("wgList").innerHTML=pts.length?pts.map(p=>{const k=wgK(p.lat,p.lon),x=doc&&doc.points&&doc.points[k];
+    const est=!x?'<span class="muted">pendiente</span>':x.err?`<span style="color:var(--stop)">${esc(x.err.msg||x.err.code)}</span>`:`<span style="color:var(--go)">con datos</span>${x.waveNote?' <span class="muted">· sin olas</span>':""}`;
+    return `<tr data-k="${k}"><td class="txt">${esc(p.name)}</td><td class="txt muted">${p.src==="ruta"?"Waypoint de la ruta":"Punto"}</td><td class="mono">${llDisp(p.lat,true)} ${llDisp(p.lon,false)}</td><td>${x&&x.at?wgAge(x.at):"—"}</td><td class="txt">${est}</td><td><button type="button" class="ghost small" data-wgdel="${k}" aria-label="Quitar ${esc(p.name)}"${on?"":" disabled"}>✕</button></td></tr>`;}).join("")
+    :'<tr><td colspan="6" class="txt muted">Ningún punto elegido. En modo punto usá «Agregar este punto»; en una ruta, tildá la columna «Windguru» de la planilla de derrota.</td></tr>';
+  const at=(doc&&doc.attribution)||[];$("wgAttr").innerHTML="Powered by Windguru"+(at.length?" · Fuentes: "+at.filter(a=>a&&a.provider&&!/windguru/i.test(a.provider)).map(a=>esc(a.provider+(a.text&&a.text!==a.provider?" ("+a.text+")":""))).join(", "):"");}
+function wgToggleHere(){wgFix();const k=wgK(S.place.lat,S.place.lon),i=S.wg.fixed.findIndex(p=>wgK(p.lat,p.lon)===k);
+  if(i>=0)S.wg.fixed.splice(i,1);
+  else{wgSyncPts();if(S.wg.pts.length>=WG_MAX){$("wgStat").innerHTML=`Ya hay ${WG_MAX} puntos elegidos, el máximo diario de tu plan. Quitá alguno para agregar otro.`;return;}
+    S.wg.fixed.push({name:S.place.name||"Punto",lat:S.place.lat,lon:S.place.lon});}
+  save();wgPollSoon();renderWG();}
+function wgRemove(k){wgFix();S.wg.fixed=S.wg.fixed.filter(p=>wgK(p.lat,p.lon)!==k);(S.route.wps||[]).forEach(p=>{if(p.wg&&wgK(p.lat,p.lon)===k)p.wg=false;});save();renderWG();if(typeof renderWpTable==="function")renderWpTable();}
 // enlace compartido: #p=lat,lon  ó  #r=lat,lon;lat,lon&v=6
 (function readHash(){
   const h=location.hash.slice(1);if(!h)return;
@@ -852,10 +921,11 @@ const norm=r=>Array.isArray(r)?r:[r];
 // ======================= Servicios =======================
 // Servicios independientes (sin clave): Open-Meteo (7 modelos + marina), MET Norway, NOAA GFS (ERDDAP)
 // y NOAA WaveWatch III (PacIOOS ERDDAP). El eje de horas lo arma la app; si un servicio falla se pondera con el resto.
-const EXTRA=[{id:"metno",name:"MET Norway",org:"Instituto Meteorológico de Noruega"},{id:"noaagfs",name:"NOAA GFS",org:"NOAA / NCEP vía ERDDAP"}];
+const EXTRA=[{id:"metno",name:"MET Norway",org:"Instituto Meteorológico de Noruega"},{id:"noaagfs",name:"NOAA GFS",org:"NOAA / NCEP vía ERDDAP"},{id:"wg",name:"Windguru · WG Mix",org:"Windguru (API, tu plan PRO)"}];
+const WGW={id:"wg",name:"Windguru (modelo de olas)",w:1.0};
 const W3={id:"ww3",name:"NOAA WaveWatch III",w:1.0};
 const SERVICES=[{k:"om",name:"Open-Meteo",det:"7 modelos meteorológicos"},{k:"mar",name:"Open-Meteo Marine",det:"olas, corriente y marea"},{k:"metno",name:"MET Norway",det:"viento, ráfagas, lluvia, niebla"},{k:"gfs",name:"NOAA GFS",det:"viento y lluvia"},{k:"ww3",name:"NOAA WaveWatch III",det:"olas"}];
-function wOf(id,per){const m=MODELS.find(x=>x.id===id);if(m)return m.w;if(id==="metno")return per.ecmwf_ifs025?0.6:1.2;if(id==="noaagfs")return per.gfs_seamless?0.5:1.0;return 1;}
+function wOf(id,per){const m=MODELS.find(x=>x.id===id);if(m)return m.w;if(id==="wg"){const o=Object.keys(per).filter(k=>k!=="wg").reduce((a,k)=>a+wOf(k,per),0)||1;return wgShare(o)*((per.wg&&per.wg.f)??1);}if(id==="metno")return per.ecmwf_ifs025?0.6:1.2;if(id==="noaagfs")return per.gfs_seamless?0.5:1.0;return 1;}
 function daysNeeded(){const w=win(),n=nowHour();let end=w.to;if(S.mode==="route"){const LI=legsInfo(),t=LI.tEnd;if(t)end+=t*36e5;const d=S.route.dep||n;end=Math.max(end,d+Math.max(t||0,num(S.route.reqH)||0)*36e5+36e5);}return clamp(Math.ceil((end-n)/864e5)+1,4,16);}
 const memCache={};const CACHE_KEY="prevnaval-ultimo2";
 function why(msg){msg=String(msg||"");
@@ -971,15 +1041,23 @@ function build(raw,locs){
     const om=raw.om&&raw.om[li]&&raw.om[li].hourly;
     const omProb=fromOM(om,"precipitation_probability",""),omTemp=fromOM(om,"temperature_2m",""),omVis=fromOM(om,"visibility","");
     const fogVis=metFog?metFog.map(f=>f==null?null:f>=50?0.5*1852:f>=20?2*1852:20000):null;
-    return {loc,per,wav,shift:!!(raw.mar&&raw.mar[li]&&raw.mar[li]._shift),
+    // Windguru (API, leído de windguru.json del repositorio privado)
+    const wgp=wgNear(loc);let wgInfo=null;
+    if(wgp){const M=wgp.p.mix,T=M.time.map(x=>Date.parse(x)),cv=wgConv(wgp.p.units);
+      const sp=(M.WINDSPD||[]).map(cv),dir=M.WINDDIR||[],uv=uvFrom(sp,dir),u=resample(ms,T,uv.map(x=>x[0])),v=resample(ms,T,uv.map(x=>x[1])),wd=windFromUV(u,v);
+      if(wd.some(x=>x[0]!=null)){per.wg={w:wd.map(x=>x[0]),d:wd.map(x=>x[1]),g:M.GUST?resample(ms,T,M.GUST.map(cv)):new Array(n).fill(null),r:wgRain(M,T,ms),f:wgp.f};wgInfo={k:wgp.k,name:wgp.p.name,dist:wgp.d,f:wgp.f};}
+      const WV=wgp.p.wave&&wgp.p.wave.time?wgp.p.wave:M,hk=["HTSGW","WVHGT","SWH","HS","WAVEH","HTSG"].find(k=>Array.isArray(WV[k]));
+      if(hk){const a=resample(ms,WV.time.map(x=>Date.parse(x)),WV[hk]);if(a.some(x=>x!=null)){wav.wg=a;wgInfo=wgInfo||{k:wgp.k,name:wgp.p.name,dist:wgp.d,f:wgp.f};wgInfo.wave=WV.model||"";}}}
+    return {loc,per,wav,wgInfo,shift:!!(raw.mar&&raw.mar[li]&&raw.mar[li]._shift),
       bm:{prob:pref(omProb||new Array(n).fill(null),metProb),day:ms.map(t=>sunUp(t,loc.lat,loc.lon)),temp:pref(omTemp||new Array(n).fill(null),metTemp),vis:pref(omVis||new Array(n).fill(null),fogVis)},
       mar:{hs:pref(mg("wave_height"),w3&&w3.hs),wd:pref(mg("wave_direction"),w3&&w3.wd),tp:pref(mg("wave_period"),w3&&w3.tp),ww:pref(mg("wind_wave_height"),w3&&w3.ww),sw:pref(mg("swell_wave_height"),w3&&w3.sw),sst:mg("sea_surface_temperature"),cvM:mg("ocean_current_velocity").map(toKn),cd:mg("ocean_current_direction"),sl:mg("sea_level_height_msl")}};
   });
-  return {times,ms,n,L,at:Date.now()};
+  return {times,ms,n,L,at:Date.now(),raw,locs};
 }
 // ======================= Conjunto ponderado =======================
 const WINDSRC=()=>MODELS.map(m=>m.id).concat(EXTRA.map(x=>x.id));
-const WAVESRC=WAVES.concat([W3]);
+const WAVESRC=WAVES.concat([W3,WGW]);
+function waveW(m,Lc){if(m.id!=="wg")return m.w;const o=WAVESRC.filter(x=>x.id!=="wg"&&Lc.wav[x.id]).reduce((a,x)=>a+x.w,0)||1;return wgShare(o)*((Lc.wgInfo&&Lc.wgInfo.f)??1);}
 function ens(Lc,i){
   const cons=S.cfg.crit==="cons";let sw=0,ww=0,sg=0,wg=0,sr=0,wr=0,sx=0,sy=0;const ws=[],gs=[],rs=[];
   WINDSRC().forEach(id=>{const p=Lc.per[id];if(!p)return;const w=p.w[i];if(w==null)return;const wt=wOf(id,Lc.per);
@@ -991,7 +1069,7 @@ function ens(Lc,i){
   if(wg)gust=cons?Math.max(...gs):sg/wg;else if(wind!=null)gust=wind*1.35; // sin fuente de ráfagas: factor típico sobre el mar
   if(gust!=null&&wind!=null&&gust<wind)gust=wind;
   if(wr)rain=cons?Math.max(...rs):sr/wr;
-  const hsL=[];let sh=0,wh=0;WAVESRC.forEach(m=>{const a=Lc.wav[m.id];if(!a)return;const v=a[i];if(v==null)return;hsL.push(v);sh+=v*m.w;wh+=m.w;});
+  const hsL=[];let sh=0,wh=0;WAVESRC.forEach(m=>{const a=Lc.wav[m.id];if(!a)return;const v=a[i];if(v==null)return;const wt=waveW(m,Lc);hsL.push(v);sh+=v*wt;wh+=wt;});
   let hs=wh?(cons?Math.max(...hsL):sh/wh):Lc.mar.hs[i];
   const spread=ws.length>1?Math.max(...ws)-Math.min(...ws):null;
   const nM=ws.length;const agree=spread==null?null:spread<=4?0:spread<=8?1:2;
@@ -1179,13 +1257,14 @@ function renderWpTable(){
   const LIx=legsInfo();$("wpDist").textContent=legs.length?f(tot,1)+" MN":"—";$("wpTot").textContent=!legs.length?"—":tt==null?"falta velocidad":fmtTEC(LIx.tEnd)+(LIx.stops.length?` (${LIx.stops.length} detención${LIx.stops.length>1?"es":""})`:"");
   $("wpSpeedTow").value=S.route.speedTow??"";const vsl=curVessel();$("wpSpeedTow").placeholder=vsl&&num(vsl.vTow)?"del buque: "+f(vsl.vTow,1):"opcional";$("wpSpeed").placeholder=vsl&&num(vsl.vNav)?"del buque: "+f(vsl.vNav,1):"sin cargar";
   $("wpVessel").innerHTML='<option value="">Sin buque asignado</option>'+(S.vessels||[]).filter(v=>v.active!==false||v.id===S.route.vessel).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");$("wpVessel").value=S.route.vessel||"";$("wpSpeed").value=S.route.speed??"";$("wpSpdMode").value=S.route.spdMode==="leg"?"leg":"gen";$("wpSpdClear").hidden=S.route.spdMode!=="leg";$("wpDep").value=toLocalInput(dep);$("wpUtc").value=S.route.utc?"1":"0";
-  if(!w.length){$("wpBody").innerHTML='<tr><td colspan="17" class="txt muted">Sin waypoints. Tocá el mapa, usá el buscador o importá un GPX de OpenCPN o una planilla.</td></tr>';return;}
+  if(!w.length){$("wpBody").innerHTML='<tr><td colspan="18" class="txt muted">Sin waypoints. Tocá el mapa, usá el buscador o importá un GPX de OpenCPN o una planilla.</td></tr>';return;}
   const perLeg=S.route.spdMode==="leg";
   $("wpBody").innerHTML=w.map((p,i)=>{const L=i?legs[i-1]:null,q=i?w[i-1]:null;const eta=!L?dep:(L.t0!=null&&L.dt!=null?dep+(L.t0+L.dt)*36e5:null);const cum=L?L.s+L.d:0;
     const sh=num(p.stopH)||0,etd=eta==null?null:eta+sh*36e5;
     const warn=L&&num(q.crsF)!=null&&Math.abs(((num(q.crsF)-L.cc+540)%360)-180)>5;
     const ang=(k,ph,lab)=>`<input class="n3" data-f="${k}" data-leg="${i-1}" type="number" min="0" max="360" step="0.5" value="${q[k]??""}" placeholder="${String(Math.round(ph)).padStart(3,"0")}" aria-label="${lab}">`;
     return `<tr data-i="${i}" class="${i?"":"start"}"><td>${i?i:"---"}</td><td><input class="nm" data-f="name" value="${esc(p.name||"")}" placeholder="WP ${i+1}" aria-label="Nombre WP ${i+1}"></td>
+      <td style="text-align:center"><input type="checkbox" data-f="wg"${p.wg?" checked":""}${SES.tok?"":" disabled title=\"Requiere iniciar sesión en Mis datos\""} aria-label="Pronóstico Windguru en WP ${i+1}"></td>
       <td>${L?`<select data-f="mode" data-leg="${i-1}" aria-label="Modo tramo ${i}"><option value="nav"${q.mode!=="tow"?" selected":""}>Navegando</option><option value="tow"${q.mode==="tow"?" selected":""}>Remolcando</option></select>`:"—"}</td>
       <td>${L?ang("crsF",L.cc,"Marcación de carta tramo "+i):"—"}</td>
       <td class="${warn?"mid":""}" title="${warn?"Difiere más de 5° de la marcación de carta":""}">${L?String(Math.round(L.cc)).padStart(3,"0")+" °T":"—"}</td>
@@ -1201,6 +1280,8 @@ function renderWpTable(){
 $("wpBody").addEventListener("change",e=>{const inp=e.target.closest("[data-f]");if(!inp)return;const i=+inp.closest("tr").dataset.i,k=inp.dataset.f,v=inp.value;
   const w=S.route.wps[inp.dataset.leg!=null?+inp.dataset.leg:i];
   if(k==="lat"||k==="lon"){const x=parseOne(v,k==="lat");if(x==null){$("wpMsg").textContent=`No reconozco «${v}» como ${k==="lat"?"latitud":"longitud"}.`;renderWpTable();return;}w[k]=x;$("wpMsg").textContent="";save();routeChanged();return;}
+  if(k==="wg"){if(inp.checked){wgSyncPts();if(S.wg.pts.length>=WG_MAX&&!S.wg.pts.some(x=>wgK(x.lat,x.lon)===wgK(w.lat,w.lon))){inp.checked=false;$("wpMsg").textContent=`Ya hay ${WG_MAX} puntos de Windguru elegidos, el máximo diario de tu plan. Quitá alguno para agregar otro.`;return;}}
+    w.wg=inp.checked;$("wpMsg").textContent=inp.checked?"Windguru: el pronóstico de este waypoint llega en uno o dos minutos. Cada punto nuevo usa una de las 40 ubicaciones del mes.":"";save();wgPollSoon();renderWG();return;}
   if(k==="name"||k==="note"){w[k]=v.trim();save();renderRouteEd();drawMap(false);return;}
   if(k==="mode"||k==="stopT"){w[k]=v||null;if(k==="stopT"&&v&&!num(w.stopH))w.stopH=null;save();renderRouteEd();if(D)render();return;}
   w[k]=num(v);if((k==="crsF"||k==="crsR")&&w[k]!=null)w[k]=((w[k]%360)+360)%360;save();renderRouteEd();if(D)render();});
@@ -1300,7 +1381,8 @@ function renderSrc(){
   const st=k=>srcState[k]||{ok:false};
   const svc=SERVICES.map(x=>{const st2=srcState[x.k]||{ok:false};return `<span class="${st2.ok?"on":"off"}" title="${esc(x.det+(st2.msg?" · "+st2.msg:""))}"><b>${x.name}</b></span>`;}).join("");
   const nOk=SERVICES.filter(x=>(srcState[x.k]||{}).ok).length;
-  $("srcState").innerHTML=`<span class="muted" style="border:0">Servicios: ${nOk} de ${SERVICES.length}</span>`+svc+`<span class="muted" style="border:0">· modelos:</span>`+MODELS.map(m=>`<span class="${st("m:"+m.id).ok?"on":"off"}" title="${esc(st("m:"+m.id).msg||"")}">${m.name}</span>`).join("")+WAVES.map(m=>`<span class="${st("w:"+m.id).ok?"on":"off"}" title="${esc(st("w:"+m.id).msg||"")}">${m.name}</span>`).join("")+`<span class="${st("ww3").ok?"on":"off"}">WW3</span>`;
+  const wgOn=!!(D&&D.L&&D.L.some(l=>l.per.wg||l.wav.wg)),wgT=!S.wg||!S.wg.pts||!S.wg.pts.length?"sin puntos elegidos (no se consulta)":wgOn?"en el ponderado de los puntos elegidos":"sin datos para esta zona todavía";
+  $("srcState").innerHTML=`<span class="muted" style="border:0">Servicios: ${nOk} de ${SERVICES.length}${wgOn?" + Windguru":""}</span>`+svc+`<span class="${wgOn?"on":"off"}" title="${esc("Windguru (API PRO): "+wgT)}"><b>Windguru</b></span>`+`<span class="muted" style="border:0">· modelos:</span>`+MODELS.map(m=>`<span class="${st("m:"+m.id).ok?"on":"off"}" title="${esc(st("m:"+m.id).msg||"")}">${m.name}</span>`).join("")+WAVES.map(m=>`<span class="${st("w:"+m.id).ok?"on":"off"}" title="${esc(st("w:"+m.id).msg||"")}">${m.name}</span>`).join("")+`<span class="${st("ww3").ok?"on":"off"}">WW3</span>`;
   const bad=Object.keys(srcState).filter(k=>!srcState[k].ok);
   const badS=SERVICES.filter(x=>!(srcState[x.k]||{}).ok);
   if(!D||!D.stale)$("errs").textContent=badS.length?`Servicios sin respuesta en esta actualización: ${badS.map(x=>x.name+" ("+why((srcState[x.k]||{}).msg).t+")").join(" · ")}. El pronóstico se pondera con los que respondieron.`:"";
@@ -1316,7 +1398,7 @@ function render(){
   renderSrc();
   if(D.mode!==S.mode||S.mode==="nav")return;
   if(S.mode==="point")renderPoint();else renderRoute();
-  renderCV();renderExt();
+  renderCV();renderExt();renderWG();
 }
 // ---------- Punto ----------
 function pointRows(li){
@@ -1390,9 +1472,9 @@ function renderPointTable(R,th,tb,tt,tn,pickable){
 $("tbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-i]");if(!tr||!D)return;selIdx=+tr.dataset.i;renderPoint();});
 function renderCmp(li,i){
   const Lc=D.L[li];const e=ens(Lc,i);$("cmpWhen").textContent=when(D.ms[i]);
-  $("cmpBody").innerHTML=MODELS.map(m=>({id:m.id,name:m.name+" · Open-Meteo",org:m.org})).concat(EXTRA).map(m=>{const p=Lc.per[m.id];const ok=p&&p.w[i]!=null;return `<tr><td class="txt">${m.name}</td><td class="txt muted">${m.org}</td><td>${ok?f(p.w[i]):"—"}</td><td>${ok?card(p.d[i]):"—"}</td><td>${ok&&p.g[i]!=null?f(p.g[i]):"—"}</td><td>${ok&&p.r[i]!=null?f(p.r[i],1):"—"}</td><td>${ok?"×"+wOf(m.id,Lc.per).toFixed(1):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+
+  $("cmpBody").innerHTML=MODELS.map(m=>({id:m.id,name:m.name+" · Open-Meteo",org:m.org})).concat(EXTRA.filter(x=>x.id!=="wg"||Lc.per.wg).map(x=>x.id==="wg"&&Lc.wgInfo?Object.assign({},x,{org:x.org+" · "+Lc.wgInfo.name+(Lc.wgInfo.dist>=0.5?" a "+f(Lc.wgInfo.dist,1)+" MN":"")}):x)).map(m=>{const p=Lc.per[m.id];const ok=p&&p.w[i]!=null;return `<tr><td class="txt">${m.name}</td><td class="txt muted">${m.org}</td><td>${ok?f(p.w[i]):"—"}</td><td>${ok?card(p.d[i]):"—"}</td><td>${ok&&p.g[i]!=null?f(p.g[i]):"—"}</td><td>${ok&&p.r[i]!=null?f(p.r[i],1):"—"}</td><td>${ok?"×"+wOf(m.id,Lc.per).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+
     `<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td class="txt">${e.nM} fuentes</td><td>${f(e.wind)}</td><td>${card(e.dir)}</td><td>${f(e.gust)}</td><td>${f(e.rain,1)}</td><td></td></tr>`;
-  $("cmpWave").innerHTML=WAVESRC.map(m=>{const a=Lc.wav[m.id];const v=a?a[i]:null;return `<tr><td class="txt">${m.name}</td><td>${f(v,1)}</td><td>${v!=null?"×"+m.w.toFixed(1):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+`<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td>${f(e.hs,1)}</td><td></td></tr>`;
+  $("cmpWave").innerHTML=WAVESRC.filter(m=>m.id!=="wg"||Lc.wav.wg).map(m=>{const a=Lc.wav[m.id];const v=a?a[i]:null;return `<tr><td class="txt">${m.name}${m.id==="wg"&&Lc.wgInfo&&Lc.wgInfo.wave?" · "+esc(Lc.wgInfo.wave):""}</td><td>${f(v,1)}</td><td>${v!=null?"×"+waveW(m,Lc).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+`<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td>${f(e.hs,1)}</td><td></td></tr>`;
 }
 // ---------- Ruta ----------
 function idxAt(ms){const k=Math.round((ms-D.ms[0])/36e5);return k>=0&&k<D.n?k:null;}
@@ -1732,6 +1814,10 @@ function renderExt(){
     const arg=["s="+wg,"m=100","uid="+uid,"wj=knots","tj=c","waj=m","tij=cm","odh=0","doh=24","fhours=240","hrsm=2","vt=forecasts","lng=es","idbs=1","p=WINDSPD,GUST,SMER,HTSGW,DIRPW,TMPE,APCP1s,RATING"];
     const sc=document.createElement("script");sc.src="https://www.windguru.cz/js/widget.php?"+arg.join("&");sc.async=true;$("wgWidget").appendChild(sc);}
 }
+$("wgAddPt").addEventListener("click",wgToggleHere);
+$("wgReload").addEventListener("click",()=>{$("wgStat").textContent="Leyendo…";wgLoad();});
+$("wgPct").addEventListener("change",()=>{const v=num($("wgPct").value);wgFix();S.wg.pct=v==null?50:clamp(v,0,90);save();if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}renderWG();});
+$("wgList").addEventListener("click",e=>{const b=e.target.closest("[data-wgdel]");if(b)wgRemove(b.dataset.wgdel);});
 document.querySelectorAll("[data-ov]").forEach(b=>b.addEventListener("click",()=>{wov=b.dataset.ov;document.querySelectorAll("[data-ov]").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));renderExt();}));
 
 // ======================= Herramientas de carta: regla y posición del cursor =======================
@@ -1921,7 +2007,7 @@ async function ghPut(doc,sha){const body={message:"Actualización desde la app (
   if(r.status===409||r.status===422){const e=new Error("conflicto");e.conflict=true;throw e;}if(r.status===401)throw new Error("el acceso venció o fue revocado");if(!r.ok)throw new Error("GitHub respondió "+r.status);
   return (await r.json()).content.sha;}
 const pickDoc=()=>{const d={v:1,saved:Date.now()};SYNC_KEYS.forEach(k=>d[k]=S[k]);return d;};
-function applyDoc(d){SYNC_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.routes=S.routes||[];
+function applyDoc(d){SYNC_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});wgFix();S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.routes=S.routes||[];
   S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},S.cfg||{});for(const k in PROF_DEF)S.prof[k]=Object.assign({},PROF_DEF[k],(S.prof||{})[k]||{});}
 function mergeDoc(r,l){const out=Object.assign({},r,l),del=Object.assign({},r.del||{},l.del||{});out.del=del;
   ["fav","routes","obs","vobs","vessels","fuelLogs"].forEach(k=>{const m={};(r[k]||[]).forEach(x=>m[x.id]=x);(l[k]||[]).forEach(x=>{const y=m[x.id];if(!y||(x.ts||0)>=(y.ts||0))m[x.id]=x;});out[k]=Object.values(m).filter(x=>!del[x.id]);});
@@ -1945,7 +2031,7 @@ async function startSession(tok,remember){
   // en modo sesión no quedan datos en el equipo
   try{localStorage.removeItem(KEY);localStorage.removeItem(CACHE_KEY);if(remember)localStorage.setItem(TOKKEY,tok);else localStorage.removeItem(TOKKEY);}catch(e){}
   $("authBar").hidden=true;$("authOut").hidden=false;syncStatus(SES.dirty?"Guardando…":"Sincronizado","go");
-  renderAll();reload();if(SES.dirty)syncNow();}
+  renderAll();reload();wgStart();if(SES.dirty)syncNow();}
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const pw=$("authPw").value;if(!pw)return;$("authGo").disabled=true;$("authMsg").textContent="Descifrando…";
   let tok=null;const t0=pw.trim(),vars=[...new Set([pw,t0,t0+" "," "+t0,t0+"\n"].flatMap(x=>[x,x.normalize("NFC"),x.normalize("NFD")]))];$("authMsg").textContent="Verificando…";
   for(const x of vars){try{tok=await openToken(SES.vault,x);break;}catch(err){}}
@@ -2130,7 +2216,7 @@ $("mapFull").addEventListener("change",()=>{S.cfg.mapFull=$("mapFull").checked;s
   const end=()=>{if(!on)return;on=false;S.cfg.mapH=$("map").offsetHeight;save();mapSize();};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
   g.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();S.cfg.mapH=clamp($("map").offsetHeight+(e.key==="ArrowDown"?40:-40),200,3000);save();mapSize();});})();
 window.addEventListener("resize",()=>{if(S.cfg.mapH==="screen"||S.cfg.mapH==null)mapSize();});
-function renderAll(){mapSize();renderVessels();renderCtrl();renderPlace();renderRouteEd();drawMap(true);renderCV();renderExt();setRV(true);navRender();}
+function renderAll(){mapSize();renderVessels();renderCtrl();renderPlace();renderRouteEd();drawMap(true);renderCV();renderExt();renderWG();setRV(true);navRender();}
 renderAll();reload();initSession();
 })();
 </script>

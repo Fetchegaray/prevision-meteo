@@ -347,7 +347,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
 </div>
 
 <details class="panel noprint vh" id="opFiles" open>
-  <summary><b>Archivos de la operación</b> <span class="muted">· abrir, importar y exportar</span></summary>
+  <summary><b>Archivos de la operación</b> <span class="muted" id="ofOpName">· abrir, importar y exportar</span></summary>
   <div class="ofgrid">
     <div><div class="lbl">Ruta</div>
       <label class="lbl" for="ofRoute" style="width:100%">Rutas guardadas<select id="ofRoute"></select></label>
@@ -1422,7 +1422,7 @@ $("qBtn").addEventListener("click",search);$("q").addEventListener("keydown",e=>
 
 // ======================= Ruta (editor) =======================
 function renderRouteEd(){
-  const w=S.route.wps;
+  bindRoute();const w=S.route.wps;
   $("wps").innerHTML=w.length?w.map((p,i)=>`<div class="wp"><span class="n">${i+1}</span><span>${esc(p.name||"Waypoint")}<br><span class="mono muted">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</span></span><span class="noprint"><button type="button" class="ghost small" data-up="${i}" aria-label="Subir">↑</button> <button type="button" class="ghost small" data-rm="${i}" aria-label="Quitar">✕</button></span></div>`).join(""):'<span class="muted">Sin waypoints. Agregá al menos salida y llegada.</span>';
   $("rSpeed").value=S.route.speed??"";
   if(!S.route.dep||S.route.dep<nowHour())S.route.dep=nowHour()+36e5;
@@ -1444,7 +1444,7 @@ $("rName").addEventListener("change",()=>{S.route.name=$("rName").value.trim();s
 $("rSave").addEventListener("click",()=>{if(S.route.wps.length<2){$("rInfo").textContent="Agregá al menos dos waypoints antes de guardar.";return;}
   const name=S.route.name||("Ruta "+new Date().toLocaleDateString("es-AR"));S.route.name=name;const ex=S.routes.find(r=>r.name===name);const data={name,wps:JSON.parse(JSON.stringify(S.route.wps)),speed:S.route.speed};
   if(ex)Object.assign(ex,data);else S.routes.push(Object.assign({id:uid()},data));save();renderRouteEd();$("rSaved").value=(ex||S.routes[S.routes.length-1]).id;});
-$("rLoad").addEventListener("click",()=>{const r=S.routes.find(x=>x.id===$("rSaved").value);if(!r)return;S.route.wps=JSON.parse(JSON.stringify(r.wps));S.route.speed=r.speed||6;S.route.name=r.name;S.nav.active=1;save();routeChanged(true);});
+$("rLoad").addEventListener("click",()=>{bindRoute();const r=S.routes.find(x=>x.id===$("rSaved").value);if(!r)return;S.route.wps=JSON.parse(JSON.stringify(r.wps));S.route.speed=r.speed||6;S.route.name=r.name;S.nav.active=1;save();routeChanged(true);});
 $("rDelR").addEventListener("click",()=>{tomb($("rSaved").value);S.routes=S.routes.filter(x=>x.id!==$("rSaved").value);save();renderRouteEd();});
 // ---- planilla de derrota (formato OpenCPN) ----
 const fmtTEC=h=>{if(h==null||isNaN(h))return "—";const t=Math.round(h*3600);const d=Math.floor(t/86400),H=Math.floor(t%86400/3600),M=Math.floor(t%3600/60),Sx=t%60;return d?`${d}d ${H}H ${M}M`:H?`${H}H ${M}M`:`${M}M ${Sx}S`;};
@@ -1531,8 +1531,8 @@ function fromGpx(text){const x=new DOMParser().parseFromString(text,"application
 $("wpGpx").addEventListener("click",()=>{if(S.route.wps.length<2){$("wpMsg").textContent="Se necesitan al menos dos waypoints.";return;}
   const b=new Blob([toGpx()],{type:"application/gpx+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(S.route.name||"ruta").replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,"_")+".gpx";document.body.appendChild(a);a.click();a.remove();
   $("wpMsg").textContent="GPX descargado. En OpenCPN: Administrador de rutas y marcas → Importar GPX.";});
-$("wpAdd").addEventListener("click",()=>{const c=map.getCenter();S.route.wps.push({lat:c.lat,lon:c.lng,name:""});save();routeChanged();$("wpMsg").textContent="Agregado en el centro del mapa: corregí latitud y longitud en la planilla.";});
-$("wpImp").addEventListener("change",async()=>{const fl=$("wpImp").files[0];if(!fl)return;$("wpMsg").textContent="Leyendo archivo…";
+$("wpAdd").addEventListener("click",()=>{bindRoute();const c=map.getCenter();S.route.wps.push({lat:c.lat,lon:c.lng,name:""});save();routeChanged();$("wpMsg").textContent="Agregado en el centro del mapa: corregí latitud y longitud en la planilla.";});
+$("wpImp").addEventListener("change",async()=>{bindRoute();const fl=$("wpImp").files[0];if(!fl)return;$("wpMsg").textContent="Leyendo archivo…";
   if(/\.gpx$/i.test(fl.name)){try{const g=fromGpx(await fl.text());if(g.wps.length<2)throw new Error("el GPX no tiene una ruta con al menos dos puntos");
       S.route.wps=g.wps;S.route.name=g.name||fl.name.replace(/\.gpx$/i,"");if(g.speed)S.route.speed=g.speed;if(g.wps.some(x=>x.spd!=null))S.route.spdMode="leg";if(g.dep&&g.dep>Date.now())S.route.dep=g.dep;if(g.utc)S.route.utc=true;S.nav.active=1;save();routeChanged(true);$("wpMsg").textContent=`Importada «${S.route.name}»: ${g.wps.length} waypoints.`;}
     catch(err){$("wpMsg").textContent="No se pudo importar: "+err.message;}$("wpImp").value="";return;}
@@ -1544,7 +1544,7 @@ $("wpImp").addEventListener("change",async()=>{const fl=$("wpImp").files[0];if(!
       out.push({lat:la,lon:lo,name:cName>=0?String(r[cName]).trim():"",crsF:cCrs>=0?num(r[cCrs]):null,crsR:cCrsR>=0?num(r[cCrsR]):null,spd:cSpd>=0?num(r[cSpd]):null,note:cNote>=0?String(r[cNote]).trim():""});});
     if(out.length<2)throw new Error("se necesitan al menos dos waypoints válidos");S.route.wps=out;S.nav.active=1;if(!S.route.name)S.route.name=fl.name.replace(/\.[^.]+$/,"");save();routeChanged(true);$("wpMsg").textContent=`Importados ${out.length} waypoints.`;}
   catch(err){$("wpMsg").textContent="No se pudo importar: "+err.message;}$("wpImp").value="";});
-$("rClear").addEventListener("click",()=>{S.route.wps=[];save();routeChanged();});
+$("rClear").addEventListener("click",()=>{bindRoute();S.route.wps=[];save();routeChanged();});
 let rTimer=null;
 function routeChanged(fit){renderRouteEd();drawMap(fit);clearTimeout(rTimer);rTimer=setTimeout(reload,600);}
 
@@ -2409,6 +2409,13 @@ const VIS={ctrlBar:["consulta","op:plan","op:ventana","op:comb"],planBlock:["con
   rvTabs:["op:ventana"],rvWrap:["op:ventana"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles"],secWindy:["consulta","tool:windguru"],cvmod:["consulta","op:sub"],secVes:["lib:buques","op:cierre"],
   secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"],opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
+// La ruta que se edita (S.route) es la de la operación abierta; fuera de una operación es una ruta suelta.
+// Así un «Abrir ruta», una importación o un cambio de waypoints nunca cae en otra operación.
+let looseRoute=null;
+function bindRoute(){const inOp=S.ui&&S.ui.view==="op",o=inOp?curOp():null;
+  if(o){o.route=o.route||{wps:[]};if(!Array.isArray(o.route.wps))o.route.wps=[];if(S.route!==o.route)S.route=o.route;}
+  else if(S.ops.some(x=>x.route===S.route)){looseRoute=looseRoute||{wps:[],speed:6,dep:null,name:""};S.route=looseRoute;}
+  return o;}
 function viewKey(){const u=S.ui;return u.view==="op"?"op:"+u.step:u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
 function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.startsWith("op:"));for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
   document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico")));
@@ -2416,6 +2423,7 @@ function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.st
 function applyView(){
   S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});
   if(S.ui.view==="op"&&!curOp())S.ui.view="ops";
+  bindRoute();
   const k=viewKey();let want=null;
   if(k==="consulta"||k==="op:sub")want="point";else if(k==="op:seg")want="nav";else if(k.startsWith("op:"))want="route";
   if(k==="op:sub"){const o=curOp();if(o&&o.place)S.place=o.place;}
@@ -2425,7 +2433,7 @@ function applyView(){
   window.scrollTo({top:0});}
 function go(view,extra){S.ui=Object.assign({},S.ui,{view},extra||{});if(view==="tool"&&S.ui.tool==="export"){S.ui.tool="windguru";}save();applyView();}
 document.querySelectorAll("#appNav [data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
-function openOp(id,step){const o=S.ops.find(x=>x.id===id);if(!o)return;S.curOp=id;o.route=Object.assign({wps:[],speed:null,dep:nowHour()+864e5,name:o.name},o.route||{});S.route=o.route;
+function openOp(id,step){const o=S.ops.find(x=>x.id===id);if(!o)return;S.curOp=id;o.route=o.route||{};const df={wps:[],speed:null,dep:nowHour()+864e5,name:o.name};for(const k in df)if(o.route[k]===undefined)o.route[k]=df[k];S.route=o.route;
   if(o.profKey&&S.prof[o.profKey])S.profKey=o.profKey;S.nav.active=1;const m0=S.mode;go("op",{step:step||(o.route.wps.length>=2?"ventana":"plan")});
   if(S.mode===m0){renderCtrl();renderRouteEd();drawMap(true);if(S.mode==="nav")navRender();else reload();}}
 const opDist=o=>{const w=(o.route&&o.route.wps)||[];let d=0;for(let i=1;i<w.length;i++)d+=rhumb(w[i-1],w[i]).d;return d;};
@@ -2829,7 +2837,7 @@ function renderAll(){mapSize();renderVessels();renderCtrl();renderPlace();render
 const ofMsg=t=>{$("ofMsg").textContent=t;};
 const dlFile=(txt,name,type)=>{const b=new Blob([txt],{type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 const safeName=t=>String(t||"operacion").replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,"_").trim().replace(/\s+/g," ")||"operacion";
-function renderOpExtras(){const o=curOp();if(!o)return;
+function renderOpExtras(){const o=curOp();if(!o)return;$("ofOpName").textContent="· «"+o.name+"» · la ruta que abras o importes queda solo en esta operación";
   $("ofRoute").innerHTML=S.routes.length?S.routes.map(r=>`<option value="${r.id}">${esc(r.name)} · ${r.wps.length} WP</option>`).join(""):'<option value="">Sin rutas guardadas</option>';
   const vid=modOn("video");$("opCams").hidden=!vid;if(!vid)return;
   $("ocGroup").innerHTML='<option value="">Sin cámaras</option>'+S.camGroups.map(g=>`<option value="${g.id}">${esc(g.name)} (${(g.cams||[]).length})</option>`).join("");

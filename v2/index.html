@@ -851,6 +851,17 @@ tr.req td{border-bottom:2px solid var(--ink)}
 <section aria-labelledby="h-cam" id="secCams" class="vh stack">
   <h2 id="h-cam">Cámaras</h2>
   <p class="note" style="margin:0">Cargá las cámaras de los buques y armá <b>perfiles</b> con una o varias. Después, en cada operación, elegís el perfil que corresponda en el panel «Cámaras». El navegador no reproduce RTSP directo: usá la página o el flujo HLS que publica el grabador, la nube del fabricante o un puente de video (go2rtc, MediaMTX), siempre con <b>https</b>. No pongas usuario ni contraseña en la dirección.</p>
+  <details class="panel" id="ezBox">
+    <summary><b>Agregar cámaras EZVIZ</b> <span class="muted">· sin PC ni equipos extra</span></summary>
+    <ol class="note" style="margin:10px 0 0;padding-left:18px;display:grid;gap:4px">
+      <li>Entrá a <a href="https://open.ezvizlife.com" target="_blank" rel="noopener">open.ezvizlife.com</a> con el <b>mismo usuario y contraseña de la app EZVIZ</b>.</li>
+      <li>En el menú de desarrollador abrí <b>My Application</b> (Mis aplicaciones), creá una aplicación cualquiera (por ejemplo «Prevision») y copiá su <b>AppKey</b> y su <b>Secret</b>.</li>
+      <li>Pegalos acá y tocá «Conectar». La app lista tus cámaras; elegís cuáles agregar y listo.</li></ol>
+    <div class="grid2" style="margin-top:10px"><label class="lbl" for="ezKey">AppKey<input id="ezKey" autocomplete="off" spellcheck="false"></label><label class="lbl" for="ezSec">Secret<input id="ezSec" type="password" autocomplete="off" spellcheck="false"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="small" id="ezGo">Conectar</button><span class="note" id="ezMsg" role="status" style="margin:0"></span></div>
+    <div id="ezList" class="stack" style="margin-top:10px"></div>
+    <p class="note" style="margin:8px 0 0">El Secret no se guarda: se usa solo en este momento para pedirle a EZVIZ la dirección de video de cada cámara, válida por 720 días. Esa dirección sí queda guardada: quien la tenga puede ver la cámara hasta que venza. Para cortarla, eliminá la cámara acá y desactivá la aplicación en open.ezvizlife.com.</p>
+  </details>
   <h3 style="margin:0">Cámaras</h3>
   <div class="panel tbl"><table><thead><tr><th>Nombre</th><th>Buque</th><th>Tipo de vista</th><th>Dirección (https)</th><th>Notas</th><th>Activa</th><th></th></tr></thead><tbody id="camBody"></tbody></table></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" id="camAdd">Agregar cámara</button><span class="note" id="camMsg"></span></div>
@@ -2313,8 +2324,8 @@ const COLLS=[
       departure:o.route&&o.route.dep?new Date(o.route.dep).toISOString():null,required_window_h:num(o.route&&o.route.reqH),route:o.route||{wps:[]},data:{profKey:o.profKey||null,place:o.place||null,camGroup:o.camGroup||null}}),
     from:r=>({id:r.id,name:r.name,kind:r.kind,status:r.status,route:Object.assign({wps:[]},r.route||{}),profKey:(r.data||{}).profKey||null,place:(r.data||{}).place||null,camGroup:(r.data||{}).camGroup||null,created:Date.parse(r.created_at)||0})},
   {t:"cameras",mod:"video",opt:true,get:()=>S.cameras,set:a=>{S.cameras=a;},
-    to:c=>({id:c.id,name:c.name||"Cámara",vessel_id:isUuid(c.vid)?c.vid:null,source:c.src==="nube_fabricante"?"nube_fabricante":"rtsp_onvif",gateway_url:c.url||null,notes:c.notes||null,active:c.active!==false,data:{kind:c.kind||"pagina"}}),
-    from:r=>({id:r.id,name:r.name,vid:r.vessel_id||"",src:r.source,url:r.gateway_url||"",notes:r.notes||"",active:r.active,kind:(r.data||{}).kind||"pagina"})},
+    to:c=>({id:c.id,name:c.name||"Cámara",vessel_id:isUuid(c.vid)?c.vid:null,source:c.src==="nube_fabricante"?"nube_fabricante":"rtsp_onvif",gateway_url:c.url||null,notes:c.notes||null,active:c.active!==false,data:{kind:c.kind||"pagina",exp:c.exp||null,serial:c.serial||null,ch:c.ch||null}}),
+    from:r=>({id:r.id,name:r.name,vid:r.vessel_id||"",src:r.source,url:r.gateway_url||"",notes:r.notes||"",active:r.active,kind:(r.data||{}).kind||"pagina",exp:(r.data||{}).exp||null,serial:(r.data||{}).serial||null,ch:(r.data||{}).ch||null})},
   {t:"camera_groups",mod:"video",opt:true,get:()=>S.camGroups,set:a=>{S.camGroups=a;},
     to:g=>({id:g.id,name:g.name||"Perfil",camera_ids:(g.cams||[]).filter(isUuid),data:{}}),
     from:r=>({id:r.id,name:r.name,cams:r.camera_ids||[]})}];
@@ -2998,7 +3009,7 @@ function renderCamTool(){
     <td><select data-cf="vid" aria-label="Buque">${vs.replace(`value="${c.vid}"`,`value="${c.vid}" selected`)}</select></td>
     <td><select data-cf="kind" aria-label="Tipo de vista">${Object.keys(CAMKIND).map(k=>`<option value="${k}"${k===c.kind?" selected":""}>${CAMKIND[k]}</option>`).join("")}</select></td>
     <td><input data-cf="url" value="${esc(c.url||"")}" placeholder="https://…" aria-label="Dirección" style="min-width:220px${c.url&&!camUrlOk(c.url)?";border-color:var(--stop)":""}"></td>
-    <td><input data-cf="notes" value="${esc(c.notes||"")}" aria-label="Notas"></td>
+    <td><input data-cf="notes" value="${esc(c.notes||"")}" aria-label="Notas">${c.exp?`<br><span class="${c.exp-Date.now()<30*864e5?"badge warn":"muted"}" style="font-size:.75rem">EZVIZ ${esc(c.serial||"")} · ${c.exp<Date.now()?"dirección vencida: volvé a agregarla":"vence "+new Date(c.exp).toLocaleDateString("es-AR")}</span>`:""}</td>
     <td style="text-align:center"><input type="checkbox" data-cf="active"${c.active!==false?" checked":""} aria-label="Activa"></td>
     <td><button type="button" class="ghost small" data-cdel="1" aria-label="Eliminar ${esc(c.name)}">✕</button></td></tr>`).join("")||'<tr><td colspan="7" class="muted">Sin cámaras. Tocá «Agregar cámara».</td></tr>';
   const used=id=>S.ops.filter(o=>o.camGroup===id).map(o=>o.name);
@@ -3229,6 +3240,39 @@ function expApplyWin(){const o=S.ui.view==="op"?curOp():null,sel=$("expWin")&&!$
   mtApplyWin(o);if(D)render();
   return ()=>{o.winAct=bak.winAct;o.route.dep=bak.dep;o.route.reqH=bak.reqH;Object.assign(S.cfg,{win:bak.win,from:bak.from,to:bak.to});mtApplyWin(o);if(D)render();};}
 
+
+// ---- asistente EZVIZ (plataforma abierta: dirección HLS válida hasta 720 días) ----
+const EZ={tok:null,dom:null,cams:[]};
+const ezMsg=t=>{$("ezMsg").textContent=t;};
+async function ezPost(url,params){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(params).toString()});
+  const j=await r.json().catch(()=>({}));if(String(j.code)!=="200")throw new Error(EZERR[String(j.code)]||((j.msg||"error")+" (código "+(j.code||r.status)+")"));return j.data;}
+const EZERR={"10017":"AppKey inexistente: revisá que esté bien copiada.","10030":"El AppKey y el Secret no coinciden.","10001":"Faltan datos.","10002":"La sesión con EZVIZ venció: tocá «Conectar» de nuevo.","20007":"La cámara está desconectada.","20008":"La cámara no responde.","20018":"La cámara no pertenece a esa cuenta de EZVIZ.","60019":"El video de la cámara está cifrado: ingresá el código de verificación (6 letras de la etiqueta) o desactivá «Cifrado de video» en la app EZVIZ.","49999":"Error de EZVIZ: probá de nuevo en unos minutos."};
+$("ezGo").addEventListener("click",async()=>{const k=$("ezKey").value.trim(),sc=$("ezSec").value.trim();if(!k||!sc){ezMsg("Pegá el AppKey y el Secret.");return;}
+  ezMsg("Conectando con EZVIZ…");$("ezList").innerHTML="";
+  try{const d=await ezPost("https://open.ezvizlife.com/api/lapp/token/get",{appKey:k,appSecret:sc});EZ.tok=d.accessToken;EZ.dom=(d.areaDomain||"https://open.ezvizlife.com").replace(/\/$/,"");
+    let L=[];for(let pg=0;pg<10;pg++){const x=await ezPost(EZ.dom+"/api/lapp/camera/list",{accessToken:EZ.tok,pageStart:pg,pageSize:50});const a=Array.isArray(x)?x:[];L=L.concat(a);if(a.length<50)break;}
+    EZ.cams=L;$("ezSec").value="";
+    if(!L.length){ezMsg("Conectado, pero esa cuenta no tiene cámaras.");return;}
+    ezMsg(`Conectado: ${L.length} cámara(s) en la cuenta.`);ezRender();}
+  catch(e){ezMsg("No se pudo conectar: "+e.message);}});
+function ezRender(){const vs='<option value="">—</option>'+S.vessels.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
+  $("ezList").innerHTML=`<div class="tbl"><table><thead><tr><th>Agregar</th><th>Cámara</th><th>Estado</th><th>Buque</th><th>Código de verificación <span class="muted">(si el video está cifrado)</span></th></tr></thead><tbody>${EZ.cams.map((c,i)=>{const had=S.cameras.some(x=>x.serial===c.deviceSerial&&String(x.ch||1)===String(c.channelNo||1));
+    return `<tr data-ez="${i}"><td style="text-align:center"><input type="checkbox" data-ezc="1"${had?"":" checked"} aria-label="Agregar ${esc(c.channelName||c.deviceSerial)}"></td><td class="txt"><b>${esc(c.channelName||c.deviceName||"Cámara")}</b><br><span class="mono muted" style="font-size:.75rem">${esc(c.deviceSerial)} · canal ${c.channelNo||1}${had?" · ya cargada (se renueva)":""}</span></td>
+      <td>${c.status===1?'<span class="badge go">En línea</span>':'<span class="badge warn">Desconectada</span>'}${c.isEncrypt===1?' <span class="badge warn">Cifrada</span>':""}</td><td><select data-ezv="1" aria-label="Buque">${vs}</select></td><td><input data-ezk="1" maxlength="12" autocomplete="off" placeholder="${c.isEncrypt===1?"Obligatorio":"No hace falta"}" aria-label="Código de verificación"></td></tr>`;}).join("")}</tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="lbl" for="ezQ" style="margin:0">Calidad<select id="ezQ"><option value="1">Alta (HD)</option><option value="2">Fluida (menos datos, mejor para Starlink)</option></select></label><button type="button" class="small" id="ezAdd">Agregar las seleccionadas</button></div>`;}
+$("ezList").addEventListener("click",async e=>{if(!e.target.closest("#ezAdd"))return;if(!EZ.tok){ezMsg("Conectá de nuevo.");return;}
+  const rows=[...$("ezList").querySelectorAll("tr[data-ez]")].filter(tr=>tr.querySelector("[data-ezc]").checked);if(!rows.length){ezMsg("Tildá al menos una cámara.");return;}
+  const q=$("ezQ").value,exp=720*86400;let ok=0;const errs=[];ezMsg("Pidiendo las direcciones de video…");
+  for(const tr of rows){const c=EZ.cams[+tr.dataset.ez],code=tr.querySelector("[data-ezk]").value.trim(),vid=tr.querySelector("[data-ezv]").value;
+    try{const p={accessToken:EZ.tok,deviceSerial:c.deviceSerial,channelNo:c.channelNo||1,protocol:2,quality:q,expireTime:exp,type:1};if(code)p.code=code;
+      const d=await ezPost(EZ.dom+"/api/lapp/live/address/get",p);let url=String(d.url||d.hlsHd||d.hls||"").replace(/^http:\/\//,"https://");if(!url)throw new Error("EZVIZ no devolvió dirección");
+      let until=d.expireTime?(isFinite(+d.expireTime)?+d.expireTime:Date.parse(String(d.expireTime).replace(" ","T"))):NaN;if(!isFinite(until)||until<Date.now())until=Date.now()+exp*1000;
+      let cam=S.cameras.find(x=>x.serial===c.deviceSerial&&String(x.ch||1)===String(c.channelNo||1));
+      if(!cam){cam={id:uid(),name:c.channelName||c.deviceName||("EZVIZ "+c.deviceSerial),vid:vid||"",notes:"",active:true,src:"nube_fabricante"};S.cameras.push(cam);}
+      Object.assign(cam,{kind:"hls",url,serial:c.deviceSerial,ch:c.channelNo||1,exp:until,src:"nube_fabricante"});if(vid)cam.vid=vid;ok++;}
+    catch(err){errs.push((c.channelName||c.deviceSerial)+": "+err.message);}}
+  save();renderCamTool();ezRender();
+  ezMsg((ok?`Listo: ${ok} cámara(s) agregada(s) con video válido por 720 días. Armá un perfil abajo para verlas.`:"")+(errs.length?" No se pudo: "+errs.join(" · "):""));});
 renderAll();reload();initSession();
 })();
 </script>

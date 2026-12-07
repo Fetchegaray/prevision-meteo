@@ -347,7 +347,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <div class="place"><span class="lbl">Punto consultado</span><b id="pName">—</b><span class="mono muted" id="pCoord">—</span></div>
       <div class="grid2 noprint">
         <label for="pDepth" class="lbl">Profundidad (m)<input type="number" id="pDepth" min="1" step="1"><span class="hint" id="pDepthHint" style="text-transform:none;letter-spacing:0;font-weight:400"></span></label>
-        <label for="pWg" class="lbl">Spot público de Windguru (opcional)<input type="text" id="pWg" inputmode="numeric" placeholder="Ej.: 51234" title="El número que aparece en la dirección del spot en windguru.cz (windguru.cz/51234). Dejalo vacío si no usás un spot."></label>
+        <label for="pWg" class="lbl">Spot público de Windguru (vacío = el más cercano)<input type="text" id="pWg" inputmode="numeric" placeholder="Automático" title="Dejalo vacío y la app usa el spot público de Windguru más cercano. Para fijar otro, escribí el número que aparece en la dirección del spot en windguru.cz (windguru.cz/51234); se usa solo si está a menos de 300 km."></label>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint"><button type="button" class="ghost small" id="favAdd">Guardar en lugares</button><button type="button" class="ghost small" id="favDel">Quitar de lugares</button></div>
     </div>
@@ -594,7 +594,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <button type="button" data-ov="currents" aria-pressed="false">Corrientes</button>
   </div>
   <div class="frame"><iframe id="windy" title="Mapa Windy" loading="lazy"></iframe></div>
-  <div id="wgBox" class="panel" hidden><div class="wgrow" style="margin-bottom:4px"><div class="lbl">Windguru · spot público N.º <span id="wgId"></span></div><button type="button" class="ghost small" id="wgSpotDel">Quitar este spot</button></div><p class="note" style="margin:0 0 8px">Es la tabla pública del spot de Windguru que asociaste a este lugar (campo «Spot Windguru»). <b>Puede estar a varios kilómetros del punto exacto</b> y no entra al pronóstico ponderado: el de este punto es la tabla «Windguru en las coordenadas exactas» de más arriba.</p><div id="wgWidget"></div></div>
+  <div id="wgBox" class="panel" hidden><div class="wgrow" style="margin-bottom:4px"><div class="lbl">Windguru · spot público N.º <span id="wgId"></span> · <span id="wgSpotName"></span></div><button type="button" class="ghost small" id="wgSpotDel" hidden>Volver al spot más cercano</button></div><p class="note" style="margin:0 0 8px" id="wgSpotNote"></p><div id="wgWidget"></div></div>
   <div class="ext" id="extLinks"></div>
   </div>
 </section>
@@ -927,7 +927,7 @@ function wgSyncPts(){wgFix();const L=[];S.wg.fixed.forEach(p=>L.push({name:p.nam
   (S.fav||[]).slice().sort((a,b)=>(/buenos aires/i.test(b.name)?1:0)-(/buenos aires/i.test(a.name)?1:0)).forEach(x=>{if(wgFavOn(x.id))L.push({name:x.name,lat:x.lat,lon:x.lon,src:"lugar"});});
   const seen=new Set();S.wg.pts=S.wg.on===false?[]:L.filter(p=>{const k=wgK(p.lat,p.lon);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,WG_MAX);}
 function wgShare(other){const pc=clamp(num(S.wg&&S.wg.pct)??50,0,90);return other*pc/(100-pc);}
-const WG={doc:null,at:0,err:null,int:null,poll:[],req:0,fail:false,flash:0};
+const WG={doc:null,spots:null,at:0,err:null,int:null,poll:[],req:0,fail:false,flash:0};
 function wgNear(loc){const P2=WG.doc&&WG.doc.points;if(!P2||(S.wg&&S.wg.on===false))return null;let best=null;
   for(const k in P2){const p=P2[k];if(!p||!p.mix||!Array.isArray(p.mix.time))continue;const d=distNm(loc,{lat:p.lat,lon:p.lon});if(d<WG_ZERO&&(!best||d<best.d))best={k,p,d};}
   if(!best)return null;best.f=best.d<=WG_FULL?1:(WG_ZERO-best.d)/(WG_ZERO-WG_FULL);return best;}
@@ -936,13 +936,14 @@ function wgRain(M,T,ms){if(Array.isArray(M.APCP1))return resample(ms,T,M.APCP1);
   const rate=a.map((v,k)=>{if(v==null)return null;const st=k?(T[k]-T[k-1])/36e5:(T[1]-T[0])/36e5||1;return v/Math.max(1,st);});return resample(ms,T,rate);}
 async function wgLoad(){if(!SES.tok||!modOn("windguru"))return;
   try{const {data,error}=await SB.c.from("external_forecasts").select("data,updated_at").eq("org_id",SB.org.org_id).eq("source","windguru").eq("key","doc").maybeSingle();
-    if(error)throw error;const prevUpd=WG.doc&&WG.doc.updated;WG.doc=data?data.data:null;WG.at=Date.now();WG.err=null;
+    if(error)throw error;try{const r2=await SB.c.from("external_forecasts").select("data").eq("org_id",SB.org.org_id).eq("source","windguru").eq("key","spots").maybeSingle();if(!r2.error)WG.spots=r2.data?r2.data.data:null;}catch(e2){}
+    const prevUpd=WG.doc&&WG.doc.updated;WG.doc=data?data.data:null;WG.at=Date.now();WG.err=null;
     const upd=WG.doc&&WG.doc.updated;
     if(WG.req&&upd&&upd!==prevUpd&&Date.parse(upd)>=WG.req-60e3){WG.req=0;WG.nowMsg=`Llegó la actualización de Windguru (${hhmm(Date.parse(upd))}).`;WG.flash=Date.now();}
     else if(WG.req&&Date.now()-WG.req>6*60e3){WG.req=0;WG.nowMsg="El servidor no devolvió datos después de 6 minutos. La descarga falló: avisale al administrador (revisar la conexión del servidor con la base).";WG.fail=true;}}
   catch(e){WG.err=e.message;}
   if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}
-  renderWG();if(typeof renderViews==="function"&&S.ui&&S.ui.view==="inicio")renderViews();}
+  renderWG();renderExt();if(typeof renderViews==="function"&&S.ui&&S.ui.view==="inicio")renderViews();}
 function wgStart(){wgFix();const b0=JSON.stringify(S.wg.pts);wgSyncPts();if(SES.tok&&JSON.stringify(S.wg.pts)!==b0)save();wgLoad();clearInterval(WG.int);WG.int=setInterval(wgLoad,10*60e3);}
 function wgPollSoon(){WG.poll.forEach(clearTimeout);WG.poll=[90,180,300].map(s2=>setTimeout(wgLoad,s2*1000));}
 const wgAge=iso=>{if(!iso)return "—";const m=Math.round((Date.now()-Date.parse(iso))/60e3);return m<60?`hace ${m} min`:m<48*60?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`;};
@@ -1922,12 +1923,36 @@ function renderExt(){
     ["https://www.hidro.gov.ar/","Servicio de Hidrografía Naval","Mareas, avisos a los navegantes y pronóstico del Río de la Plata."],
     ["https://www.inumet.gub.uy/","INUMET","Servicio meteorológico de Uruguay."]];
   $("extLinks").innerHTML=L.map(x=>`<a href="${x[0]}" target="_blank" rel="noopener"><b>${x[1]}</b><span>${x[2]}</span></a>`).join("");
-  const wg=S.mode==="point"&&S.place.wg;$("wgBox").hidden=!wg;
-  if(wg&&$("wgWidget").dataset.spot!==wg){$("wgWidget").dataset.spot=wg;$("wgId").textContent=wg;$("wgWidget").innerHTML="";
+  const sp=wgSpotPick({lat,lon},S.mode==="point"?S.place.wg:"");$("wgBox").hidden=!sp;
+  if(sp){$("wgId").textContent=sp.id;$("wgSpotName").textContent=sp.name+(sp.km>=1?` · a ${Math.round(sp.km)} km`:"");
+    $("wgSpotNote").innerHTML=(sp.note?sp.note+" ":"")+(sp.manual?"Es el spot fijado a mano para este lugar.":"Se elige solo: es el spot público de Windguru más cercano a "+(S.mode==="point"?"este lugar":"el centro de la ruta")+".")+` <b>Es la tabla del spot, no del punto exacto</b>, y no entra al pronóstico ponderado (el del punto exacto es la tabla «Windguru en las coordenadas exactas»).`;
+    $("wgSpotDel").hidden=!sp.manual;}
+  const wg=sp&&String(sp.id);
+  if(wg&&$("wgWidget").dataset.spot!==wg){$("wgWidget").dataset.spot=wg;$("wgWidget").innerHTML="";
     const uid="wg_fwdg_"+wg+"_100_"+Date.now();const holder=document.createElement("script");holder.id=uid;$("wgWidget").appendChild(holder);
-    const arg=["s="+wg,"m=100","uid="+uid,"wj=knots","tj=c","waj=m","tij=cm","odh=0","doh=24","fhours=240","hrsm=2","vt=forecasts","lng=es","idbs=1","p=WINDSPD,GUST,SMER,HTSGW,DIRPW,TMPE,APCP1s,RATING"];
+    const arg=["s="+wg,"m=100","uid="+uid,"wj=knots","tj=c","waj=m","tij=cm","odh=0","doh=24","fhours=384","hrsm=2","vt=forecasts","lng=es","idbs=1","p=WINDSPD,GUST,SMER,HTSGW,DIRPW,TMPE,APCP1s,RATING"];
     const sc=document.createElement("script");sc.src="https://www.windguru.cz/js/widget.php?"+arg.join("&");sc.async=true;$("wgWidget").appendChild(sc);}
 }
+// Spots públicos de Windguru conocidos. Base fija (Río de la Plata y costa) + catálogo que baja el servidor
+// con la API (/v1/spots, no gasta ubicaciones) alrededor de los lugares, puntos y rutas de la empresa.
+const WG_SEED=[[261,"Buenos Aires",-34.58,-58.4],[1344992,"Ciudad Autónoma de Buenos Aires, Belgrano R",-34.57,-58.46],[114368,"Quilmes",-34.708,-58.227],[75752,"Punta Lara - Puerto Velas",-34.812,-57.973],
+  [632793,"Club de Veleros San Isidro",-34.455,-58.504],[883098,"Club Náutico San Isidro",-34.449,-58.506],[800162,"El Nonono, Delta - Tigre",-34.389,-58.577],[1350785,"Zárate",-34.126,-59.011],[85131,"San Pedro (Buenos Aires)",-33.672,-59.657],
+  [1221438,"Puerto de Rosario",-32.967,-60.62],[63632,"Rosario",-32.93,-60.63],[1325190,"Terminal Puerto Rosario",-32.972,-60.62],[53445,"Punta Rasa - San Clemente",-36.296,-56.775],[375355,"San Clemente del Tuyú",-36.36,-56.71],
+  [8158,"Pinamar",-37.12,-56.83],[133105,"Villa Gesell",-37.245,-56.955],[3640,"Mar del Plata",-38,-57.55],[1203474,"Mar del Plata, Ochava Puerto",-38.046,-57.535],[1208251,"Mar del Plata, Base Naval",-38.036,-57.531],
+  [8170,"Necochea",-38.57,-58.71],[3639,"Monte Hermoso",-38.98,-61.25],[329647,"Puerto Ingeniero White",-38.8,-62.28],[286049,"Las Grutas, Río Negro",-40.758,-64.937],[38834,"Puerto Madryn",-42.73,-65.02],[562809,"Comodoro Rivadavia",-45.859,-67.473],
+  [54053,"Colonia del Sacramento (UY)",-34.482,-57.849],[120880,"Montevideo - Punta Shannon (UY)",-34.925,-56.173],[296199,"Montevideo - Playa La Estacada (UY)",-34.923,-56.151],[1911,"Montevideo - Playa Malvín (UY)",-34.898,-56.107],
+  [212902,"Parque del Plata - Solís Chico (UY)",-34.766,-55.703],[181959,"Piriápolis (UY)",-34.867,-55.283],[32723,"Punta del Este (UY)",-34.97,-54.95],[120882,"Punta del Este - La Barra (UY)",-34.907,-54.829],[1080203,"Laguna José Ignacio, Maldonado (UY)",-34.843,-54.676]]
+  .map(a=>({id:a[0],name:a[1],lat:a[2],lon:a[3]}));
+function wgSpotList(){const m=new Map();WG_SEED.forEach(x=>m.set(+x.id,x));const c=WG.spots&&Array.isArray(WG.spots.spots)?WG.spots.spots:[];
+  c.forEach(x=>{if(x&&isFinite(+x.id)&&isFinite(+x.lat)&&isFinite(+x.lon))m.set(+x.id,{id:+x.id,name:String(x.name||"Spot "+x.id),lat:+x.lat,lon:+x.lon});});return [...m.values()];}
+// Elige el spot del widget: el fijado a mano si está en la lista y a menos de 300 km; si no, el más cercano.
+function wgSpotPick(pt,manual){if(!pt||!isFinite(pt.lat)||!isFinite(pt.lon))return null;const L=wgSpotList();if(!L.length)return null;
+  const km=x=>distNm(pt,x)*1.852;let note="";manual=String(manual||"").replace(/\D/g,"");
+  if(manual){const m=L.find(x=>String(x.id)===manual);if(m&&km(m)<=300)return Object.assign({},m,{km:km(m),manual:true});
+    note=`El spot N.º ${manual} que estaba fijado ${m?"está a "+Math.round(km(m))+" km":"no está cerca de este lugar"}: se usa el más cercano.`;}
+  let best=null;L.forEach(x=>{const d=km(x);if(!best||d<best.km)best=Object.assign({},x,{km:d});});
+  if(best&&best.km>400)note+=(note?" ":"")+`No hay spots conocidos cerca (el más cercano está a ${Math.round(best.km)} km). El servidor busca los spots cercanos a los lugares de la empresa en cada actualización.`;
+  return best?Object.assign(best,{manual:false,note}):null;}
 $("wgAddPt").addEventListener("click",wgToggleHere);
 $("wgReload").addEventListener("click",()=>{$("wgStat").textContent="Leyendo…";wgLoad();});
 $("wgPct").addEventListener("change",()=>{const v=num($("wgPct").value);wgFix();S.wg.pct=v==null?50:clamp(v,0,90);save();if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}renderWG();});
@@ -2466,19 +2491,20 @@ function renderWgHere(){const el=$("wgHere");if(!el)return;
     el.innerHTML=head+`<p class="note" style="margin:0">${!wgOnOrg()?"Windguru está apagado para la empresa.":WG.err?"No se pudo leer Windguru: "+esc(WG.err):!WG.doc?"El servidor todavía no entregó ningún pronóstico de Windguru."+(WG.fail?" La última descarga falló.":""):inList?"Todavía no hay datos de este punto: se descarga en la próxima hora, o pedilo ahora.":"Este lugar no tiene Windguru activado. Activalo con el interruptor «Windguru en este lugar» de más arriba."} <a href="https://www.windguru.cz/map/?lat=${S.place.lat.toFixed(4)}&lon=${S.place.lon.toFixed(4)}&zoom=9" target="_blank" rel="noopener">Ver en el mapa de Windguru</a></p><div class="wgrow">${inList||!WG.doc?wgNowBtn():""}${wgNowMsgHtml()}</div>`;return;}
   const M=x2.mix,cv=wgConv(x2.units),T=M.time.map(t=>Date.parse(t)),now=Date.now(),W=x2.wave&&Array.isArray(x2.wave.time)?x2.wave:null;
   const hk=W?["HTSGW","WVHGT","SWH","HS","WAVEH","HTSG"].find(z=>Array.isArray(W[z])):null,WT=W?W.time.map(t=>Date.parse(t)):[];
-  const cols=[];for(let i=0;i<T.length&&cols.length<16;i++){if(T[i]<now-54e5)continue;if(cols.length&&T[i]-cols[cols.length-1].t<3*36e5-6e4)continue;cols.push({t:T[i],i});}
+  const cols=[];for(let i=0;i<T.length;i++){if(T[i]<now-54e5)continue;if(cols.length&&T[i]-cols[cols.length-1].t<3*36e5-6e4)continue;cols.push({t:T[i],i});}
+  cols.forEach((c,j)=>{c.nd=!j||new Date(c.t).getDate()!==new Date(cols[j-1].t).getDate();});const nDays=cols.length?Math.round((cols[cols.length-1].t-cols[0].t)/864e5*10)/10:0;
   const wave=t=>{if(!hk)return null;let j=-1,b=9e9;WT.forEach((s,q)=>{const d=Math.abs(s-t);if(d<b){b=d;j=q;}});return j>=0&&b<54e5?W[hk][j]:null;};
   const rain=i=>Array.isArray(M.APCP1)?M.APCP1[i]:Array.isArray(M.APCP)?M.APCP[i]:null;
-  const td=(v,st)=>`<td style="text-align:center;${st||""}">${v}</td>`;
-  const row=(lab,fn)=>`<tr><th scope="row" style="text-align:left;white-space:nowrap">${lab}</th>${cols.map(fn).join("")}</tr>`;
+  const td=(v,st,c)=>`<td style="text-align:center;${c&&c.nd?"border-left:2px solid var(--line);":""}${st||""}">${v}</td>`;
+  const row=(lab,fn)=>`<tr><th scope="row" style="text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--panel);z-index:1">${lab}</th>${cols.map(fn).join("")}</tr>`;
   const fresh=WG.flash&&Date.now()-WG.flash<10*60e3;
-  el.innerHTML=head+alt+`<div class="note" style="margin:0">WG Mix para ${dNm?esc(x2.name||"")+" ("+llDisp(x2.lat,true)+" "+llDisp(x2.lon,false)+")":llDisp(S.place.lat,true)+" "+llDisp(S.place.lon,false)} · <b${fresh?' style="color:var(--go)"':""}>descargado ${when(Date.parse(x2.at))} (${wgAge(x2.at)})</b>${fresh?" · recién actualizado":""}${x2.wave&&x2.wave.model?" · olas: "+esc(x2.wave.model):""}.${dNm?"":" Es lo que entra al pronóstico ponderado."} ${wgNowBtn("Actualizar ahora")}</div>
-  <div class="tbl" style="overflow-x:auto"><table style="font-size:.85rem"><thead><tr><th></th>${cols.map(c=>`<th style="text-align:center;white-space:nowrap">${dayName(c.t).split(" ")[0]}<br>${hhmm(c.t)}</th>`).join("")}</tr></thead><tbody>
-  ${row("Viento (kn)",c=>{const v=cv(M.WINDSPD&&M.WINDSPD[c.i]);return td(v==null?"—":Math.round(v),windBg(v));})}
-  ${row("Ráfaga (kn)",c=>{const v=cv(M.GUST&&M.GUST[c.i]);return td(v==null?"—":Math.round(v),windBg(v));})}
-  ${row("Dirección",c=>{const d=M.WINDDIR&&M.WINDDIR[c.i];return td(d==null?"—":`<span aria-hidden="true" style="display:inline-block;transform:rotate(${(d+180)%360}deg)">↑</span> ${cardOf(d)}`);})}
-  ${hk?row("Ola (m)",c=>{const v=wave(c.t);return td(v==null?"—":(+v).toFixed(1));}):""}
-  ${row("Lluvia (mm/h)",c=>{const v=rain(c.i);return td(v==null||v===0?"·":(+v).toFixed(1));})}
+  el.innerHTML=head+alt+`<div class="note" style="margin:0">WG Mix para ${dNm?esc(x2.name||"")+" ("+llDisp(x2.lat,true)+" "+llDisp(x2.lon,false)+")":llDisp(S.place.lat,true)+" "+llDisp(S.place.lon,false)} · <b${fresh?' style="color:var(--go)"':""}>descargado ${when(Date.parse(x2.at))} (${wgAge(x2.at)})</b>${fresh?" · recién actualizado":""}${x2.wave&&x2.wave.model?" · olas: "+esc(x2.wave.model):""}.${dNm?"":" Es lo que entra al pronóstico ponderado."} <b>${nDays>=1?Math.round(nDays)+" días":"menos de un día"}</b>${cols.length?" (hasta el "+dayName(cols[cols.length-1].t)+")":""}, todo lo que entrega Windguru; deslizá la tabla hacia la derecha. ${wgNowBtn("Actualizar ahora")}</div>
+  <div class="tbl" style="overflow-x:auto"><table style="font-size:.85rem"><thead><tr><th></th>${cols.map(c=>`<th style="text-align:center;white-space:nowrap;${c.nd?"border-left:2px solid var(--line)":""}">${dayName(c.t).split(" ")[0]}<br>${hhmm(c.t)}</th>`).join("")}</tr></thead><tbody>
+  ${row("Viento (kn)",c=>{const v=cv(M.WINDSPD&&M.WINDSPD[c.i]);return td(v==null?"—":Math.round(v),windBg(v),c);})}
+  ${row("Ráfaga (kn)",c=>{const v=cv(M.GUST&&M.GUST[c.i]);return td(v==null?"—":Math.round(v),windBg(v),c);})}
+  ${row("Dirección",c=>{const d=M.WINDDIR&&M.WINDDIR[c.i];return td(d==null?"—":`<span aria-hidden="true" style="display:inline-block;transform:rotate(${(d+180)%360}deg)">↑</span> ${cardOf(d)}`,"",c);})}
+  ${hk?row("Ola (m)",c=>{const v=wave(c.t);return td(v==null?"—":(+v).toFixed(1),"",c);}):""}
+  ${row("Lluvia (mm/h)",c=>{const v=rain(c.i);return td(v==null||v===0?"·":(+v).toFixed(1),"",c);})}
   </tbody></table></div><div class="wgrow">${wgNowMsgHtml()}</div>`;}
 window.WG_READY=true;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wgnow]");if(b&&!b.disabled){b.disabled=true;wgNow();}});

@@ -363,6 +363,8 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <div><div class="lbl">Ruta</div>
       <label class="lbl" for="ofRoute" style="width:100%">Rutas guardadas<select id="ofRoute"></select></label>
       <button type="button" class="ghost small" id="ofOpenRoute">Abrir ruta guardada</button>
+      <button type="button" class="ghost small" id="ofRenRoute">Renombrar guardada</button>
+      <button type="button" class="ghost small" id="ofDelRoute">Eliminar guardada</button>
       <button type="button" class="ghost small" id="ofSaveRoute">Guardar ruta actual</button>
       <label class="ghost small filebtn" for="ofImpWp">Importar GPX / Excel / CSV<input type="file" id="ofImpWp" accept=".gpx,.xlsx,.xls,.csv"></label>
       <button type="button" class="ghost small" id="ofGpx">Exportar GPX (OpenCPN)</button>
@@ -441,7 +443,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
         <label for="rName" class="lbl">Nombre de la ruta<input type="text" id="rName" maxlength="90" placeholder="Ej.: Ramallo – Mar del Plata"></label>
         <label for="rSaved" class="lbl">Rutas guardadas<select id="rSaved"></select></label>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint opdup"><button type="button" class="ghost small" id="rSave">Guardar ruta</button><button type="button" class="ghost small" id="rLoad">Abrir</button><button type="button" class="ghost small" id="rDelR">Eliminar guardada</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint opdup"><button type="button" class="ghost small" id="rSave">Guardar ruta</button><button type="button" class="ghost small" id="rLoad">Abrir</button><button type="button" class="ghost small" id="rRen">Renombrar guardada</button><button type="button" class="ghost small" id="rDelR">Eliminar guardada</button></div>
       <div class="lbl">Waypoints</div>
       <div class="wps" id="wps"></div>
       <div class="hint noprint">Tocá el mapa para agregar waypoints en orden, o usá el buscador y los lugares guardados. Arrastrá los marcadores para moverlos.</div>
@@ -898,6 +900,14 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <label class="lbl" for="opRoute" id="opRouteL">Derrota<select id="opRoute"></select></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit">Guardar</button><button type="button" class="ghost" id="opCancel">Cancelar</button><button type="button" class="ghost" id="opDel" hidden>Eliminar operación</button></div>
     <p class="note" id="opMsg" role="status" style="margin:0"></p>
+  </form>
+</dialog>
+<dialog id="rsDlg" aria-labelledby="rsH">
+  <form id="rsForm" class="stack" method="dialog">
+    <h2 id="rsH" style="margin:0">Guardar ruta</h2>
+    <label class="lbl" for="rsName">Nombre<input type="text" id="rsName" maxlength="90" required autocomplete="off"></label>
+    <p class="note" id="rsWarn" role="status" style="margin:0"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" id="rsOk">Guardar</button><button type="button" class="ghost" id="rsReplace" hidden>Reemplazar la existente</button><button type="button" class="ghost" id="rsCancel">Cancelar</button></div>
   </form>
 </dialog>
 <dialog id="expDlg" aria-labelledby="expH">
@@ -1486,11 +1496,10 @@ $("rDep").addEventListener("change",()=>{S.route.dep=fromLocalInput($("rDep").va
 $("rRev").addEventListener("click",()=>{const w=S.route.wps,n=w.length;const legs=w.slice(0,n-1).map(x=>({f:x.crsF,r:x.crsR,v:x.spd,m:x.mode}));
   w.reverse();w.forEach((x,i)=>{const L=legs[n-2-i];if(L){x.crsF=num(L.r)??(num(L.f)!=null?(num(L.f)+180)%360:null);x.crsR=L.f;x.spd=L.v;x.mode=L.m;}else{x.crsF=null;x.crsR=null;x.spd=null;x.mode=null;}});save();routeChanged();});
 $("rName").addEventListener("change",()=>{S.route.name=$("rName").value.trim();save();renderWpTable();});
-$("rSave").addEventListener("click",()=>{if(S.route.wps.length<2){$("rInfo").textContent="Agregá al menos dos waypoints antes de guardar.";return;}
-  const name=S.route.name||("Ruta "+new Date().toLocaleDateString("es-AR"));S.route.name=name;const ex=S.routes.find(r=>r.name===name);const data={name,wps:JSON.parse(JSON.stringify(S.route.wps)),speed:S.route.speed};
-  if(ex)Object.assign(ex,data);else S.routes.push(Object.assign({id:uid()},data));save();renderRouteEd();$("rSaved").value=(ex||S.routes[S.routes.length-1]).id;});
+$("rSave").addEventListener("click",()=>{if(S.route.wps.length<2){$("rInfo").textContent="Agregá al menos dos waypoints antes de guardar.";return;}routeSaveDlg();});
 $("rLoad").addEventListener("click",()=>{bindRoute();const r=S.routes.find(x=>x.id===$("rSaved").value);if(!r)return;S.route.wps=JSON.parse(JSON.stringify(r.wps));S.route.speed=r.speed||6;S.route.name=r.name;S.nav.active=1;save();routeChanged(true);});
-$("rDelR").addEventListener("click",()=>{tomb($("rSaved").value);S.routes=S.routes.filter(x=>x.id!==$("rSaved").value);save();renderRouteEd();});
+$("rDelR").addEventListener("click",()=>routeDel($("rSaved").value,$("rDelR"),"Eliminar guardada",t=>{$("rInfo").textContent=t;}));
+$("rRen").addEventListener("click",()=>{const id=$("rSaved").value;if(S.routes.some(r=>r.id===id))routeRenameDlg(id);});
 // ---- planilla de derrota (formato OpenCPN) ----
 const fmtTEC=h=>{if(h==null||isNaN(h))return "—";const t=Math.round(h*3600);const d=Math.floor(t/86400),H=Math.floor(t%86400/3600),M=Math.floor(t%3600/60),Sx=t%60;return d?`${d}d ${H}H ${M}M`:H?`${H}H ${M}M`:`${M}M ${Sx}S`;};
 const llDisp=(v,isLat)=>fmtDM(v,isLat,1).replace("°","° ");
@@ -2567,9 +2576,10 @@ $("plBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   if(b.dataset.pdel){S.fav=S.fav.filter(y=>y.id!==id);if(S.place.favId===id)S.place.favId=null;save();renderPlaces();renderFavs();}});
 // biblioteca: rutas
 function renderRoutesLib(){$("rtBody").innerHTML=S.routes.map(r=>{let d=0;for(let i=1;i<r.wps.length;i++)d+=rhumb(r.wps[i-1],r.wps[i]).d;return `<tr data-id="${r.id}"><td class="txt">${esc(r.name)}</td><td>${r.wps.length}</td><td>${f(d,1)} MN</td><td>${r.speed?f(r.speed,1)+" kn":"—"}</td>
-  <td style="white-space:nowrap"><button type="button" class="ghost small" data-rnew="1">Nueva operación con esta ruta</button> <button type="button" class="ghost small" data-rdel="1" aria-label="Eliminar ${esc(r.name)}">✕</button></td></tr>`;}).join("")||'<tr><td colspan="5" class="muted">Sin rutas guardadas. Se guardan desde el paso «Planificar» de una operación.</td></tr>';}
+  <td style="white-space:nowrap"><button type="button" class="ghost small" data-rnew="1">Nueva operación con esta ruta</button> <button type="button" class="ghost small" data-rren="1">Renombrar</button> <button type="button" class="ghost small" data-rdel="1" aria-label="Eliminar ${esc(r.name)}">✕</button></td></tr>`;}).join("")||'<tr><td colspan="5" class="muted">Sin rutas guardadas. Se guardan desde el paso «Planificar» de una operación.</td></tr>';}
 $("rtBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest("tr").dataset.id;
-  if(b.dataset.rdel){S.routes=S.routes.filter(r=>r.id!==id);save();renderRoutesLib();renderRouteEd();}
+  if(b.dataset.rdel){routeDel(id,b,"✕",()=>{});return;}
+  if(b.dataset.rren){routeRenameDlg(id);return;}
   if(b.dataset.rnew){opDlgOpen();$("opRoute").value=id;}});
 // herramientas: cuenta y usuarios
 const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",captain:"Capitán",viewer:"Lectura"};
@@ -2899,7 +2909,7 @@ const ofMsg=t=>{$("ofMsg").textContent=t;};
 const dlFile=(txt,name,type)=>{const b=new Blob([txt],{type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 const safeName=t=>String(t||"operacion").replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,"_").trim().replace(/\s+/g," ")||"operacion";
 function renderOpExtras(){const o=curOp();if(!o)return;$("ofOpName").textContent="· «"+o.name+"» · la ruta que abras o importes queda solo en esta operación";
-  $("ofRoute").innerHTML=S.routes.length?S.routes.map(r=>`<option value="${r.id}">${esc(r.name)} · ${r.wps.length} WP</option>`).join(""):'<option value="">Sin rutas guardadas</option>';
+  const ofPrev=$("ofRoute").value;$("ofRoute").innerHTML=S.routes.length?S.routes.map(r=>`<option value="${r.id}">${esc(r.name)} · ${r.wps.length} WP</option>`).join(""):'<option value="">Sin rutas guardadas</option>';if(S.routes.some(r=>r.id===ofPrev))$("ofRoute").value=ofPrev;
   const vid=modOn("video");$("opCams").hidden=!vid;if(!vid)return;
   $("ocGroup").innerHTML='<option value="">Sin cámaras</option>'+S.camGroups.map(g=>`<option value="${g.id}">${esc(g.name)} (${(g.cams||[]).length})</option>`).join("");
   $("ocGroup").value=o.camGroup&&S.camGroups.some(g=>g.id===o.camGroup)?o.camGroup:"";
@@ -2910,7 +2920,32 @@ $("opCams").addEventListener("toggle",()=>renderOpExtras());
 $("ocGroup").addEventListener("change",()=>{const o=curOp();if(!o)return;o.camGroup=$("ocGroup").value||null;save();renderOpExtras();});
 $("ocTool").addEventListener("click",()=>go("tool",{tool:"camaras"}));
 $("ofOpenRoute").addEventListener("click",()=>{const id=$("ofRoute").value;if(!id){ofMsg("No hay rutas guardadas.");return;}$("rSaved").value=id;$("rLoad").click();ofMsg("Ruta abierta en la operación.");});
-$("ofSaveRoute").addEventListener("click",()=>{if(S.route.wps.length<2){ofMsg("Agregá al menos dos waypoints antes de guardar.");return;}$("rSave").click();renderOpExtras();ofMsg(`Ruta «${S.route.name}» guardada en Biblioteca → Rutas guardadas.`);});
+$("ofSaveRoute").addEventListener("click",()=>{if(S.route.wps.length<2){ofMsg("Agregá al menos dos waypoints antes de guardar.");return;}routeSaveDlg(n=>{renderOpExtras();ofMsg(`Ruta «${n}» guardada en Biblioteca → Rutas guardadas.`);});});
+$("ofRenRoute").addEventListener("click",()=>{const id=$("ofRoute").value;if(!id){ofMsg("No hay rutas guardadas.");return;}routeRenameDlg(id,n=>{renderOpExtras();ofMsg(`Ruta renombrada como «${n}».`);});});
+$("ofDelRoute").addEventListener("click",()=>{const id=$("ofRoute").value;if(!id){ofMsg("No hay rutas guardadas.");return;}routeDel(id,$("ofDelRoute"),"Eliminar guardada",t=>{renderOpExtras();ofMsg(t);});});
+// ---- rutas guardadas: guardar con nombre, renombrar y eliminar ----
+const rnKey=t=>String(t||"").trim().toLocaleLowerCase("es").replace(/\s+/g," ");
+let RS=null;
+function rsCheck(){const n=$("rsName").value.trim(),ex=n&&S.routes.find(r=>rnKey(r.name)===rnKey(n)&&r.id!==RS.id);
+  $("rsWarn").innerHTML=!n?"Poné un nombre.":ex?`Ya hay una ruta guardada como <b>«${esc(ex.name)}»</b>. Cambiá el nombre${RS.mode==="save"?" o reemplazala":""}.`:"";
+  $("rsWarn").style.color=ex?"var(--warn)":"";$("rsOk").disabled=!n||!!ex;$("rsReplace").hidden=!(ex&&RS.mode==="save");return ex;}
+function routeSaveDlg(done){const o=S.ui.view==="op"?curOp():null;
+  RS={mode:"save",id:null,done};$("rsH").textContent="Guardar ruta";$("rsOk").textContent="Guardar";
+  $("rsName").value=o?o.name:(S.route.name||("Ruta "+new Date().toLocaleDateString("es-AR")));rsCheck();$("rsDlg").showModal();$("rsName").select();}
+function routeRenameDlg(id,done){const r=S.routes.find(x=>x.id===id);if(!r)return;
+  RS={mode:"ren",id,done};$("rsH").textContent="Renombrar ruta guardada";$("rsOk").textContent="Renombrar";$("rsName").value=r.name;rsCheck();$("rsDlg").showModal();$("rsName").select();}
+function rsCommit(replace){const n=$("rsName").value.trim();if(!n)return;const ex=S.routes.find(r=>rnKey(r.name)===rnKey(n)&&r.id!==RS.id);if(ex&&!replace)return;let id;
+  if(RS.mode==="ren"){const r=S.routes.find(x=>x.id===RS.id);if(!r)return;r.name=n;id=r.id;}
+  else{const data={name:n,wps:JSON.parse(JSON.stringify(S.route.wps)),speed:S.route.speed};if(ex){Object.assign(ex,data);id=ex.id;}else{id=uid();S.routes.push(Object.assign({id},data));}
+    const o=S.ui.view==="op"?curOp():null;if(!o)S.route.name=n;}
+  $("rsDlg").close();save();renderRouteEd();if(typeof renderRoutesLib==="function")renderRoutesLib();$("rSaved").value=id;const cb=RS.done;RS=null;if(cb)cb(n);}
+$("rsName").addEventListener("input",rsCheck);
+$("rsForm").addEventListener("submit",e=>{e.preventDefault();rsCommit(false);});
+$("rsReplace").addEventListener("click",()=>rsCommit(true));
+$("rsCancel").addEventListener("click",()=>{$("rsDlg").close();RS=null;});
+function routeDel(id,btn,label,done){const r=S.routes.find(x=>x.id===id);if(!r)return;
+  if(btn.dataset.sure!=="1"){btn.dataset.sure="1";btn.textContent="Tocá de nuevo para eliminar «"+r.name+"»";setTimeout(()=>{if(btn.isConnected){btn.dataset.sure="";btn.textContent=label;}},4000);return;}
+  btn.dataset.sure="";btn.textContent=label;tomb(id);S.routes=S.routes.filter(x=>x.id!==id);save();renderRouteEd();if(typeof renderRoutesLib==="function")renderRoutesLib();done("Ruta «"+r.name+"» eliminada.");}
 $("ofImpWp").addEventListener("change",()=>{const fl=$("ofImpWp").files[0];if(!fl)return;try{const dt=new DataTransfer();dt.items.add(fl);$("wpImp").files=dt.files;$("wpImp").dispatchEvent(new Event("change"));ofMsg("Importando "+fl.name+"…");setTimeout(()=>ofMsg($("wpMsg").textContent||"Listo."),1500);}catch(e){ofMsg("No se pudo leer el archivo: "+e.message);}$("ofImpWp").value="";});
 $("ofGpx").addEventListener("click",()=>{$("wpGpx").click();ofMsg($("wpMsg").textContent);});
 $("ofKml").addEventListener("click",()=>{const w=S.route.wps;if(w.length<2){ofMsg("Se necesitan al menos dos waypoints.");return;}

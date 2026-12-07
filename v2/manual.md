@@ -1,0 +1,217 @@
+# Previsión meteorológica · Manual de usuario
+
+Versión 2 · diciembre 2026. La app pronostica viento, ráfagas, ola, lluvia, visibilidad, corriente y visibilidad bajo el agua para puertos, fondeaderos, rutas de navegación e inspecciones subacuáticas, y organiza el trabajo en operaciones.
+
+## Ingreso y seguridad
+
+### Primer ingreso
+1. Entrá con el correo y la contraseña inicial que te pasó el administrador.
+2. Activá el segundo factor: escaneá el código QR con una app de autenticación del celular (Google Authenticator, Microsoft Authenticator u otra) y cargá el código de 6 números. Si no podés escanear, cargá a mano la clave que aparece debajo del QR.
+3. Elegí tu propia contraseña: 10 caracteres o más, con letras y números, distinta de la inicial. Hasta que la cambies no ves ni guardás datos.
+
+### Ingresos siguientes
+Correo, contraseña y el código de 6 números de la app de autenticación. Si el código no entra, esperá el siguiente (cambia cada 30 segundos) y revisá que la hora del celular esté en automático.
+
+### Mantener la sesión
+Con «Mantener la sesión en este equipo» la sesión sigue abierta al cerrar el navegador. Sin tildarlo, se cierra al cerrar el navegador. La app cierra la sesión sola después de 8 horas sin uso.
+
+### Perdí el celular o el segundo factor
+Pedile al administrador «Nueva contraseña…» con «Reiniciar también el segundo factor». Al volver a entrar activás el segundo factor de nuevo.
+
+### Sin iniciar sesión
+«Seguir sin iniciar sesión» permite consultar el pronóstico. Lo que hagas queda solo en ese navegador. Para pasarlo a otro equipo usá Herramientas → Datos y configuración → Exportar configuración.
+
+### Salir
+Botón «Salir» arriba a la derecha. Si hay cambios pendientes, la app termina de guardarlos antes de cerrar.
+
+## Pantalla y navegación
+
+- Barra superior: hora de la última actualización, próxima actualización automática (cada hora, a los 2 minutos), estado de la sesión y «Actualizar ahora».
+- Menú: Inicio, Operaciones, Consulta rápida, Biblioteca, Herramientas y Ayuda.
+- Estado de la sesión: «Conectado», «Guardando…», «Guardado hh:mm», «Cambios sin guardar…» o «Sin conexión: cambios pendientes» (reintenta solo).
+- Con la sesión iniciada todo se guarda automáticamente en la base de datos de tu empresa, a los pocos segundos de cada cambio.
+- Colores de estado: verde Apto, amarillo Marginal, rojo No apto, gris Sin dato o noche.
+
+## Inicio
+
+Muestra tu nombre, empresa, plan y rol; las operaciones activas y planificadas (tocá una para abrirla); los lugares guardados (tocá uno para consultar su pronóstico) y el estado de Windguru. Botones «Nueva operación» y «Consulta rápida».
+
+## Operaciones
+
+Una operación reúne todo un trabajo: tipo, buque, perfil de límites, derrota, ventanas de tiempo, combustible, seguimiento y cierre.
+
+### Crear una operación
+Operaciones → «Nueva operación». Completá nombre, tipo (Remolque, Navegación, Inspección subacuática, Fondeo / maniobra, Otra), perfil de límites, buque y, si querés, una derrota guardada. El tipo sugiere el perfil: remolque y navegación usan el de remolque, inspección el de buceo, fondeo el de fondeo. «Editar datos» cambia todo esto después; «Eliminar operación» la borra.
+
+### Estados
+Planificada, Activa, Cerrada o Cancelada. Se cambia con el selector del encabezado. La lista de Operaciones filtra por «Activas y planificadas», «Cerradas» o «Todas».
+
+### Paso 1 · Planificar
+Se arma la derrota en la planilla y en la carta.
+- Agregar waypoints: tocá la carta en orden, usá el buscador o los lugares guardados. Arrastrá los marcadores para moverlos.
+- Planilla de derrota: cada fila es el tramo que llega a ese waypoint, como en OpenCPN. Columnas: marcación °T de carta (si la dejás vacía se usa la calculada loxodrómica), distancia del tramo y total, latitud y longitud, TEC (tiempo estimado del tramo), velocidad, ETA, detención en el waypoint, ETD y notas.
+- Coordenadas: acepta 38° 02.4' S o -38.04.
+- Velocidad: «General» (una para toda la ruta) o «Individual por tramo»; en individual, un tramo vacío usa la general. Hay velocidad general y velocidad remolcando, y cada tramo tiene su modo (navegando o remolcando). Sin velocidad se ven distancias y marcaciones, pero no TEC, ETA ni pronóstico por hora de paso.
+- Detenciones: Fondeo, Inspección subacuática, Espera de ventana, Maniobra o Puerto, con su duración.
+- Partida: en hora local o UTC.
+- «Invertir ruta» y «Borrar ruta».
+- La columna Windguru del waypoint lo suma a los puntos de Windguru.
+
+### Paso 2 · Meteorología
+Tiene pestañas. Si la operación tiene menos de dos waypoints se analiza como punto; con ruta, se analiza la travesía.
+- Ventanas de tiempo: lapsos con nombre (desde, hasta) evaluados con el perfil. La ventana activa acota el pronóstico de todas las pestañas. «Ventana desde la zarpada actual» crea una desde la partida; «Buscar la primera ventana que cumpla» busca el primer lapso apto.
+- Resumen: valores actuales (viento medio, ráfagas, Hs, lluvia, visibilidad por niebla, temperatura de agua y aire), gráfico de viento, ráfagas y ola, y en ruta el resumen de la travesía.
+- Pronóstico detallado: tabla hora por hora; en ruta, por hora de paso o por punto de la ruta.
+- Fuentes · Windguru y Windy: qué dice cada modelo en la hora elegida, la tabla de Windguru y el mapa de Windy centrados en el waypoint elegido.
+- Bajo el agua: corriente y visibilidad bajo el agua (ver «Bajo el agua»). Trabaja sobre un punto: elegí el waypoint y «Analizar este waypoint como punto»; «Volver a la ruta» recupera la travesía.
+- Cruce a criterio: tildás qué variables cruzar; el gráfico comparte el eje de tiempo (sombreado: horas no aptas; gris: noche) y la tabla resume cada waypoint. Se guarda en la operación y se exporta.
+
+### Zarpada y mejor hora de salida (ruta)
+Con la zarpada y las velocidades, la app ubica al buque hora por hora sobre la derrota y toma el pronóstico ponderado de ese lugar y esa hora (bitácora prevista). «Ventana requerida (h)»: horas seguidas desde la zarpada que tienen que cumplir el perfil; si supera la travesía, el resto se evalúa en el destino. «Buscar primera zarpada que cumpla» la encuentra sola. «Mejor hora de salida» colorea cada hora posible: toda la ruta apta, algún tramo marginal, algún tramo fuera de límite o sin pronóstico.
+En la tabla de tramos: Recibido / Ola por indica desde dónde llega respecto de la proa (proa, amura, través, aleta, popa); Coincid. indica cuánto coinciden los modelos.
+
+### Paso 3 · Combustible
+Elegí el buque, lo que hay a bordo al zarpar (litros o m³), la reserva mínima al llegar (%), moneda y precio por litro.
+- Cálculo: navegando y remolcando = horas del tramo × (máquinas principales del modo + generador); detenciones = horas × generador.
+- Ajuste por meteorología: suma un porcentaje a las máquinas principales solo en las horas con viento u ola de proa o amura sobre los umbrales.
+- Ajuste del buque por sondajes: multiplica todo por el factor calculado en Biblioteca → Buques.
+- La tabla da horas, litros por etapa, total en L y m³, y costo.
+
+### Paso 4 · Seguimiento
+Chart plotter con GPS del celular o tablet. «Iniciar GPS» (permití la ubicación), «Detener», «Pantalla completa». Muestra SOG, COG, posición, próximo waypoint, rumbo y distancia al WP, desvío (XTE), ETA y destino. «WP anterior / siguiente», «Borrar estela», «Seguir el buque», «Pronóstico en mi posición» y radio de llegada (nm). Mantiene la pantalla encendida mientras navega. Es una herramienta de apoyo: no reemplaza el equipamiento de navegación reglamentario.
+
+### Paso 5 · Cierre
+«Exportar informe» y «Cerrar la operación». Una operación cerrada se puede reabrir. Al cierre conviene cargar el sondaje del viaje en el buque para mejorar el ajuste de consumo.
+
+### Archivos de la operación
+Panel dentro de cada operación:
+- Ruta: abrir, renombrar o eliminar una ruta guardada; guardar la actual; importar GPX, Excel o CSV; exportar GPX (OpenCPN) y KML (Google Earth).
+- Informes: exportar PDF o Excel, imprimir el resumen y copiar el enlace.
+- Operación completa: exportar e importar en .json (ruta, perfil de límites y datos). Importar crea una operación nueva.
+
+### Cámaras en la operación
+Panel «Cámaras»: elegí el perfil de cámaras de la operación y se ven ahí mismo. «Administrar cámaras» lleva a Herramientas → Cámaras.
+
+## Consulta rápida
+
+Pronóstico de un punto sin crear operación. Buscá un puerto, fondeadero, zona o coordenadas (por ejemplo «Puerto Quequén», «-38.58, -58.70» o «34°58' S 055°04' W») o tocá la carta. Cargá la profundidad si vas a usar el análisis bajo el agua. «Guardar en lugares» lo suma a la Biblioteca. «Spot público de Windguru»: vacío usa el más cercano.
+Barra de control: perfil de operación; ventana de 72 h, 10 días o personalizada (desde / hasta); criterio Ponderado o Conservador; Exportar PDF / Excel, Copiar enlace e Imprimir resumen.
+Muestra veredicto, ventanas operativas (franja de colores; tocá una hora para ver el detalle), gráfico, tabla horaria y comparación de fuentes.
+
+## Perfiles y límites
+
+Cada perfil (por ejemplo buceo, remolque, fondeo) tiene límites: viento máx. (kn), ráfaga máx. (kn), Hs máx. (m), lluvia máx. (mm/h), visibilidad mín. (nm), corriente máx. (kn), visibilidad bajo el agua mín. (m) y «Solo horas de luz».
+- Apto: todo dentro del límite.
+- Marginal: algún valor llega al 80 % del límite (en mínimos, menos de 1,25 veces el mínimo).
+- No apto: algún valor supera el límite. La app dice cuál.
+- Noche: con «Solo horas de luz», las horas de noche no cuentan como aptas.
+Se editan en Biblioteca → Perfiles de trabajo. «Restaurar valores del perfil» vuelve a los de partida. Los valores de partida son orientativos: ajustalos al buque, al equipo y al plan.
+
+## Cómo se calcula el pronóstico
+
+- Viento, ráfagas, lluvia y visibilidad: 7 modelos de Open-Meteo (ECMWF y otros), MET Norway y NOAA GFS, más Windguru si está habilitado.
+- Ola: 4 modelos de oleaje de Open-Meteo Marine, NOAA WaveWatch III y Windguru.
+- Ponderado: promedio con más peso a los modelos de mejor desempeño global (ECMWF primero). Conservador: toma el peor valor entre todas las fuentes.
+- Rango entre modelos: banda del gráfico que muestra cuánto difieren.
+- Confianza: alta hasta 3 días, media hasta 6, baja después. Avisos «Menos exacto» (plazo largo) y «Sin actualizar» (datos viejos o sin conexión).
+- Se actualiza solo cada hora; «Actualizar ahora» fuerza la consulta.
+- Carta: OpenStreetMap, señalización náutica de OpenSeaMap y batimetría NOAA (solo agua). La regla mide distancia y rumbo entre dos puntos.
+
+## Bajo el agua
+
+Módulo para inspecciones subacuáticas, sobre un punto y con su profundidad.
+- Corriente corregida: corriente del modelo (incluye marea) × factor local. «Hacia» es hacia dónde fluye.
+- Visibilidad bajo el agua = agua limpia ÷ (1 + turbidez). La base de agua limpia sale del satélite (transparencia NOAA VIIRS, 4 km) o, mejor, de lo que reportan los buzos. La turbidez suma: sedimento que levanta la ola según la profundidad (unas 18 h de arrastre; sobre 12 cm/s en el fondo levanta sedimento fino), agua turbia que llega desde un río o estuario («Agua turbia llega desde»; en el Río de la Plata se elige oeste solo) y lluvia de 72 h.
+- «Visibilidad de partida» se usa solo si no hay dato satelital ni observaciones.
+- Corrección local de corriente: cargá observaciones (fecha, horario, corriente mín./máx., método: cronómetro, correntómetro, buzo con cabo y boya, deriva GPS). Se usan las tomadas a menos de 5 km; el factor es la mediana de medida / modelo; con 3 o más por sentido (este y oeste) calcula uno por sentido. Descarta horarios con menos de 0,3 kn en el modelo. Modos: Automático, Manual o Sin corrección.
+- Calibración de visibilidad: cargá la visibilidad observada por los buzos. Con 5 o más observaciones por sitio la estimación empieza a ser confiable. Es una estimación experimental.
+
+## Biblioteca
+
+### Buques
+Alta, edición y baja de buques: nombre, tipo (ASD, Convencional, Otro), matrícula o MMSI, unidad de consumo (L/h o m³/h), consumo del generador, de máquinas principales navegando y remolcando, velocidades típicas y notas. «Mostrar buques dados de baja» los vuelve a listar.
+Sondajes y consumo real: registros por viaje o parte diario con lo que había a bordo al inicio y al final, la carga recibida y las horas navegando, remolcando y detenido. Consumo real = inicio + carga − final. El ajuste es la mediana de real / estimado. Con 3 o más registros que mezclen modos, la app sugiere consumos por modo y vos decidís si los adoptás. La flota no tiene caudalímetros: el consumo se estima con sondajes.
+
+### Lugares
+Lugares guardados con nombre, latitud, longitud, profundidad y casilla Windguru. Se agregan desde Consulta rápida con «Guardar en lugares». Windguru tildado descarga su pronóstico en las coordenadas exactas (máximo 10 puntos).
+
+### Perfiles de trabajo
+Límites de cada perfil (ver «Perfiles y límites»). Se guardan en la base de tu empresa.
+
+### Rutas guardadas
+Lista con nombre, cantidad de waypoints, distancia y velocidad. Se abren desde una operación (Archivos de la operación) o desde la planilla.
+
+## Herramientas
+
+### Windguru y Windy
+Windguru por API (plan PRO): puntos elegidos (lugares tildados, waypoints marcados y «Agregar este punto»), con origen, posición, fecha de descarga y estado. «Peso de Windguru en el ponderado (%)». Cada punto pesa completo hasta 8 MN y pierde peso hasta los 25 MN. Volver a consultar un punto ya usado no gasta ubicaciones del mes. «Descargar ahora» pide la descarga al servidor (tarda 1 o 2 minutos; se puede pedir cada 10 minutos). Un interruptor general activa o desactiva Windguru para toda la empresa.
+Windy: mapa con capas de viento, ráfagas, olas, lluvia y corrientes. También el spot público de Windguru más cercano.
+
+### Cámaras
+Cargá las cámaras (nombre, buque, tipo de vista, dirección https, notas) y armá perfiles con una o varias. «Un perfil por buque» los crea solos. Tipos de vista: página del grabador o de la nube, flujo HLS o imagen que se refresca cada 5 segundos. El navegador no reproduce RTSP directo: usá la página o el flujo que publica el grabador, la nube del fabricante o un puente de video (go2rtc, MediaMTX). La dirección no puede llevar usuario ni contraseña.
+EZVIZ sin equipos extra: en open.ezvizlife.com (mismo usuario de la app EZVIZ) creá una aplicación en «My Application», copiá AppKey y Secret, pegalos y «Conectar». El Secret no se guarda; la dirección de video dura 720 días. Para cortarla, eliminá la cámara y desactivá la aplicación en EZVIZ.
+
+### Exportar PDF / Excel
+Elegí qué secciones incluir y la meteorología a exportar. El Excel lleva una hoja por sección; los gráficos van solo en el PDF.
+
+### Datos y configuración
+Exportar o importar toda la configuración en un archivo, y cerrar sesión. Con sesión, todo vive en la base de tu empresa.
+
+### Cuenta y usuarios
+Tus datos, rol, plan y módulos; cambio de contraseña (12 caracteres o más). Para titulares y administradores, la administración de usuarios (ver «Usuarios, roles y modos»). Para el administrador de la plataforma, también las empresas. Al pie, los últimos movimientos (auditoría).
+
+## Usuarios, roles y modos
+
+### Roles
+- Titular: todo, incluso administrar a otros titulares.
+- Administrador: todo, y administra usuarios salvo titulares.
+- Planificador: crea y edita operaciones, buques, lugares, perfiles, rutas y cámaras.
+- Capitán: consulta todo y carga sondajes, observaciones y capturas.
+- Lectura: solo consulta.
+- Administrador de la plataforma: además da de alta, edita, da de baja y borra empresas.
+
+### Alta, cambios y baja de usuarios
+Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna, queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
+
+### Módulos
+Cada plan (Personal, Profesional, Empresa) incluye módulos: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. En la columna Módulos se destilda lo que un usuario no debe ver.
+
+### Modos de acceso
+Columna «Modo» de cada usuario. Se aplica en su próximo ingreso.
+- Normal: guarda según su rol.
+- Solo lectura: ve y usa todas las funciones (crear operaciones, mover waypoints, cambiar límites, exportar), pero no se guarda nada: ni en la base ni en el navegador. Al salir o cerrar el navegador se descarta todo y la sesión no queda guardada en el equipo.
+- Demo: igual que solo lectura, y además solo ve los menús, pestañas y funciones tildados en «Funciones de la demo» («Todas» y «Ninguna» ayudan). Una demo nueva trae todo menos Cuenta y usuarios, Datos y configuración, importaciones y descargas de archivos.
+En ambos modos el usuario no puede administrar usuarios ni pedir descargas de Windguru, aunque su rol lo permita. Nadie puede cambiar su propio modo, el administrador de la plataforma siempre es normal y la empresa necesita un titular en modo normal. Arriba de la pantalla, el usuario ve un aviso con su modo.
+
+### Empresas (administrador de la plataforma)
+Alta con su titular, cambio de plan, notas y baja. Una empresa dada de baja deja sin acceso a sus usuarios y conserva sus datos. El borrado definitivo solo se puede hacer con empresas dadas de baja y escribiendo el nombre exacto.
+
+## Ayuda y asistente
+
+Botón «Ayuda» del menú o «?» abajo a la derecha. Tiene tres partes:
+- Asistente: escribí tu pregunta. Responde con el manual, con lo aprendido y con lo que estás viendo en pantalla, y puede ofrecer botones para ir directo a la sección. Con 👍 la respuesta pasa a lo aprendido; con 👎 podés escribir qué esperabas y queda para revisar. Hay un límite de 60 preguntas por día por usuario. Si el asistente con IA no está disponible, responde buscando en el manual.
+- Manual: este manual, con índice y buscador, y «Descargar manual».
+- Aprendizaje (solo administrador de la plataforma): consultas con 👎 para corregir, conocimiento aprendido para editar, activar o desactivar, y alta manual de preguntas y respuestas.
+En modo solo lectura o demo las consultas no se guardan ni se votan.
+
+## Problemas frecuentes
+
+- «Sin conexión: cambios pendientes»: no hay internet; la app reintenta sola cada 30 segundos. No cierres la pestaña hasta ver «Guardado».
+- «No se pudo guardar: la sesión venció o falta permiso»: salí y volvé a entrar; si sigue, tu rol o modo no permite guardar eso.
+- El código de 6 números no entra: poné la hora del celular en automático y usá el código siguiente.
+- No veo un menú: tu plan, tus módulos o tu modo demo no lo incluyen. Consultá al administrador.
+- El pronóstico dice «Sin dato»: alguna fuente no respondió; probá «Actualizar ahora».
+- «Falta ejecutar …sql en Supabase»: el administrador tiene que correr ese archivo en Supabase → SQL Editor.
+- La cámara no se ve: la dirección tiene que ser https y sin usuario ni contraseña; RTSP directo no funciona en el navegador.
+- El GPS no arranca: permití la ubicación al navegador y usá https.
+
+## Glosario
+
+- Hs: altura significativa de ola (m). Tp: período pico (s).
+- kn: nudos. MN o nm: millas náuticas.
+- TEC: tiempo estimado del tramo. ETA: hora estimada de llegada. ETD: hora estimada de salida.
+- SOG / COG: velocidad y rumbo sobre el fondo. XTE: desvío lateral de la derrota.
+- Loxodrómica: derrota de rumbo constante, recta en la carta Mercator.
+- Proa, amura, través, aleta, popa: de dónde llega el viento o la ola respecto del buque.
+- Estoa: momento de corriente casi nula al cambiar la marea.
+- ROB: combustible a bordo.

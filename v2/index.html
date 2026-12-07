@@ -234,7 +234,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
 .appnav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:900;background:var(--bg);padding:6px 0}
 .appnav button{background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:44px;padding:0 16px;border-radius:8px;font-weight:600}
 .appnav button[aria-current="page"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-@media (max-width:760px){.appnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:1500;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-top:1px solid var(--line);background:var(--panel)}
+@media (max-width:760px){.appnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:1500;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:4px;border-top:1px solid var(--line);background:var(--panel)}
   .appnav button{padding:0 2px;font-size:.74rem;min-height:50px;border:0}.wrap{padding-bottom:96px}}
 .login{position:fixed;inset:0;z-index:5000;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
 .login .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:440px;width:100%;display:grid;gap:12px}
@@ -257,6 +257,46 @@ tr.req td{border-bottom:2px solid var(--ink)}
 .wgmeter{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}.wgmeter .bar{display:inline-block;width:80px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.wgmeter .bar i{display:block;height:100%;background:var(--accent)}
 .wgrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.wgsteps{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .badge.go{background:var(--go-bg);color:var(--go)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.stop{background:var(--stop-bg);color:var(--stop)}
+/* ---- ayuda ---- */
+.helpfab{position:fixed;right:16px;bottom:16px;z-index:1400;width:48px;height:48px;border-radius:50%;font:700 1.35rem var(--f-body);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.helpdlg{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:1600;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.helpdlg[hidden],.hdbody[hidden]{display:none!important}
+.hdhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hdhead .sp{flex:1}
+.hdhead a{font-size:.82rem;color:var(--ink)}
+.hdbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chatlog{display:flex;flex-direction:column;gap:10px;flex:1}
+.msg{padding:8px 12px;border-radius:10px;max-width:94%;font-size:.92rem;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.b{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg p{margin:.35em 0}.msg ul,.msg ol{margin:.3em 0;padding-left:1.3em}
+.msg .src{font-size:.75rem;color:var(--muted);margin-top:4px}
+.msg .acts,.msg .votes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chatform{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.chatform textarea{width:100%;resize:vertical;min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.mancols{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:start}
+.mantoc{position:sticky;top:0;max-height:80vh;overflow:auto}
+.mantoc a{display:block;font-size:.84rem;padding:2px 0;color:var(--ink);text-decoration:none}
+.mantoc a.l3{padding-left:10px;color:var(--muted)}
+.manbody h2{font-size:1.3rem;margin:.2em 0 .4em}.manbody h3{font-size:1.1rem;margin:1.4em 0 .3em;border-top:1px solid var(--line);padding-top:.8em}.manbody h4{font-size:.96rem;margin:1em 0 .2em}
+.manbody p,.manbody li{font-size:.92rem}
+.manhit{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.aprcard{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:6px;font-size:.88rem}
+.aprcard textarea,.aprkb textarea{width:100%;font:inherit;font-size:.85rem;min-height:60px}
+@media(max-width:760px){.helpfab{display:none!important}}
+@media(max-width:640px){.mancols{grid-template-columns:1fr}.mantoc{position:static;max-height:130px}}
+@media print{.helpfab,.helpdlg{display:none!important}}
+/* ---- modos de acceso ---- */
+.nofeat{display:none!important}
+.modeban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:10px;margin:0 0 8px;
+  background:rgba(224,160,48,.16);border:1px solid rgba(224,160,48,.55);font-size:.9rem}
+.modeban b{color:var(--warn)}
+.featbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
+.featbox .fg{display:grid;gap:1px;align-content:start}
+.featbox,.featbox *{white-space:normal!important;font-family:var(--f-body)!important;text-align:left}
+#cuUsers select{min-width:130px}
+.featbox .fhd{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.featbox label{font-size:.82rem}
 </style>
 </head>
 <body>
@@ -276,8 +316,9 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
 </header>
 
+<div class="modeban noprint" id="modeBan" role="status" hidden></div>
 <nav class="appnav noprint" id="appNav" aria-label="Secciones">
-  <button type="button" data-view="inicio">Inicio</button><button type="button" data-view="ops">Operaciones</button><button type="button" data-view="consulta">Consulta rápida</button><button type="button" data-view="lib">Biblioteca</button><button type="button" data-view="tool">Herramientas</button>
+  <button type="button" data-view="inicio">Inicio</button><button type="button" data-view="ops">Operaciones</button><button type="button" data-view="consulta">Consulta rápida</button><button type="button" data-view="lib">Biblioteca</button><button type="button" data-view="tool">Herramientas</button><button type="button" class="ghost" id="navHelp">Ayuda</button>
 </nav>
 
 <div class="login" id="login" hidden>
@@ -894,7 +935,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
   <div id="cuAdmin" class="stack" hidden>
     <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><h3 style="margin:0">Usuarios</h3><label class="lbl" for="cuOrgSel" id="cuOrgSelL" hidden>Empresa<select id="cuOrgSel"></select></label></div>
-    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Módulos (destildá para deshabilitar)</th><th>Acciones</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
+    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Modo</th><th>Estado</th><th>Módulos (destildá para deshabilitar)</th><th>Acciones</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
     <form id="cuNew" class="panel stack"><div class="lbl">Alta de usuario</div>
       <div class="grid2"><label class="lbl" for="cnEmail">Correo<input id="cnEmail" type="email" autocomplete="off" required></label><label class="lbl" for="cnName">Nombre y apellido<input id="cnName" maxlength="120"></label>
         <label class="lbl" for="cnRole">Rol<select id="cnRole"></select></label><label class="lbl" for="cnPw">Contraseña inicial<input id="cnPw" type="text" autocomplete="off" minlength="10" required></label></div>
@@ -908,6 +949,23 @@ tr.req td{border-bottom:2px solid var(--ink)}
 
 </div>
 
+<button type="button" class="helpfab noprint" id="helpFab" aria-label="Ayuda y manual" title="Ayuda y manual">?</button>
+<aside class="helpdlg noprint" id="helpDlg" aria-label="Ayuda" hidden>
+  <div class="hdhead"><b>Ayuda</b>
+    <div class="seg" role="group" aria-label="Partes de la ayuda"><button type="button" data-ht="ia" aria-pressed="true">Asistente</button><button type="button" data-ht="man" aria-pressed="false">Manual</button><button type="button" data-ht="apr" aria-pressed="false" hidden>Aprendizaje</button></div>
+    <span class="sp"></span><a id="manDl" href="manual.md" download="Manual Prevision meteorologica.md">Descargar manual</a>
+    <button type="button" class="ghost small" id="helpClose" aria-label="Cerrar la ayuda">✕</button></div>
+  <div class="hdbody" id="hpIa">
+    <div class="chatlog" id="chatLog" aria-live="polite"></div>
+    <form class="chatform" id="chatForm"><textarea id="chatQ" rows="2" maxlength="1000" placeholder="Escribí tu pregunta. Ej.: ¿cómo busco la primera zarpada que cumpla?" aria-label="Pregunta"></textarea><button type="submit" id="chatGo">Preguntar</button></form>
+    <p class="note" id="chatNote"></p>
+  </div>
+  <div class="hdbody" id="hpMan" hidden>
+    <input type="search" id="manQ" placeholder="Buscar en el manual" aria-label="Buscar en el manual">
+    <div class="mancols"><nav class="mantoc" id="manToc" aria-label="Índice del manual"></nav><article class="manbody" id="manBody"><p class="muted">Cargando el manual…</p></article></div>
+  </div>
+  <div class="hdbody" id="hpApr" hidden></div>
+</aside>
 <dialog id="opDlg" aria-labelledby="opDlgH">
   <h2 id="opDlgH">Nueva operación</h2>
   <form id="opForm" class="stack" style="margin-top:10px">
@@ -1056,8 +1114,8 @@ try{
   }
 }catch(e){}
 {const o=(S.ops||[]).find(x=>x.id===S.curOp);if(o&&o.route)S.route=o.route;}
-const SES={tok:null,dirty:false,last:null};let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
-const save=()=>{wgSyncPts();if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
+const SES={tok:null,dirty:false,last:null,eph:false,demo:null};let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
+const save=()=>{wgSyncPts();if(SES.eph){SES.dirty=false;return;}if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
 const P=()=>S.prof[S.profKey]||S.prof.buceo;
 const subLim=()=>{const p=P();return {cur:p.cur!=null?p.cur:S.cfg.sub.cur,uvis:p.uvis!=null?p.uvis:S.cfg.sub.uvis};};
 
@@ -2321,7 +2379,7 @@ const SB={c:null,ctx:null,org:null,role:null,mods:null,factor:null,snap:{},timer
 try{if(window.supabase&&window.supabase.createClient)SB.c=window.supabase.createClient(window.SB_URL_OVERRIDE||SB_URL,SB_KEY,{auth:{storage:authStore,storageKey:"prevnaval-sesion",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){console.error(e);}
 const isUuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const modOn=m=>!SB.mods||SB.mods.has(m);
-const canWrite=()=>!SES.tok||["owner","admin","planner","captain"].includes(SB.role);
+const canWrite=()=>!SES.tok||SES.eph||["owner","admin","planner","captain"].includes(SB.role);
 
 // ---- correspondencia entre el estado de la app y las tablas ----
 const obsTime=o=>{try{return new Date(`${o.d}T${pad(o.h1??12)}:00:00`).toISOString();}catch(e){return new Date().toISOString();}};
@@ -2370,7 +2428,7 @@ function fixIds(){
 function syncStatus(t,cls){$("syncSt").textContent=t;$("syncSt").style.color=cls?`var(--${cls})`:"";}
 function syncSoon(){clearTimeout(SB.timer);syncStatus("Cambios sin guardar…","warn");SB.timer=setTimeout(syncNow,1500);}
 async function syncNow(){
-  if(!SES.tok||!SES.dirty)return;if(SB.busy){SB.timer=setTimeout(syncNow,1200);return;}
+  if(!SES.tok||!SES.dirty||SES.eph)return;if(SB.busy){SB.timer=setTimeout(syncNow,1200);return;}
   if(!canWrite()){SES.dirty=false;syncStatus("Solo lectura","warn");return;}
   SB.busy=true;SES.dirty=false;syncStatus("Guardando…");
   try{
@@ -2468,11 +2526,12 @@ async function sbStart(){
   if(ctx.must_change_pw){$("login").hidden=false;auShow("auNewPw");syncStatus("Falta cambiar la contraseña inicial","warn");return;}
   if(!ctx.orgs||!ctx.orgs.length){$("login").hidden=false;$("auMsg").textContent=ctx.orgs_inactive?"Tu empresa está dada de baja. Consultá con el administrador de la plataforma.":"Tu usuario no pertenece a ninguna empresa todavía. Pedile al administrador que te dé de alta.";return;}
   SB.ctx=ctx;SB.org=ctx.orgs[0];SB.role=SB.org.role;SB.mods=new Set(SB.org.modules||[]);
+  modeApply(SB.org.access||"normal",SB.org.demo_feats);
   const {data:u}=await SB.c.auth.getUser();SB.email=(u&&u.user&&u.user.email)||SB.email;
   await sbLoad();
   try{localStorage.removeItem(KEY);localStorage.removeItem(CACHE_KEY);}catch(e){}
   SES.tok=true;$("login").hidden=true;$("auOutTop").hidden=false;$("auOutTop").textContent="Salir";
-  syncStatus(SES.dirty?"Guardando…":"Conectado","go");
+  if(SES.eph)syncStatus(SES.demo?"Demo: no se guarda nada":"Solo lectura: no se guarda nada","warn");else syncStatus(SES.dirty?"Guardando…":"Conectado","go");
   renderAll();applyView();reload();wgStart();if(SES.dirty)syncNow();
 }
 async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termine de guardar…","warn");await syncNow();if(SES.dirty)return;}
@@ -2516,12 +2575,13 @@ function bindRoute(){const inOp=S.ui&&S.ui.view==="op",o=inOp?curOp():null;
   return o;}
 function viewKey(){const u=S.ui;return u.view==="op"?(u.step==="ventana"?"op:ventana:"+mtCur():"op:"+u.step):u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
 function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.startsWith("op:"));for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
-  document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico")));
+  featApplyEls();helpVis();document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico"))||(v!=="inicio"&&!featOn("v."+v)));
     if((S.ui.view===v)||(v==="ops"&&S.ui.view==="op"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function applyView(){
   S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});
   if(S.ui.view==="op"&&!curOp())S.ui.view="ops";
   if(S.ui.view==="op"&&S.ui.step==="sub"){S.ui.step="ventana";S.ui.mt="subacuatico";}
+  featFixView();
   bindRoute();
   const k=viewKey();let want=null,moved=false;
   if(k==="consulta"){want="point";moved=mtLeaveOp();}
@@ -2550,7 +2610,7 @@ function renderViews(){
   const k=viewKey();
   if(k==="inicio"){const act=S.ops.filter(o=>o.status==="activa"||o.status==="planificada").sort((a,b)=>((a.route||{}).dep||9e15)-((b.route||{}).dep||9e15));
     $("inHola").textContent=SES.tok?`Hola${SB.ctx&&SB.ctx.full_name?", "+SB.ctx.full_name:""}`:"Inicio";
-    $("inOrg").textContent=SES.tok?`${SB.org.name} · ${SB.org.plan_name} · ${({owner:"titular",admin:"administrador",planner:"planificador",captain:"capitán",viewer:"lectura"})[SB.role]||SB.role}`:"Sin iniciar sesión: lo que hagas queda solo en este equipo.";
+    $("inOrg").textContent=SES.tok?`${SB.org.name} · ${SB.org.plan_name} · ${({owner:"titular",admin:"administrador",planner:"planificador",captain:"capitán",viewer:"lectura"})[SB.role]||SB.role}${SES.eph?(SES.demo?" · modo demo":" · modo solo lectura"):""}`:"Sin iniciar sesión: lo que hagas queda solo en este equipo.";
     $("inOps").innerHTML=act.map(opCard).join("")||'<p class="muted">No hay operaciones activas ni planificadas. Creá una con «Nueva operación».</p>';
     $("inFavs").innerHTML=S.fav.map(x=>`<button type="button" data-gofav="${x.id}">${esc(x.name)}</button>`).join("")||'<span class="muted">Sin lugares guardados.</span>';
     const d=WG.doc;$("inWg").textContent=!S.wg||!S.wg.pts||!S.wg.pts.length?"Windguru: sin puntos elegidos.":d&&d.updated?`Windguru: ${S.wg.pts.length} punto(s), última descarga ${dayName(Date.parse(d.updated))} ${hhmm(Date.parse(d.updated))}.`:"Windguru: esperando la primera descarga.";}
@@ -2560,9 +2620,9 @@ function renderViews(){
   if(k.startsWith("op:")){const o=curOp();if(o){$("ohKind").textContent=KINDS[o.kind]||o.kind;$("ohName").textContent=o.name;
     const r=o.route||{};$("ohInfo").textContent=`${vName(r.vessel)} · ${r.dep?"partida "+dayName(r.dep)+" "+hhmm(r.dep):"sin partida"}${(r.wps||[]).length>=2?" · "+f(opDist(o),1)+" MN":""} · perfil ${(S.prof[o.profKey||S.profKey]||{}).name||"—"}`;
     $("ohStatus").value=o.status||"planificada";
-    $("ohSteps").innerHTML=STEPS.filter(s=>!s[2]||modOn(s[2])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
-  if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
+    $("ohSteps").innerHTML=STEPS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("s."+s[0])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
+  if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("l."+s[0])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
+  if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>(!s[2]||modOn(s[2]))&&featOn(s[0]==="export"?"f.export":"t."+s[0])).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
   if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
 $("ohSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go("op",{step:b.dataset.step});});
 $("libTabs").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(b)go("lib",{lib:b.dataset.lib});});
@@ -2624,9 +2684,9 @@ $("rtBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",captain:"Capitán",viewer:"Lectura"};
 async function renderCuenta(){
   if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuOrgs").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
-  $("cuPwForm").hidden=false;
-  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.</span>`;
-  const plat=!!SB.ctx.platform_admin,adm=plat||SB.role==="owner"||SB.role==="admin";$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat;if(!adm)return;
+  $("cuPwForm").hidden=SES.eph;
+  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.</span>${SES.eph?`<br><b>${SES.demo?"Modo demo":"Modo solo lectura"}:</b> podés usar la app, pero no se guarda ningún cambio.`:""}`;
+  const plat=!SES.eph&&!!SB.ctx.platform_admin,adm=!SES.eph&&(plat||SB.role==="owner"||SB.role==="admin");$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat;if(!adm)return;
   if(!CU.plans){const {data}=await SB.c.from("plans").select("id,name,modules").order("id");CU.plans=data||[];}
   if(plat)await cuLoadOrgs();
   $("cuOrgSelL").hidden=!plat;
@@ -2640,7 +2700,7 @@ async function renderCuenta(){
   const names={};(CU.users||[]).forEach(u=>names[u.user_id]=u.full_name||u.email);
   $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,24))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
 const CU={org:null,users:null,orgs:null,plans:null};
-const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor).":m;};
+const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
 function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",N="23456789",all=A+N,r=new Uint32Array(14);crypto.getRandomValues(r);
   let p=[...r].map(x=>all[x%all.length]);p[3]=N[r[3]%N.length];p[9]=A[r[9]%A.length];return p.join("");}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-genpw]");if(!b)return;const i=$(b.dataset.genpw);if(i){i.value=genPw();i.select();}});
@@ -2652,7 +2712,7 @@ async function cuLoadOrgs(){const {data,error}=await SB.c.rpc("adm_empresas");if
     <td><input data-of="notes" value="${esc(o.notes||"")}" aria-label="Notas"></td>
     <td style="white-space:nowrap"><button type="button" class="ghost small" data-osave="1">Guardar</button> <button type="button" class="ghost small" data-ousers="1">Usuarios</button>${o.active?"":` <button type="button" class="ghost small" data-odel="1">Borrar…</button>`}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">Sin empresas.</td></tr>';}
 async function cuLoadUsers(){const {data,error}=await SB.c.rpc("adm_usuarios",{p_org:CU.org});
-  if(error){$("cuUsers").innerHTML=`<tr><td colspan="5">${esc(rpcErr(error))}</td></tr>`;CU.users=[];return;}
+  if(error){$("cuUsers").innerHTML=`<tr><td colspan="6">${esc(rpcErr(error))}</td></tr>`;CU.users=[];return;}
   CU.users=data||[];const plat=!!SB.ctx.platform_admin,o=(CU.orgs||[]).find(x=>x.org_id===CU.org),planId=o?o.plan_id:SB.org.plan;
   const pl=(CU.plans||[]).find(p=>p.id===planId),allMods=(pl&&pl.modules)||SB.org.modules||[];
   const meOwner=plat||(CU.org===SB.org.org_id&&SB.role==="owner");
@@ -2661,12 +2721,14 @@ async function cuLoadUsers(){const {data,error}=await SB.c.rpc("adm_usuarios",{p
       u.last_sign_in_at?`<span class="muted" style="font-size:.78rem">Último ingreso ${dayName(Date.parse(u.last_sign_in_at))} ${hhmm(Date.parse(u.last_sign_in_at))}</span>`:'<span class="muted" style="font-size:.78rem">Nunca ingresó</span>'].join(" ");
     return `<tr data-u="${u.user_id}"><td class="txt"><input class="nm" data-uf="name" value="${esc(u.full_name||"")}" placeholder="(sin nombre)" aria-label="Nombre"${lock?" disabled":""}><br><span class="mono muted" style="font-size:.75rem">${esc(u.email)}${me?" · vos":""}${u.platform_admin?" · admin. plataforma":""}</span></td>
     <td><select data-uf="role" aria-label="Rol"${lock||me?" disabled":""}>${Object.keys(ROLES).filter(r=>meOwner||r!=="owner"||u.role==="owner").map(r=>`<option value="${r}"${r===u.role?" selected":""}>${ROLES[r]}</option>`).join("")}</select></td>
+    <td class="txt" style="min-width:170px">${modeCell(u,lock||me||u.platform_admin)}</td>
     <td class="txt" style="min-width:150px">${st}</td>
     <td class="txt">${allMods.map(md=>`<label class="chk" style="display:inline-flex;margin:2px 8px 2px 0"><input type="checkbox" data-mod="${md}"${(u.modules_off||[]).includes(md)?"":" checked"}${lock?" disabled":""}> ${md}</label>`).join("")}</td>
     <td style="white-space:nowrap">${lock?'<span class="muted">Solo un titular</span>':`<button type="button" class="ghost small" data-usave="1">Guardar</button>${me?"":` <button type="button" class="ghost small" data-upw="1">Nueva contraseña…</button> <button type="button" class="ghost small" data-udel="1">Dar de baja</button>`}`}
       <div data-upwbox hidden style="margin-top:6px;display:grid;gap:4px"><input data-uf="pw" type="text" autocomplete="off" placeholder="Contraseña inicial" aria-label="Contraseña inicial nueva">
         <label class="chk" style="font-size:.8rem"><input type="checkbox" data-uf="mfa"> Reiniciar también el segundo factor (perdió el celular)</label>
-        <div style="display:flex;gap:6px"><button type="button" class="ghost small" data-upwgen="1">Generar</button><button type="button" class="small" data-upwok="1">Aplicar</button></div></div></td></tr>`;}).join("")||'<tr><td colspan="5" class="muted">Sin usuarios.</td></tr>';}
+        <div style="display:flex;gap:6px"><button type="button" class="ghost small" data-upwgen="1">Generar</button><button type="button" class="small" data-upwok="1">Aplicar</button></div></div></td></tr>`+featRow(u,lock||me||u.platform_admin);}).join("")||'<tr><td colspan="6" class="muted">Sin usuarios.</td></tr>';
+  document.querySelectorAll("#cuUsers [data-featrow]").forEach(featCount);}
 $("cuOrgSel").addEventListener("change",()=>{CU.org=$("cuOrgSel").value;renderCuenta();});
 $("cuNew").addEventListener("submit",async e=>{e.preventDefault();const pw=$("cnPw").value;if(pwBad(pw)){$("cnMsg").textContent="La contraseña inicial necesita 10 caracteres o más, con letras y números.";return;}
   $("cnMsg").textContent="Dando de alta…";const email=$("cnEmail").value.trim();
@@ -2674,10 +2736,14 @@ $("cuNew").addEventListener("submit",async e=>{e.preventDefault();const pw=$("cn
   if(error){$("cnMsg").textContent="No se pudo: "+rpcErr(error);return;}
   $("cnMsg").innerHTML=esc(data.msg)+(data.created?`<br>Correo: <b>${esc(email)}</b> · contraseña inicial: <span class="pwshow">${esc(pw)}</span> (anotala ahora: después no se vuelve a mostrar).`:"");
   $("cnEmail").value="";$("cnName").value="";$("cnPw").value="";await cuLoadUsers();});
-$("cuUsers").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),uid0=tr.dataset.u,u=(CU.users||[]).find(x=>x.user_id===uid0);if(!u)return;
+$("cuUsers").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.fall||b.dataset.fnone){const fr=b.closest("[data-featrow]");fr.querySelectorAll("[data-fk]").forEach(c=>c.checked=!!b.dataset.fall);featCount(fr);return;}const tr=b.closest("tr"),uid0=tr.dataset.u,u=(CU.users||[]).find(x=>x.user_id===uid0);if(!u)return;
   const msg=t=>{$("cnMsg").innerHTML=t;};
   if(b.dataset.usave){const {data,error}=await SB.c.rpc("adm_usuario_editar",{p_org:CU.org,p_user:uid0,p_nombre:tr.querySelector('[data-uf="name"]').value,p_rol:tr.querySelector('[data-uf="role"]').value});
-    msg(error?"No se pudo: "+esc(rpcErr(error)):esc(u.email)+": "+esc(data.msg));if(!error)cuLoadUsers();}
+    let t=error?"No se pudo: "+esc(rpcErr(error)):esc(u.email)+": "+esc(data.msg);
+    if(!error){const r=await modeSave(tr,u);if(r)t+=" "+r;}
+    msg(t);if(!error)cuLoadUsers();}
+
   if(b.dataset.upw){const box=tr.querySelector("[data-upwbox]");box.hidden=!box.hidden;}
   if(b.dataset.upwgen){tr.querySelector('[data-uf="pw"]').value=genPw();}
   if(b.dataset.upwok){const pw=tr.querySelector('[data-uf="pw"]').value,rm=tr.querySelector('[data-uf="mfa"]').checked;if(pwBad(pw)){msg("La contraseña inicial necesita 10 caracteres o más, con letras y números.");return;}
@@ -2700,7 +2766,8 @@ $("coBody").addEventListener("click",async e=>{const b=e.target.closest("button"
     return;}
   if(b.dataset.odelok){const {data,error}=await SB.c.rpc("adm_empresa_borrar",{p_org:b.dataset.odelok,p_confirmar:tr.querySelector("[data-delname]").value});
     $("coMsg").textContent=error?"No se pudo: "+rpcErr(error):data.msg;if(!error){cuLoadOrgs();renderCuenta();}}});
-$("cuUsers").addEventListener("change",async e=>{const c=e.target.closest("[data-mod]");if(!c)return;const tr=c.closest("tr"),uidx=tr.dataset.u;
+$("cuUsers").addEventListener("change",async e=>{const sel=e.target.closest('[data-uf="access"]');if(sel){modeShow(sel);return;}if(e.target.closest("[data-fk]")){featCount(e.target.closest("tr"));return;}
+  const c=e.target.closest("[data-mod]");if(!c)return;const tr=c.closest("tr"),uidx=tr.dataset.u;
   const off=[...tr.querySelectorAll("[data-mod]")].filter(x=>!x.checked).map(x=>x.dataset.mod);
   const {error}=await SB.c.from("memberships").update({modules_off:off}).eq("org_id",CU.org||SB.org.org_id).eq("user_id",uidx);
   $("cuMsg").textContent=error?"No se pudo cambiar: "+error.message:"Módulos actualizados."+(uidx===SB.ctx.user_id?" Volvé a ingresar para verlo aplicado.":"");});
@@ -2745,7 +2812,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#wgSwOrg,#wgSwOr
 // ======================= Windguru: pronóstico exacto del lugar y botón «Descargar ahora» =======================
 const CARD16=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
 const cardOf=d=>CARD16[Math.round(((d%360)+360)%360/22.5)%16];
-const wgCanNow=()=>SES.tok&&["owner","admin","planner"].includes(SB.role)&&wgOnOrg();
+const wgCanNow=()=>SES.tok&&!SES.eph&&["owner","admin","planner"].includes(SB.role)&&wgOnOrg();
 const wgNowBtn=lab=>wgCanNow()?`<button type="button" class="ghost small" data-wgnow="1">${lab||"Descargar ahora"}</button>`:"";
 const wgNowMsgHtml=()=>WG.nowMsg?`<span class="note" role="status" style="margin:0">${esc(WG.nowMsg)}</span>`:"";
 function renderWgAll(){renderWgBar();renderWgHere();renderWgMaster();}
@@ -3066,7 +3133,7 @@ $("cgPrev").addEventListener("change",()=>renderCamTool());
 
 // ======================= Meteorología: pestañas, ventanas con nombre y cruce a criterio =======================
 const MT=[["ventanas","Ventanas de tiempo"],["resumen","Resumen"],["detalle","Pronóstico detallado"],["fuentes","Fuentes · Windguru y Windy"],["subacuatico","Bajo el agua","subacuatico"],["cruce","Cruce a criterio"]];
-function mtCur(){const t=S.ui&&S.ui.mt;return MT.some(x=>x[0]===t&&(!x[2]||modOn(x[2])))?t:"resumen";}
+function mtCur(){const t=S.ui&&S.ui.mt,ok=x=>(!x[2]||modOn(x[2]))&&featOn("mt."+x[0]);if(MT.some(x=>x[0]===t&&ok(x)))return t;const f=MT.find(x=>x[0]==="resumen"&&ok(x))||MT.find(ok);return f?f[0]:"resumen";}
 // Una operación se analiza como punto si tiene menos de dos waypoints o si se eligió un WP para el análisis bajo el agua.
 function opPoint(o){if(!o)return null;const w=(o.route&&o.route.wps)||[];
   if(o.mtPoint!=null&&w[o.mtPoint])return {wp:o.mtPoint,p:w[o.mtPoint]};
@@ -3093,7 +3160,7 @@ const stripTags=t=>String(t||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").tri
 const isRouteOp=o=>S.mode==="route"&&!opPoint(o);
 
 function renderMeteo(){const o=curOp();if(!o)return;const cur=mtCur();
-  $("mtTabs").innerHTML=MT.filter(x=>!x[2]||modOn(x[2])).map(x=>`<button type="button" data-mt="${x[0]}" aria-pressed="${x[0]===cur}">${x[1]}</button>`).join("");
+  $("mtTabs").innerHTML=MT.filter(x=>(!x[2]||modOn(x[2]))&&featOn("mt."+x[0])).map(x=>`<button type="button" data-mt="${x[0]}" aria-pressed="${x[0]===cur}">${x[1]}</button>`).join("");
   const pp=opPoint(o),w=S.route.wps,ban=$("mtBan");
   if(o.mtPoint!=null&&pp){ban.hidden=false;ban.innerHTML=`<span>Analizando <b>${esc(pp.p.name||"WP "+(pp.wp+1))}</b> como punto (${llDisp(+pp.p.lat,true)} ${llDisp(+pp.p.lon,false)}): todas las pestañas muestran ese punto.</span><button type="button" class="ghost small" id="mtBack">Volver a la ruta</button>`;}
   else if(pp){ban.hidden=false;ban.innerHTML=`<span>Operación en un punto: <b>${esc(S.place.name||"Punto")}</b> (${llDisp(S.place.lat,true)} ${llDisp(S.place.lon,false)}). Para cambiarlo, editá el waypoint en «Planificar».</span>`;}
@@ -3347,6 +3414,210 @@ function withLegend(cv,key){const items=LEG[key]?LEG[key]():[];const col=v=>v.st
       else{x.strokeStyle=cc;x.lineWidth=(kind==="dot"?1.5:2.5)*k;x.setLineDash(kind==="dash"?[6*k,4*k]:kind==="dot"?[2*k,3*k]:[]);x.beginPath();x.moveTo(px,cy);x.lineTo(px+sw,cy);x.stroke();}
       x.restore();x.fillStyle="#1b2733";x.fillText(lab,px+sw+6*k,cy);px+=sw+6*k+x.measureText(lab).width+gap;});});
   return out;}
+
+// ======================= Modos de acceso: solo lectura y demo =======================
+// Catálogo de menús y funciones que se pueden habilitar en una demo (las claves se guardan en la base).
+function featCatalog(){return [
+  ["Menús",[["v.ops","Operaciones"],["s.plan","· Planificar"],["s.ventana","· Meteorología"],["s.comb","· Combustible"],["s.seg","· Seguimiento (GPS)"],["s.cierre","· Cierre"],
+    ["v.consulta","Consulta rápida"],["v.lib","Biblioteca"],["l.buques","· Buques"],["l.lugares","· Lugares"],["l.perfiles","· Perfiles de trabajo"],["l.rutas","· Rutas guardadas"],
+    ["v.tool","Herramientas"],["t.windguru","· Windguru y Windy"],["t.camaras","· Cámaras"],["t.config","· Datos y configuración"],["t.cuenta","· Cuenta y usuarios"]]],
+  ["Pestañas de Meteorología",[["mt.ventanas","Ventanas de tiempo"],["mt.resumen","Resumen"],["mt.detalle","Pronóstico detallado"],["mt.fuentes","Fuentes · Windguru y Windy"],["mt.subacuatico","Bajo el agua"],["mt.cruce","Cruce a criterio"]]],
+  ["Funciones",[["f.opedit","Crear y editar operaciones"],["f.import","Importar rutas, operaciones y configuración"],["f.export","Exportar PDF / Excel e imprimir"],["f.files","Exportar GPX, KML, operación y configuración"],["f.share","Copiar enlace"],["f.cams","Ver cámaras en las operaciones"]]],
+  ["Ayuda",[["ayuda.manual","Manual en línea"],["ayuda.ia","Asistente con IA"]]]];}
+// lo que trae tildado una demo nueva: todo menos administración, configuración y descargas de archivos
+function featDefault(){return featCatalog().flatMap(g=>g[1].map(x=>x[0])).filter(k=>!["t.cuenta","t.config","f.import","f.files"].includes(k));}
+// botones y paneles que dependen de una función
+function featEls(){return {"f.opedit":["inNewOp","opsNew","ohEdit"],"f.import":["ofImpWp","ofOpImp","wpImp","impFile"],"f.export":["expOpen","ofExp","printBtn","ofPrint","ciExport"],
+  "f.files":["ofGpx","ofKml","ofOpExp","wpGpx","expBtn"],"f.share":["shareBtn","ofShare"],"f.cams":["opCams"]};}
+function featOn(k){return !SES.demo||SES.demo.has(k);}
+function featApplyEls(){const E=featEls();for(const k in E)E[k].forEach(id=>{let el=$(id);if(!el)return;if(el.type==="file")el=el.closest("label")||el;el.classList.toggle("nofeat",!featOn(k));});}
+// si la vista guardada no está habilitada en la demo, se pasa a la primera que sí
+function featFixView(){if(!SES.demo)return;const u=S.ui;
+  const vOk=v=>v==="inicio"||featOn("v."+(v==="op"?"ops":v));
+  if(!vOk(u.view)){u.view="inicio";return;}
+  if(u.view==="op"&&!featOn("s."+u.step)){const s=STEPS.find(x=>(!x[2]||modOn(x[2]))&&featOn("s."+x[0]));if(s)u.step=s[0];else u.view="ops";}
+  if(u.view==="lib"&&!featOn("l."+u.lib)){const s=LIBS.find(x=>(!x[2]||modOn(x[2]))&&featOn("l."+x[0]));if(s)u.lib=s[0];else u.view="inicio";}
+  if(u.view==="tool"&&!featOn("t."+u.tool)){const s=TOOLS.find(x=>x[0]!=="export"&&(!x[2]||modOn(x[2]))&&featOn("t."+x[0]));if(s)u.tool=s[0];else u.view="inicio";}}
+// aplica el modo de la sesión: en lectura o demo nada se guarda y la sesión no queda en el equipo
+function modeApply(access,feats){SES.eph=access==="lectura"||access==="demo";SES.demo=access==="demo"?new Set(feats||[]):null;
+  const ban=$("modeBan");
+  if(!SES.eph){ban.hidden=true;return;}
+  REM=false;try{localStorage.removeItem(REMKEY);localStorage.removeItem(KEY);localStorage.removeItem(CACHE_KEY);
+    Object.keys(localStorage).filter(k=>k.startsWith("prevnaval-sesion")).forEach(k=>{sessionStorage.setItem(k,localStorage.getItem(k));localStorage.removeItem(k);});}catch(e){}
+  ban.hidden=false;ban.innerHTML=`<b>${SES.demo?"Modo demo":"Modo solo lectura"}</b><span>Podés ${SES.demo?"probar las funciones habilitadas":"usar todas las funciones"}, pero no se guarda ningún cambio: al salir o cerrar el navegador se descarta todo.</span>`;}
+const MODES={normal:"Normal",lectura:"Solo lectura",demo:"Demo"};
+function modeCell(u,dis){const a=u.access||"normal";
+  return `<select data-uf="access" aria-label="Modo de acceso"${dis?" disabled":""}>${Object.keys(MODES).map(k=>`<option value="${k}"${k===a?" selected":""}>${MODES[k]}</option>`).join("")}</select>`;}
+function featRow(u,dis){const a=u.access||"normal",fs=new Set(a==="demo"?(u.demo_feats||[]):featDefault());
+  return `<tr data-featrow="${u.user_id}"${a==="demo"?"":" hidden"}><td colspan="6"><div class="featbox">
+  <div class="fhd"><b>Funciones de la demo de ${esc(u.full_name||u.email)}</b> <span class="muted" data-fcount></span>${dis?"":`<button type="button" class="ghost small" data-fall="1">Todas</button><button type="button" class="ghost small" data-fnone="1">Ninguna</button>`}
+    <span class="note" style="margin:0">Se guarda con «Guardar». La demo no guarda datos: lo que el usuario cambie se descarta al salir.</span></div>
+  ${featCatalog().map(g=>`<div class="fg"><span class="lbl">${g[0]}</span>${g[1].map(([k,l])=>`<label class="chk"><input type="checkbox" data-fk="${k}"${fs.has(k)?" checked":""}${dis?" disabled":""}> ${esc(l)}</label>`).join("")}</div>`).join("")}
+  </div></td></tr>`;}
+const featRowOf=tr=>tr&&tr.dataset.featrow?tr:tr&&tr.nextElementSibling&&tr.nextElementSibling.dataset.featrow?tr.nextElementSibling:null;
+function featCount(tr){const fr=featRowOf(tr);if(!fr)return;const c=fr.querySelector("[data-fcount]"),all=fr.querySelectorAll("[data-fk]"),on=[...all].filter(x=>x.checked).length;c.textContent=`(${on} de ${all.length})`;}
+function modeShow(sel){const fr=featRowOf(sel.closest("tr"));if(!fr)return;fr.hidden=sel.value!=="demo";if(!fr.hidden)featCount(fr);}
+async function modeSave(tr,u){const sel=tr.querySelector('[data-uf="access"]');if(!sel||sel.disabled)return "";
+  const fr=featRowOf(tr),a=sel.value,f=fr?[...fr.querySelectorAll("[data-fk]")].filter(x=>x.checked).map(x=>x.dataset.fk).sort():[];
+  const before=u.access||"normal",bf=(u.demo_feats||[]).slice().sort();
+  if(a===before&&(a!=="demo"||JSON.stringify(f)===JSON.stringify(bf)))return "";
+  const {data,error}=await SB.c.rpc("adm_usuario_modo",{p_org:CU.org,p_user:u.user_id,p_modo:a,p_feats:a==="demo"?f:[]});
+  return error?"Modo: no se pudo: "+esc(rpcErr(error)):esc(data.msg);}
+
+// ======================= Ayuda: manual en línea y asistente que aprende =======================
+const HELP={md:null,secs:[],kb:null,hist:[],busy:false,tab:"ia",loading:null};
+function helpMan(){return featOn("ayuda.manual");}
+function helpBot(){return featOn("ayuda.ia")||featOn("ayuda.manual");}
+function helpIa(){return !!SES.tok&&featOn("ayuda.ia")&&modOn("asistente");}
+function helpApr(){return !!SES.tok&&!SES.eph&&!!(SB.ctx&&SB.ctx.platform_admin);}
+function helpVis(){const any=helpBot()||helpMan();$("navHelp").hidden=!any;$("helpFab").hidden=!any;
+  document.querySelector('[data-ht="ia"]').hidden=!helpBot();document.querySelector('[data-ht="man"]').hidden=!helpMan();
+  document.querySelector('[data-ht="apr"]').hidden=!helpApr();$("manDl").hidden=!helpMan();
+  if(!any)$("helpDlg").hidden=true;}
+// texto sin tildes, en minúsculas y en palabras útiles (para buscar)
+const STOPW=new Set("como para que por con los las del una uno unos unas sus mas pero sin sobre este esta esto ese esa eso hay tengo quiero puedo donde cuando cual cuales hace hacer tiene ver veo vos usted algo".split(" "));
+const normTxt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const toks=t=>normTxt(t).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOPW.has(w)).map(w=>w.length>5?w.replace(/(es|s)$/,""):w);
+const slug=t=>normTxt(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+// Markdown mínimo: títulos, listas, párrafos, negrita, código, enlaces y botones de acción [[ir:...]]
+function mdInline(t){return esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+  .replace(/\[\[ir:([a-z0-9:_\-]+)\]\]/g,(m,k)=>actBtn(k))
+  .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');}
+function mdRender(md,base){const L=String(md||"").replace(/\r/g,"").split("\n");let h="",list=null,para=[];base=base||1;
+  const flush=()=>{if(para.length){h+="<p>"+mdInline(para.join(" "))+"</p>";para=[];}},close=()=>{if(list){h+=`</${list}>`;list=null;}};
+  for(const ln of L){let m;
+    if((m=ln.match(/^(#{1,4})\s+(.*)$/))){flush();close();const n=Math.min(6,m[1].length+base);h+=`<h${n} id="man-${slug(m[2])}">${mdInline(m[2])}</h${n}>`;continue;}
+    if((m=ln.match(/^\s*(-|\*|\d+\.)\s+(.*)$/))){flush();const t=/\d/.test(m[1])?"ol":"ul";if(list!==t){close();h+=`<${t}>`;list=t;}h+=`<li>${mdInline(m[2])}</li>`;continue;}
+    if(!ln.trim()){flush();close();continue;}
+    if(list&&/^\s/.test(ln)){h=h.replace(/<\/li>$/," "+mdInline(ln.trim())+"</li>");continue;}
+    close();
+    para.push(ln.trim());}
+  flush();close();return h;}
+async function manLoad(){if(HELP.md)return HELP.md;if(HELP.loading)return HELP.loading;
+  HELP.loading=(async()=>{try{const r=await fetch("manual.md",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);HELP.md=await r.text();}
+    catch(e){HELP.md="";HELP.loading=null;return "";}
+    // secciones (## y ###) para el índice y la búsqueda
+    const secs=[];let cur=null,top=null;
+    HELP.md.split("\n").forEach(ln=>{const m=ln.match(/^(##|###)\s+(.*)$/);
+      if(m){const lv=m[1].length;if(lv===2)top=m[2];cur={id:"man-"+slug(m[2]),title:m[2],lv,parent:lv===3?top:null,md:""};secs.push(cur);}
+      else if(cur)cur.md+=ln+"\n";});
+    secs.forEach(x=>{x.tk=toks(x.title);x.bt=toks(x.md);x.df=toks((x.md.match(/^\s*[-\d.]+\s*([^:\n]{1,40}):/gm)||[]).join(" "));});HELP.secs=secs;return HELP.md;})();
+  return HELP.loading;}
+async function kbLoad(force){if(!SES.tok)return [];if(HELP.kb&&!force)return HELP.kb;
+  const {data,error}=await SB.c.from("ayuda_conocimiento").select("id,pregunta,respuesta,origen,votos").eq("activa",true).order("votos",{ascending:false}).limit(500);
+  HELP.kb=error?[]:(data||[]).map(k=>Object.assign(k,{tk:toks(k.pregunta),bt:toks(k.respuesta)}));return HELP.kb;}
+function scoreOf(q,tk,bt){let sc=0;q.forEach(w=>{const a=tk.filter(x=>x.startsWith(w)||w.startsWith(x)).length,b=bt.filter(x=>x===w).length;sc+=a*4+Math.min(b,5);});return sc;}
+function manSearch(q,n){const t=toks(q);if(!t.length)return [];return HELP.secs.map(s=>({s,sc:scoreOf(t,s.tk,s.bt)+t.filter(w=>s.df.includes(w)).length*3})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,n||5);}
+// ---- vista del manual ----
+function manRenderAll(){if(!HELP.md){$("manBody").innerHTML='<p class="muted">No se pudo cargar el manual. Probá de nuevo con conexión.</p>';return;}
+  $("manToc").innerHTML=HELP.secs.map(x=>`<a href="#${x.id}" data-mansec="${x.id}" class="l${x.lv}">${esc(x.title)}</a>`).join("");
+  $("manBody").innerHTML=mdRender(HELP.md);}
+async function manShow(id){helpTab("man");await manLoad();if(!$("manBody").querySelector("h2"))manRenderAll();$("manQ").value="";
+  if(id){const el=document.getElementById(id);if(el)el.scrollIntoView({block:"start"});}}
+$("manQ").addEventListener("input",()=>{const q=$("manQ").value.trim();if(!q){manRenderAll();return;}
+  const R=manSearch(q,12);$("manBody").innerHTML=R.length?R.map(({s})=>`<div class="manhit" data-mansec="${s.id}"><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b><br><span class="muted">${esc(s.md.replace(/[#*`\[\]]/g,"").slice(0,180))}…</span></div>`).join(""):'<p class="muted">No hay resultados. Probá con otras palabras o preguntale al asistente.</p>';});
+// ---- acciones que puede proponer el asistente: [[ir:...]] ----
+function actInfo(k){const p=k.split(":"),L={inicio:"Inicio",ops:"Operaciones",consulta:"Consulta rápida"},LB={buques:"Buques",lugares:"Lugares",perfiles:"Perfiles de trabajo",rutas:"Rutas guardadas"},
+  TL={windguru:"Windguru y Windy",camaras:"Cámaras",config:"Datos y configuración",cuenta:"Cuenta y usuarios"},ST={plan:"Planificar",ventana:"Meteorología",comb:"Combustible",seg:"Seguimiento",cierre:"Cierre"};
+  if(L[p[0]]&&p.length===1)return featOn("v."+p[0])||p[0]==="inicio"?{lab:L[p[0]],run:()=>go(p[0])}:null;
+  if(p[0]==="lib"&&LB[p[1]])return featOn("v.lib")&&featOn("l."+p[1])?{lab:"Biblioteca → "+LB[p[1]],run:()=>go("lib",{lib:p[1]})}:null;
+  if(p[0]==="tool"&&TL[p[1]])return featOn("v.tool")&&featOn("t."+p[1])?{lab:"Herramientas → "+TL[p[1]],run:()=>go("tool",{tool:p[1]})}:null;
+  if(p[0]==="tool"&&p[1]==="export")return featOn("f.export")?{lab:"Exportar PDF / Excel",run:()=>$("expOpen").click()}:null;
+  if(p[0]==="op"&&ST[p[1]])return curOp()&&featOn("v.ops")&&featOn("s."+p[1])?{lab:"Operación → "+ST[p[1]],run:()=>go("op",Object.assign({step:p[1]},p[2]?{mt:p[2]}:{}))}:null;
+  if(p[0]==="manual"&&p[1])return helpMan()?{lab:"Ver en el manual",run:()=>manShow("man-"+p.slice(1).join(":"))}:null;
+  return null;}
+function actBtn(k){const a=actInfo(k);return a?`<button type="button" class="ghost small" data-act="${esc(k)}">${esc(a.lab)}</button>`:"";}
+// ---- contexto de pantalla para el asistente ----
+function ctxDesc(){const u=S.ui||{},o=curOp(),out=[];
+  out.push("Vista: "+({inicio:"Inicio",ops:"Lista de operaciones",consulta:"Consulta rápida",lib:"Biblioteca → "+u.lib,tool:"Herramientas → "+u.tool,op:"Operación"})[u.view]||u.view);
+  if(u.view==="op"&&o){out.push(`Operación «${o.name}» (${KINDS[o.kind]||o.kind}, ${(STAT[o.status]||[o.status])[0]}), paso ${u.step}${u.step==="ventana"?", pestaña "+mtCur():""}, ${(o.route&&o.route.wps||[]).length} waypoints, buque ${vName(o.route&&o.route.vessel)}`);}
+  if(u.view==="consulta"||(u.view==="op"&&u.step==="ventana"))out.push(`Punto ${S.place.name||"—"} (${f(S.place.lat,3)}, ${f(S.place.lon,3)}), modo ${S.mode}, perfil ${(P()||{}).name||S.profKey}, ventana ${S.cfg.win}, criterio ${S.cfg.crit}`);
+  if(SES.tok)out.push(`Usuario con rol ${ROLES[SB.role]||SB.role}${SES.eph?(SES.demo?", modo demo":", modo solo lectura"):""}; módulos: ${[...(SB.mods||[])].join(", ")}`);else out.push("Sin iniciar sesión");
+  if(SES.demo)out.push("Funciones habilitadas en la demo: "+[...SES.demo].join(", "));
+  return out.join(". ").slice(0,600);}
+// ---- chat ----
+function chatAdd(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;$("chatLog").appendChild(d);d.scrollIntoView({block:"end"});return d;}
+function chatHello(){if($("chatLog").children.length)return;
+  chatAdd("b",`<p>Hola${SES.tok&&SB.ctx&&SB.ctx.full_name?", "+esc(SB.ctx.full_name.split(" ")[0]):""}. Preguntame cómo hacer algo en la app o qué significa un dato.</p><p class="muted" style="font-size:.82rem">${helpIa()?"Respondo con el manual, con lo que fui aprendiendo y con la pantalla que estás viendo.":"Respondo buscando en el manual"+(SES.tok?" y en lo aprendido.":".")}</p>`);}
+function votesHtml(id){return id?`<div class="votes" data-qid="${id}"><button type="button" class="ghost small" data-vote="1">👍 Sirvió</button><button type="button" class="ghost small" data-vote="-1">👎 No sirvió</button></div>`:"";}
+async function askLocal(q){await manLoad();const kb=await kbLoad();const t=toks(q);
+  const K=kb.map(k=>({k,sc:scoreOf(t,k.tk,k.bt)+(normTxt(k.pregunta).replace(/[^a-z0-9]/g,"")===normTxt(q).replace(/[^a-z0-9]/g,"")?50:0)})).filter(x=>x.sc>=Math.max(4,t.length*3)).sort((a,b)=>b.sc-a.sc);
+  const R=manSearch(q,2);let html="",txt="";
+  if(K.length){html+=`<p><b>Respuesta aprendida</b></p>${mdRender(K[0].k.respuesta,2)}`;txt+=K[0].k.respuesta+"\n";}
+  if(R.length){html+=`<p>${K.length?"En el manual también:":"Esto dice el manual:"}</p>`;
+    R.forEach(({s})=>{const ex=s.md.trim().split("\n").slice(0,8).join("\n");html+=`<p><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b></p>${mdRender(ex,3)}${helpMan()?`<div class="acts"><button type="button" class="ghost small" data-mansec="${s.id}">Abrir esta sección</button></div>`:""}`;txt+=s.title+": "+ex.slice(0,400)+"\n";});}
+  if(!html)html="<p>No encontré eso en el manual. Probá con otras palabras"+(SES.tok&&!SES.eph?"; la pregunta queda registrada para mejorar la ayuda":"")+".</p>";
+  let id=null;if(SES.tok&&!SES.eph){try{const {data}=await SB.c.rpc("ayuda_registrar",{p_pregunta:q,p_respuesta:txt||"(sin respuesta en el manual)",p_vista:ctxDesc().slice(0,300),p_fuente:"manual",p_kb:K.slice(0,3).map(x=>x.k.id)});id=data||null;}catch(e){}}
+  return {html,txt,id,src:"Respuesta desde el manual"+(K.length?" y lo aprendido":"")};}
+async function askIa(q){let r;try{r=await SB.c.functions.invoke("ayuda",{body:{pregunta:q,vista:ctxDesc(),historial:HELP.hist.slice(-6)}});}catch(e){return {fail:true};}
+  const {data,error}=r;
+  if(error){let body=null;try{body=error.context&&typeof error.context.json==="function"?await error.context.json():null;}catch(e){}
+    if(body&&body.msg&&body.limite)return {html:`<p>${esc(body.msg)}</p>`,txt:body.msg,stop:true};return {fail:true,why:body&&body.msg};}
+  if(!data||!data.ok){if(data&&data.msg)return {html:`<p>${esc(data.msg)}</p>`,txt:data.msg,stop:true};return {fail:true};}
+  return {html:mdRender(data.respuesta,2),txt:data.respuesta,id:data.id||null,src:"Asistente con IA"+(data.restantes!=null?` · te quedan ${data.restantes} preguntas hoy`:"")};}
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("chatQ").value.trim();if(!q||HELP.busy)return;
+  HELP.busy=true;$("chatGo").disabled=true;$("chatQ").value="";chatAdd("u",esc(q));const w=chatAdd("b",'<p class="muted">Pensando…</p>');
+  let a=null;if(helpIa())a=await askIa(q);
+  if(!a||a.fail){const note=a&&a.fail?(a.why?"El asistente con IA no respondió ("+a.why+"); busqué en el manual.":"El asistente con IA no está disponible; busqué en el manual."):"";a=await askLocal(q);if(note)a.src=note;}
+  w.innerHTML=a.html+(a.src?`<div class="src">${esc(a.src)}</div>`:"")+votesHtml(a.id);
+  HELP.hist.push({role:"user",content:q.slice(0,1000)},{role:"assistant",content:String(a.txt||"").slice(0,2000)});HELP.hist=HELP.hist.slice(-12);
+  HELP.busy=false;$("chatGo").disabled=false;$("chatQ").focus();});
+$("chatQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
+// ---- abrir, cerrar y pestañas ----
+function helpTab(t){HELP.tab=t;document.querySelectorAll("[data-ht]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ht===t)));
+  $("hpIa").hidden=t!=="ia";$("hpMan").hidden=t!=="man";$("hpApr").hidden=t!=="apr";
+  if(t==="ia"){chatHello();setTimeout(()=>$("chatQ").focus(),30);}if(t==="man")manLoad().then(()=>{if(!$("manBody").querySelector("h2")&&!$("manQ").value)manRenderAll();});if(t==="apr")aprRender();}
+function helpOpen(t){helpVis();$("helpDlg").hidden=false;helpTab(t||(helpBot()?"ia":"man"));manLoad();}
+$("helpFab").addEventListener("click",()=>{if($("helpDlg").hidden)helpOpen();else $("helpDlg").hidden=true;});
+$("navHelp").addEventListener("click",()=>helpOpen());
+$("helpClose").addEventListener("click",()=>{$("helpDlg").hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpDlg").hidden&&!document.querySelector("dialog[open]"))$("helpDlg").hidden=true;});
+document.querySelectorAll("[data-ht]").forEach(b=>b.addEventListener("click",()=>helpTab(b.dataset.ht)));
+$("helpDlg").addEventListener("click",async e=>{
+  const a=e.target.closest("[data-act]");if(a){const x=actInfo(a.dataset.act);if(x){x.run();if(window.innerWidth<900&&!a.dataset.act.startsWith("manual"))$("helpDlg").hidden=true;}return;}
+  const ms=e.target.closest("[data-mansec]");if(ms){e.preventDefault();manShow(ms.dataset.mansec);return;}
+  const v=e.target.closest("[data-vote]");if(v){const box=v.closest("[data-qid]"),id=box.dataset.qid;
+    if(v.dataset.vote==="-1"){box.innerHTML=`<textarea rows="2" maxlength="2000" placeholder="¿Qué esperabas o cuál es la respuesta correcta? (opcional)" style="width:100%" aria-label="Corrección"></textarea><button type="button" class="small" data-votesend="1">Enviar</button>`;box.querySelector("textarea").focus();return;}
+    const {data,error}=await SB.c.rpc("ayuda_votar",{p_id:id,p_voto:1});box.innerHTML=`<span class="note">${esc(error?rpcErr(error):data.msg)}</span>`;HELP.kb=null;return;}
+  const vs=e.target.closest("[data-votesend]");if(vs){const box=vs.closest("[data-qid]");
+    const {data,error}=await SB.c.rpc("ayuda_votar",{p_id:box.dataset.qid,p_voto:-1,p_correccion:box.querySelector("textarea").value||null});box.innerHTML=`<span class="note">${esc(error?rpcErr(error):data.msg)}</span>`;return;}});
+// ---- aprendizaje (administrador de la plataforma) ----
+async function aprRender(){const el=$("hpApr");if(!helpApr()){el.innerHTML='<p class="muted">Solo para el administrador de la plataforma.</p>';return;}
+  el.innerHTML='<p class="muted">Cargando…</p>';
+  const desde=new Date(Date.now()-30*864e5).toISOString();
+  const [c,st,k]=await Promise.all([
+    SB.c.from("ayuda_consultas").select("id,pregunta,respuesta,correccion,fuente,created_at").eq("voto",-1).eq("revisada",false).order("created_at",{ascending:false}).limit(30),
+    SB.c.from("ayuda_consultas").select("voto,fuente").gte("created_at",desde).limit(5000),
+    SB.c.from("ayuda_conocimiento").select("id,pregunta,respuesta,origen,votos,activa,updated_at").order("updated_at",{ascending:false}).limit(300)]);
+  if(c.error||k.error){el.innerHTML=`<p>${esc(rpcErr(c.error||k.error))}</p>`;return;}
+  const S0=st.data||[],n=S0.length,up=S0.filter(x=>x.voto===1).length,dn=S0.filter(x=>x.voto===-1).length,ia=S0.filter(x=>x.fuente==="ia").length;
+  el.innerHTML=`<div class="panel" style="padding:8px 10px;font-size:.88rem">Últimos 30 días: <b>${n}</b> consultas (${ia} con IA, ${n-ia} con el manual) · 👍 ${up} · 👎 ${dn}</div>
+  <h3 style="margin:4px 0 0">Para revisar <span class="muted" style="font-weight:400">(👎 sin revisar)</span></h3>
+  ${(c.data||[]).map(x=>`<div class="aprcard" data-cq="${x.id}"><div><b>${esc(x.pregunta)}</b> <span class="muted">· ${dayName(Date.parse(x.created_at))} · ${x.fuente==="ia"?"IA":"manual"}</span></div>
+    <details><summary class="muted">Respuesta que se dio</summary><div style="white-space:pre-wrap">${esc(x.respuesta||"")}</div></details>
+    ${x.correccion?`<div><span class="lbl">Lo que esperaba el usuario</span><div style="white-space:pre-wrap">${esc(x.correccion)}</div></div>`:""}
+    <label class="lbl">Respuesta correcta<textarea data-cqa>${esc(x.correccion||x.respuesta||"")}</textarea></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="small" data-cqok="1">Guardar como respuesta correcta</button><button type="button" class="ghost small" data-cqno="1">Descartar</button></div></div>`).join("")||'<p class="muted">No hay consultas para revisar.</p>'}
+  <h3 style="margin:10px 0 0">Conocimiento aprendido <span class="muted" style="font-weight:400">(${(k.data||[]).length})</span></h3>
+  <form class="aprcard" id="aprNew"><b>Agregar pregunta y respuesta</b><input id="aprQ" maxlength="500" placeholder="Pregunta" required aria-label="Pregunta"><textarea id="aprA" maxlength="4000" placeholder="Respuesta (podés usar **negrita**, listas con - y botones [[ir:tool:camaras]])" required aria-label="Respuesta"></textarea><div><button type="submit" class="small">Agregar</button></div></form>
+  <div class="stack aprkb">${(k.data||[]).map(x=>`<div class="aprcard" data-kb="${x.id}"><input data-kq value="${esc(x.pregunta)}" maxlength="500" aria-label="Pregunta"><textarea data-ka maxlength="4000" aria-label="Respuesta">${esc(x.respuesta)}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge${x.origen==="admin"?" go":""}">${x.origen==="admin"?"Revisada":"Por votos"}</span><span class="muted" style="font-size:.8rem">votos ${x.votos}</span>
+    <label class="chk"><input type="checkbox" data-kon${x.activa?" checked":""}> Activa</label><button type="button" class="ghost small" data-ksave="1">Guardar</button><button type="button" class="ghost small" data-kdel="1">Borrar</button></div></div>`).join("")}</div>
+  <p class="note" id="aprMsg" role="status"></p>`;}
+$("hpApr").addEventListener("submit",async e=>{if(e.target.id!=="aprNew")return;e.preventDefault();
+  const {error}=await SB.c.from("ayuda_conocimiento").insert({pregunta:$("aprQ").value.trim(),respuesta:$("aprA").value.trim(),origen:"admin"});
+  if(error){$("aprMsg").textContent="No se pudo: "+rpcErr(error);return;}HELP.kb=null;aprRender();});
+$("hpApr").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const msg=t=>{const m=$("aprMsg");if(m)m.textContent=t;};
+  const cq=b.closest("[data-cq]");
+  if(cq&&b.dataset.cqok){const id=cq.dataset.cq,q=cq.querySelector("b").textContent,a=cq.querySelector("[data-cqa]").value.trim();if(!a)return;
+    const r1=await SB.c.from("ayuda_conocimiento").insert({pregunta:q.slice(0,500),respuesta:a.slice(0,4000),origen:"admin"});
+    if(r1.error){msg("No se pudo: "+rpcErr(r1.error));return;}await SB.c.from("ayuda_consultas").update({revisada:true}).eq("id",id);HELP.kb=null;aprRender();return;}
+  if(cq&&b.dataset.cqno){await SB.c.from("ayuda_consultas").update({revisada:true}).eq("id",cq.dataset.cq);cq.remove();return;}
+  const kb=b.closest("[data-kb]");if(!kb)return;const id=kb.dataset.kb;
+  if(b.dataset.ksave){const {error}=await SB.c.from("ayuda_conocimiento").update({pregunta:kb.querySelector("[data-kq]").value.trim(),respuesta:kb.querySelector("[data-ka]").value.trim(),activa:kb.querySelector("[data-kon]").checked,origen:"admin"}).eq("id",id);
+    msg(error?"No se pudo: "+rpcErr(error):"Guardado.");HELP.kb=null;return;}
+  if(b.dataset.kdel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocá de nuevo para borrar";setTimeout(()=>{b.dataset.sure="";b.textContent="Borrar";},4000);return;}
+    const {error}=await SB.c.from("ayuda_conocimiento").delete().eq("id",id);if(error){msg("No se pudo: "+rpcErr(error));return;}kb.remove();HELP.kb=null;}});
 renderAll();reload();initSession();
 })();
 </script>

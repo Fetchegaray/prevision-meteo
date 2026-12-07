@@ -103,7 +103,10 @@ section{display:grid;gap:10px}
 .strip .nt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.28) 3px 5px)}
 .strip .sel{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}
 .strip.click div{cursor:pointer}
-.daylbls{display:grid;font-size:.75rem;color:var(--muted);margin-top:4px}
+.daylbls{display:grid;font-size:.75rem;color:var(--ink);font-weight:700;margin-top:4px}
+.why{display:block;font-size:.72rem;color:var(--muted);white-space:normal;line-height:1.25;margin-top:2px;max-width:340px}
+.cmpsel{font:600 .85rem var(--f-body);text-transform:none;letter-spacing:0;width:auto;display:inline-block;padding:2px 6px;margin-left:4px;vertical-align:middle}
+th[title]{cursor:help}
 .windows{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .windows li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
@@ -541,7 +544,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
 </section>
 
 <section aria-labelledby="h-cmp" id="pCmp">
-  <h2 id="h-cmp">Comparación de fuentes · <span id="cmpWhen">—</span></h2>
+  <h2 id="h-cmp">Comparación de fuentes · <select id="cmpDay" class="cmpsel" aria-label="Día de la comparación"></select><select id="cmpHour" class="cmpsel" aria-label="Hora de la comparación"></select><span id="cmpWhen" hidden>—</span></h2>
   <div class="panel tbl"><table><thead><tr><th>Fuente</th><th>Origen</th><th>Viento</th><th>Dir.</th><th>Ráfaga</th><th>Lluvia</th><th>Peso</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
   <div class="panel tbl"><table><thead><tr><th>Modelo de oleaje</th><th>Hs</th><th>Peso</th></tr></thead><tbody id="cmpWave"></tbody></table></div>
   <p class="note">Tocá una hora en la tabla o en la franja de ventanas para ver qué dice cada fuente en ese momento. Ponderado: promedio con más peso a los modelos de mejor desempeño global (ECMWF primero). Conservador: toma el peor valor entre todas las fuentes.</p>
@@ -658,6 +661,8 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <label for="lWave">Hs máx. (m)<input type="number" id="lWave" min="0" step="0.1"></label>
     <label for="lRain">Lluvia máx. (mm/h)<input type="number" id="lRain" min="0" step="0.5"></label>
     <label for="lFog">Visibilidad mín. (nm)<input type="number" id="lFog" min="0" step="0.1"></label>
+    <label for="lCur" title="Velocidad máxima de la corriente para trabajar. Vacío = no se evalúa.">Corriente máx. (kn)<input type="number" id="lCur" min="0" step="0.1" placeholder="sin límite"></label>
+    <label for="lUvis" title="Distancia mínima de visibilidad bajo el agua para trabajar. Vacío = no se evalúa.">Visibilidad bajo el agua mín. (m)<input type="number" id="lUvis" min="0" step="0.5" placeholder="sin límite"></label>
     <label class="chk" for="lDay"><input type="checkbox" id="lDay"> Solo horas de luz</label>
     <button type="button" class="ghost small" id="lReset">Restaurar valores del perfil</button>
   </div>
@@ -1014,7 +1019,7 @@ const WAVES=[
 
 // ======================= Estado =======================
 const PROF_DEF={
-  buceo:{name:"Buceo / inspección subacuática",wind:15,gust:20,wave:1.0,rain:2,fog:0.5,day:true},
+  buceo:{name:"Buceo / inspección subacuática",wind:15,gust:20,wave:1.0,rain:2,fog:0.5,day:true,cur:1.0,uvis:2},
   remolque:{name:"Remolque",wind:20,gust:28,wave:2.0,rain:10,fog:1,day:false},
   menor:{name:"Navegación embarcación menor",wind:18,gust:25,wave:1.2,rain:5,fog:1,day:true},
   fondeo:{name:"Fondeo / maniobra en puerto",wind:22,gust:30,wave:1.5,rain:10,fog:0.5,day:false}};
@@ -1053,6 +1058,7 @@ try{
 const SES={tok:null,dirty:false,last:null};let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
 const save=()=>{wgSyncPts();if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
 const P=()=>S.prof[S.profKey]||S.prof.buceo;
+const subLim=()=>{const p=P();return {cur:p.cur!=null?p.cur:S.cfg.sub.cur,uvis:p.uvis!=null?p.uvis:S.cfg.sub.uvis};};
 
 // ======================= Windguru (API) =======================
 // La consulta la hace el repositorio privado (GitHub Actions, con la clave como secreto) y deja windguru.json.
@@ -1336,11 +1342,24 @@ function ens(Lc,i){
 }
 function evalRow(r,sub){
   const L=P();const p={wind:lvl(r.wind,L.wind),gust:lvl(r.gust,L.gust),wave:lvl(r.hs,L.wave),rain:lvl(r.rain,L.rain),fog:lvlMin(r.visNm,L.fog)};
-  if(sub&&S.cfg.integ&&r.cvS!=null)p.sub=r.cvS;
+  if(sub){const pc=P();
+    if(pc.cur!=null&&r.cv!=null)p.cur=lvl(r.cv,pc.cur);
+    if(pc.uvis!=null&&r.uvis!=null)p.uvis=lvlMin(r.uvis,pc.uvis);
+    if(S.cfg.integ&&r.cvS!=null&&pc.cur==null&&pc.uvis==null)p.sub=r.cvS;}
   const s=Math.max(...Object.values(p)),night=L.day&&r.day===0;
   return {s,p,night,ok:s<2&&!night};
 }
-const WHY={wind:"viento",gust:"ráfagas",wave:"ola",rain:"lluvia",fog:"visibilidad (niebla)",sub:"corriente / visibilidad bajo el agua"};
+const WHY={wind:"viento",gust:"ráfagas",wave:"ola",rain:"lluvia",fog:"visibilidad (niebla)",sub:"corriente / visibilidad bajo el agua",cur:"corriente",uvis:"visibilidad bajo el agua"};
+// Detalle de qué límite del perfil hace no apta (✖) o marginal (⚠) una hora, con el valor y el límite
+const LIMD={wind:["viento","kn","Viento máx.",0,r=>r.wind],gust:["ráfaga","kn","Ráfaga máx.",0,r=>r.gust],wave:["ola (Hs)","m","Hs máx.",1,r=>r.hs],rain:["lluvia","mm/h","Lluvia máx.",1,r=>r.rain],
+  fog:["visibilidad","nm","Visibilidad mín.",1,r=>r.visNm,true],cur:["corriente","kn","Corriente máx.",1,r=>r.cv],uvis:["visibilidad bajo el agua","m","Visibilidad bajo el agua mín.",1,r=>r.uvis,true]};
+function stWhy(r,st){st=st||(r&&r.st);if(!st||!st.p)return "";const L=P(),out=[];
+  Object.keys(st.p).forEach(k=>{const lv=st.p[k];if(!(lv>=1))return;
+    if(k==="sub"){out.push((lv===2?"✖ supera":"⚠ cerca de")+" los límites de corriente / visibilidad bajo el agua");return;}
+    const d=LIMD[k];if(!d)return;const v=d[4](r),l=L[k];if(v==null||l==null)return;
+    out.push(`${lv===2?"✖":"⚠"} ${d[0]} ${f(v,d[3])} ${lv===2?(d[5]?"<":">"):(d[5]?"cerca del mín.":"cerca del máx.")} ${f(l,d[3])} ${d[1]} (${d[2]})`);});
+  if(st.night)out.push("✖ de noche (el perfil pide solo horas de luz)");
+  return out.join(" · ");}
 const whyTxt=st=>Object.keys(st.p).filter(k=>st.p[k]===2).map(k=>WHY[k]).join(", ");
 
 // ======================= Mapa =======================
@@ -1669,7 +1688,7 @@ function pointRows(li){
   const Lc=D.L[li];const idx=idxRange();const T=turbSeries(li);
   return idx.map(i=>{const e=ens(Lc,i);e.i=i;e.ms=D.ms[i];
     e.cvM=Lc.mar.cvM[i];e.cd=Lc.mar.cd[i];e.cv=e.cvM==null?null:e.cvM*factorFor(e.cd);e.sl=Lc.mar.sl[i];const p=Lc.mar.sl[i-1];e.slTr=e.sl==null||p==null?null:e.sl-p>0.01?1:e.sl-p<-0.01?-1:0;
-    const tb=T&&T[i];e.tb=tb||null;e.uvis=tb?tb.vis:null;e.cvS=Math.max(lvl(e.cv,S.cfg.sub.cur),lvlMin(e.uvis,S.cfg.sub.uvis));
+    const tb=T&&T[i];e.tb=tb||null;e.uvis=tb?tb.vis:null;e.cvS=Math.max(lvl(e.cv,subLim().cur),lvlMin(e.uvis,subLim().uvis));
     e.st=evalRow(e,true);return e;});
 }
 function windowsOf(R){const wins=[];let cur=null;R.forEach((r,k)=>{if(r.st.ok){if(!cur)cur={a:k,b:k,warn:false};cur.b=k;if(r.st.s===1)cur.warn=true;}else if(cur){wins.push(cur);cur=null;}});if(cur)wins.push(cur);return wins.filter(x=>x.b-x.a+1>=2);}
@@ -1693,7 +1712,7 @@ function renderPoint(){
   else if(startsNow){const nx=wins.find(x=>x.a>0);v.className="verdict stop";v.innerHTML=`<b>No apto ahora</b><span>${r0.st.night&&r0.st.s<2?"Fuera de horario de luz.":"Excede: "+whyTxt(r0.st)+"."} ${nx?`Próxima ventana: ${when(R[nx.a].ms)}–${hhmm(R[nx.b].ms+36e5)}.`:`Sin ventanas de 2 h o más en ${w.label}.`}</span>`;}
   else{v.className="verdict "+(first?"go":"stop");v.innerHTML=first?`<b>${wins.length} ventana${wins.length>1?"s":""}</b><span>Primera: ${when(R[first.a].ms)}–${hhmm(R[first.b].ms+36e5)} (${first.b-first.a+1} h) dentro de ${w.label}.</span>`:`<b>Sin ventanas</b><span>No hay ventanas de 2 h o más en ${w.label}.</span>`;}
   // franja y ventanas
-  stripInto("strip","daylbls",R.map(r=>({cls:CL[r.st.s],nt:r.day===0,ms:r.ms,i:r.i,tip:`${when(r.ms)} · ${TX[r.st.s]} · ${f(r.wind)}/${f(r.gust)} kn · ${f(r.hs,1)} m`})),selIdx);
+  stripInto("strip","daylbls",R.map(r=>({why:stWhy(r),cls:CL[r.st.s],nt:r.day===0,ms:r.ms,i:r.i,tip:`${when(r.ms)} · ${TX[r.st.s]} · ${f(r.wind)}/${f(r.gust)} kn · ${f(r.hs,1)} m`})),selIdx);
   const LONG=R.length>96;
   $("windows").innerHTML=wins.length?wins.slice(0,LONG?14:8).map(x=>{const a=R[x.a],b=R[x.b],seg=R.slice(x.a,x.b+1);const mx=k=>Math.max(...seg.map(r=>r[k]||0));
     return `<li><span class="chip ${x.warn?"warn":"go"}">${x.warn?"Con tramos marginales":"Apto"}</span>${LONG?`<span class="conf c${confIdx(a.ms)}">Confianza ${CONF[confIdx(a.ms)]}</span>`:""}<b class="mono">${when(a.ms)}–${hhmm(b.ms+36e5)}</b><span class="muted">${x.b-x.a+1} h · viento máx ${f(mx("wind"))} kn · ráfaga ${f(mx("gust"))} kn · Hs ${f(mx("hs"),1)} m</span></li>`;}).join(""):`<li class="muted">No hay ventanas de 2 h o más dentro de los límites del perfil en ${w.label}.</li>`;
@@ -1704,7 +1723,7 @@ function renderPoint(){
   colorSamples([{lat:S.place.lat,lon:S.place.lon,cls:CL[r0.st.s],tip:TX[r0.st.s]}]);
 }
 function stripInto(sid,lid,items,sel){
-  $(sid).innerHTML=items.map((x,k)=>`<div class="${x.cls}${x.nt?" nt":""}${x.i!=null&&x.i===sel?" sel":""}" data-k="${k}" title="${esc(x.tip)}"></div>`).join("");
+  $(sid).innerHTML=items.map((x,k)=>`<div class="${x.cls}${x.nt?" nt":""}${x.i!=null&&x.i===sel?" sel":""}" data-k="${k}" title="${esc(x.tip+(x.why?"\n"+x.why.split(" · ").join("\n"):""))}"></div>`).join("");
   $(sid).style.gridTemplateColumns=`repeat(${items.length},minmax(0,1fr))`;
   const dl=[];let last="";items.forEach(x=>{const d=dayKey(x.ms);if(d!==last){dl.push({ms:x.ms,n:0});last=d;}dl[dl.length-1].n++;});
   $(lid).style.gridTemplateColumns=dl.map(x=>x.n+"fr").join(" ");$(lid).innerHTML=dl.map(x=>`<span>${x.n>=Math.max(4,items.length/40)?dayName(x.ms):""}</span>`).join("");
@@ -1729,13 +1748,20 @@ function renderPointTable(R,th,tb,tt,tn,pickable){
   let html="",ld="";
   R.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
     const night=r.st.night&&r.st.s<2;
-    html+=`<tr class="${r.day===0?"night":""}${pickable?" pick":""}${pickable&&r.i===selIdx?" selrow":""}" data-i="${r.i}"><td>${hhmm(r.ms)}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)}</td><td>${card(r.dir)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td>${r.wmin==null?"—":f(r.wmin)+"–"+f(r.wmax)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td>${card(r.wd)}</td><td>${f(r.ww,1)}</td><td>${f(r.sw,1)}</td><td class="${cls(r.rain,L0.rain)}">${f(r.rain,1)}</td><td>${r.prob==null?"—":r.prob+" %"}</td><td class="${clsM(r.visNm,L0.fog)}">${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="chip ${night?"na":CL[r.st.s]}">${night?"Noche":TX[r.st.s]}</span></td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}${pickable?" pick":""}${pickable&&r.i===selIdx?" selrow":""}" data-i="${r.i}"><td>${hhmm(r.ms)}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)}</td><td>${card(r.dir)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td>${r.wmin==null?"—":f(r.wmin)+"–"+f(r.wmax)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td>${card(r.wd)}</td><td>${f(r.ww,1)}</td><td>${f(r.sw,1)}</td><td class="${cls(r.rain,L0.rain)}">${f(r.rain,1)}</td><td>${r.prob==null?"—":r.prob+" %"}</td><td class="${clsM(r.visNm,L0.fog)}">${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td class="txt"><span class="chip ${night?"na":CL[r.st.s]}">${night?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why">${esc(stWhy(r))}</span>`:""}</td></tr>`;});
   $(tb).innerHTML=html;
   if(tn)$(tn).textContent="Viento y ráfaga en nudos a 10 m; Hs en m; Tp en s; lluvia en mm/h; visibilidad en millas náuticas. Rango modelos: viento mínimo y máximo entre las fuentes. Direcciones de viento y ola: de dónde vienen. Horas locales de tu dispositivo.";
 }
 $("tbody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-i]");if(!tr||!D)return;selIdx=+tr.dataset.i;renderPoint();});
+let CMPBY={};
+$("cmpDay").addEventListener("change",()=>{const L=CMPBY[$("cmpDay").value];if(!L||!D)return;const hNow=selIdx!=null?new Date(D.ms[selIdx]).getHours():12;
+  let best=L[0],bd=99;L.forEach(k=>{const d=Math.abs(new Date(D.ms[k]).getHours()-hNow);if(d<bd){bd=d;best=k;}});selIdx=best;renderPoint();});
+$("cmpHour").addEventListener("change",()=>{if(!D)return;selIdx=+$("cmpHour").value;renderPoint();});
 function renderCmp(li,i){
   const Lc=D.L[li];const e=ens(Lc,i);$("cmpWhen").textContent=when(D.ms[i]);
+  {const idx=idxRange();const by={};idx.forEach(k=>{const d=dayKey(D.ms[k]);(by[d]=by[d]||[]).push(k);});const cur=dayKey(D.ms[i]);
+   $("cmpDay").innerHTML=Object.keys(by).map(d=>`<option value="${d}"${d===cur?" selected":""}>${dayName(D.ms[by[d][0]])}</option>`).join("")||`<option>${dayName(D.ms[i])}</option>`;
+   $("cmpHour").innerHTML=(by[cur]||[i]).map(k=>`<option value="${k}"${k===i?" selected":""}>${hhmm(D.ms[k])}</option>`).join("");CMPBY=by;}
   $("cmpBody").innerHTML=MODELS.map(m=>({id:m.id,name:m.name+" · Open-Meteo",org:m.org})).concat(EXTRA.filter(x=>x.id!=="wg"||Lc.per.wg).map(x=>x.id==="wg"&&Lc.wgInfo?Object.assign({},x,{org:x.org+" · "+Lc.wgInfo.name+(Lc.wgInfo.dist>=0.5?" a "+f(Lc.wgInfo.dist,1)+" MN":"")}):x)).map(m=>{const p=Lc.per[m.id];const ok=p&&p.w[i]!=null;return `<tr><td class="txt">${m.name}</td><td class="txt muted">${m.org}</td><td>${ok?f(p.w[i]):"—"}</td><td>${ok?card(p.d[i]):"—"}</td><td>${ok&&p.g[i]!=null?f(p.g[i]):"—"}</td><td>${ok&&p.r[i]!=null?f(p.r[i],1):"—"}</td><td>${ok?"×"+wOf(m.id,Lc.per).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+
     `<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td class="txt">${e.nM} fuentes</td><td>${f(e.wind)}</td><td>${card(e.dir)}</td><td>${f(e.gust)}</td><td>${f(e.rain,1)}</td><td></td></tr>`;
   $("cmpWave").innerHTML=WAVESRC.filter(m=>m.id!=="wg"||Lc.wav.wg).map(m=>{const a=Lc.wav[m.id];const v=a?a[i]:null;return `<tr><td class="txt">${m.name}${m.id==="wg"&&Lc.wgInfo&&Lc.wgInfo.wave?" · "+esc(Lc.wgInfo.wave):""}</td><td>${f(v,1)}</td><td>${v!=null?"×"+waveW(m,Lc).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+`<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td>${f(e.hs,1)}</td><td></td></tr>`;
@@ -1776,7 +1802,7 @@ function renderVoyage(){
   const cnt=[0,1,2].map(sv=>voy.filter(r=>r.st.s===sv).length);
   $("vyStats").innerHTML=[["Arribo",when(arr),fmtTEC(V.tt)],["Viento máx. en ruta",f(mx("wind"))+" kn","ráfaga "+f(mx("gust"))+" kn"],["Ola máx. en ruta",f(mx("hs"),1)+" m","Tp "+f(mx("tp"))+" s"],["Horas de navegación",`${cnt[0]} aptas`,`${cnt[1]} marginales · ${cnt[2]} no aptas`]].map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b class="mono" style="font-size:1.25rem">${x[1]}</b><span class="muted">${x[2]}</span></div>`).join("");
   const arrH=Math.round(V.tt);
-  stripInto("vyStrip","vyLbls",rows.map(r=>({cls:r.na?"na":CL[r.st.s],nt:r.day===0,ms:r.ms,tip:`+${r.h} h · ${when(r.ms)} · ${r.dest?"en destino":"milla "+f(r.dist)} · ${r.na?"sin pronóstico":TX[r.st.s]+" · "+f(r.wind)+"/"+f(r.gust)+" kn · "+f(r.hs,1)+" m"}`})),null);
+  stripInto("vyStrip","vyLbls",rows.map(r=>({why:r.na?"":stWhy(r),cls:r.na?"na":CL[r.st.s],nt:r.day===0,ms:r.ms,tip:`+${r.h} h · ${when(r.ms)} · ${r.dest?"en destino":"milla "+f(r.dist)} · ${r.na?"sin pronóstico":TX[r.st.s]+" · "+f(r.wind)+"/"+f(r.gust)+" kn · "+f(r.hs,1)+" m"}`})),null);
   const cells=$("vyStrip").children;if(cells[arrH])cells[arrH].classList.add("arr");
   drawMain($("vyChart"),rows.filter(r=>!r.na));
   const cls=(x,l)=>{const q=lvl(x,l);return q===2?"bad":q===1?"mid":"";};
@@ -1784,7 +1810,7 @@ function renderVoyage(){
   rows.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
     const req=H&&r.h===H-1?" req":"";
     if(r.na){html+=`<tr class="${req.trim()}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt">${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td colspan="11" class="txt muted">Sin pronóstico disponible para esta hora</td></tr>`;return;}
-    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.stop?esc(r.stop)+(r.dest?" (destino)":""):r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.course==null?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.course==null?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span></td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.stop?esc(r.stop)+(r.dest?" (destino)":""):r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.course==null?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.course==null?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td class="txt"><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why">${esc(stWhy(r))}</span>`:""}</td></tr>`;});
   $("vyBody").innerHTML=html;
 }
 function findDeparture(){
@@ -1861,7 +1887,7 @@ function drawMain(cv,R){
   x.setLineDash([2,3]);x.strokeStyle=c("--stop");x.beginPath();x.moveTo(pl,Yk(L0.gust));x.lineTo(pl+w,Yk(L0.gust));x.stroke();x.setLineDash([]);
   x.fillStyle=c("--stop");x.fillText(`lím. ráfaga ${L0.gust} kn`,pl+4,Yk(L0.gust)-4);
   const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";
-  R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0)x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms).split(" ")[0]:pad(hr)+"h"),X(i),H-8);});
+  R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
   x.beginPath();st=false;let li=0;R.forEach((r,i)=>{if(r.hs==null)return;if(!st){x.moveTo(X(i),Ym(0));st=true;}x.lineTo(X(i),Ym(r.hs));li=i;});
   if(st){x.lineTo(X(li),Ym(0));x.closePath();x.globalAlpha=.18;x.fillStyle=c("--wave");x.fill();x.globalAlpha=1;}
   const line=(k,col,dash,lw,yf)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let s=false;R.forEach((r,i)=>{const v=r[k];if(v==null)return;s?x.lineTo(X(i),yf(v)):x.moveTo(X(i),yf(v));s=true;});x.stroke();x.setLineDash([]);};
@@ -1959,11 +1985,11 @@ function renderCV(){
   $("cCur").innerHTML=f(cv,1)+"<small>kn</small>";
   $("cCurI").textContent=cv==null?"Sin dato de corriente en este punto":`Hacia ${card(cd)} (${f(cd)}°) · ${f(cv*0.5144,2)} m/s · modelo ${f(cvM,1)} kn ×${f(fN,2)}`;
   if(cd!=null)$("arrowC").setAttribute("transform",`rotate(${cd} 20 20)`);
-  chip("sCur",lvl(cv,S.cfg.sub.cur),cv);
+  chip("sCur",lvl(cv,subLim().cur),cv);
   const T=turbSeries(0),tb=T&&T[ni],b=D._vb||{};
   const vis=tb?tb.vis:null;$("cVis").innerHTML=f(vis,1)+"<small>m</small>";
   $("cVisI").innerHTML=tb?`Base ${b.src==="obs"?`buzos (${b.n} obs.)`:b.src==="sat"?"satélite":"supuesta (sin calibrar)"}: ${f(b.v,1)} m · turbidez ${f(tb.T,2)} <span class="exp">Experimental</span>`:"Sin datos suficientes";
-  chip("sVis",lvlMin(vis,S.cfg.sub.uvis),vis);
+  chip("sVis",lvlMin(vis,subLim().uvis),vis);
   if(tb){const mx=Math.max(1,tb.cRs,tb.cP,tb.cRn);const bar=(nm,v)=>`<div><span>${nm}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><b>${f(v,2)}</b></div>`;
     $("cTurb").innerHTML=bar("Fondo (ola)",tb.cRs)+bar("Agua turbia",tb.cP)+bar("Lluvia",tb.cRn)+`<div class="muted" style="grid-template-columns:1fr">Ola en el fondo ${tb.ub==null?"—":f(tb.ub*100)+" cm/s"} a ${S.place.depth||20} m${tb.X!=null?` · ${f(tb.X)} km de agua turbia en 36 h`:" · sin fuente de agua turbia definida"}</div>`;}
   const s=SAT.res;
@@ -1973,11 +1999,11 @@ function renderCV(){
   const sl=Lc.mar.sl;if(sl[ni]!=null){const ext=[];for(let i=Math.max(1,ni);i<D.n-1&&ext.length<2;i++){const a=sl[i-1],q=sl[i],c=sl[i+1];if(a==null||q==null||c==null)continue;if(q>a&&q>=c)ext.push(`pleamar ${when(D.ms[i])} (${f(q,2)} m)`);else if(q<a&&q<=c)ext.push(`bajamar ${when(D.ms[i])} (${f(q,2)} m)`);}
     const tr=sl[ni]-(sl[ni-1]??sl[ni]);$("cTide").innerHTML=(sl[ni]>0?"+":"")+f(sl[ni],2)+"<small>m</small>";$("cTideI").textContent=(tr>0.01?"Creciendo":tr<-0.01?"Bajando":"Estable")+(ext.length?" · próxima "+ext.join(", luego "):"")+". Incluye efecto del viento.";}
   else{$("cTide").innerHTML="—<small>m</small>";$("cTideI").textContent="Sin dato de nivel del mar";}
-  stripInto("strip2","daylbls2",R.map(r=>({cls:r.cv==null&&r.uvis==null?"na":CL[r.cvS],nt:r.day===0,ms:r.ms,tip:`${when(r.ms)} · corriente ${f(r.cv,1)} kn · visibilidad ${f(r.uvis,1)} m`})),null);
+  stripInto("strip2","daylbls2",R.map(r=>({why:[r.cv!=null&&lvl(r.cv,subLim().cur)>=1?(lvl(r.cv,subLim().cur)===2?"✖":"⚠")+" corriente "+f(r.cv,1)+" / máx. "+f(subLim().cur,1)+" kn":"",r.uvis!=null&&lvlMin(r.uvis,subLim().uvis)>=1?(lvlMin(r.uvis,subLim().uvis)===2?"✖":"⚠")+" visibilidad bajo el agua "+f(r.uvis,1)+" / mín. "+f(subLim().uvis,1)+" m":""].filter(Boolean).join(" · "),cls:r.cv==null&&r.uvis==null?"na":CL[r.cvS],nt:r.day===0,ms:r.ms,tip:`${when(r.ms)} · corriente ${f(r.cv,1)} kn · visibilidad ${f(r.uvis,1)} m`})),null);
   const cls=(v,l)=>{const x=lvl(v,l);return x===2?"bad":x===1?"mid":"";},clsM=(v,l)=>{const x=lvlMin(v,l);return x===2?"bad":x===1?"mid":"";};
   let html="",ld="";const step=R.length>96?3:1;
   R.forEach((r,k)=>{if(k%step)return;const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="11">${dayName(r.ms)}</td></tr>`;ld=d;}const t=r.tb||{};
-    html+=`<tr class="${r.day===0?"night":""}"><td>${hhmm(r.ms)}</td><td class="${cls(r.cv,S.cfg.sub.cur)}">${f(r.cv,1)}</td><td>${f(r.cvM,1)}</td><td>${card(r.cd)}</td><td>${r.sl==null?"—":f(r.sl,2)+(r.slTr>0?" ↑":r.slTr<0?" ↓":" ·")}</td><td>${t.ub==null?"—":f(t.ub*100)}</td><td>${t.X==null?"—":f(t.X)}</td><td>${t.rain72==null?"—":f(t.rain72,1)}</td><td>${f(t.T,2)}</td><td class="${clsM(r.uvis,S.cfg.sub.uvis)}">${f(r.uvis,1)}</td><td><span class="chip ${CL[r.cvS]}">${TX[r.cvS]}</span></td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}"><td>${hhmm(r.ms)}</td><td class="${cls(r.cv,subLim().cur)}">${f(r.cv,1)}</td><td>${f(r.cvM,1)}</td><td>${card(r.cd)}</td><td>${r.sl==null?"—":f(r.sl,2)+(r.slTr>0?" ↑":r.slTr<0?" ↓":" ·")}</td><td>${t.ub==null?"—":f(t.ub*100)}</td><td>${t.X==null?"—":f(t.X)}</td><td>${t.rain72==null?"—":f(t.rain72,1)}</td><td>${f(t.T,2)}</td><td class="${clsM(r.uvis,subLim().uvis)}">${f(r.uvis,1)}</td><td><span class="chip ${CL[r.cvS]}">${TX[r.cvS]}</span></td></tr>`;});
   $("tbody2").innerHTML=html;
   drawSub($("chart2"),R);
 }
@@ -1988,7 +2014,7 @@ function drawSub(cv,R){
   R.forEach((r,i)=>{if(r.day===0){x.fillStyle=c("--night");x.fillRect(pl+i*w/n,pt,w/n+0.5,h);}});
   const ks=kTop<=2?0.5:1;x.strokeStyle=c("--line");x.fillStyle=c("--wave");x.textAlign="right";for(let k=0;k<=kTop+1e-6;k+=ks){x.beginPath();x.moveTo(pl,Yk(k));x.lineTo(pl+w,Yk(k));x.stroke();x.fillText(k.toFixed(ks<1?1:0),pl-6,Yk(k)+4);}
   x.textAlign="left";x.fillStyle=c("--silt");const vs=axisStep(vTop);for(let v=0;v<=vTop;v+=vs)x.fillText(v,pl+w+6,Yv(v)+4);
-  const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0)x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms).split(" ")[0]:pad(hr)+"h"),X(i),H-8);});
+  const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
   x.beginPath();let st=false,li=0;R.forEach((r,i)=>{if(r.uvis==null)return;if(!st){x.moveTo(X(i),Yv(0));st=true;}x.lineTo(X(i),Yv(r.uvis));li=i;});if(st){x.lineTo(X(li),Yv(0));x.closePath();x.globalAlpha=.16;x.fillStyle=c("--silt");x.fill();x.globalAlpha=1;}
   const line=(k,col,dash,lw,yf)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let s=false;R.forEach((r,i)=>{const v=r[k];if(v==null)return;s?x.lineTo(X(i),yf(v)):x.moveTo(X(i),yf(v));s=true;});x.stroke();x.setLineDash([]);};
   line("uvis",c("--silt"),[],2,Yv);
@@ -2053,8 +2079,8 @@ $("vForm").addEventListener("submit",async e=>{e.preventDefault();
 // límites del módulo
 const TF=[["auto","Automático"],["none","Ninguna"],["0","Norte"],["45","Noreste"],["90","Este"],["135","Sudeste"],["180","Sur"],["225","Sudoeste"],["270","Oeste"],["315","Noroeste"]];
 $("sTurbFrom").innerHTML=TF.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
-function bindSub(){$("sCurMax").value=S.cfg.sub.cur;$("sVisMin").value=S.cfg.sub.uvis;$("sVref").value=S.cfg.sub.vref;$("sTurbFrom").value=S.place.turb==null?"auto":String(S.place.turb);}
-[["sCurMax","cur"],["sVisMin","uvis"],["sVref","vref"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const v=+$(id).value;if(!(v>=0))return;S.cfg.sub[k]=v;save();render();}));
+function bindSub(){$("sCurMax").value=subLim().cur;$("sVisMin").value=subLim().uvis;$("sVref").value=S.cfg.sub.vref;$("sTurbFrom").value=S.place.turb==null?"auto":String(S.place.turb);}
+[["sCurMax","cur"],["sVisMin","uvis"],["sVref","vref"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const v=+$(id).value;if(!(v>=0))return;if(k==="vref")S.cfg.sub[k]=v;else{P()[k]=v;if(typeof renderCtrl==="function")renderCtrl();}save();render();}));
 $("sTurbFrom").addEventListener("change",()=>{const v=$("sTurbFrom").value;S.place.turb=v==="auto"?null:v;const x=S.fav.find(y=>y.id===S.place.favId);if(x)x.turb=S.place.turb;save();render();});
 $("integ").addEventListener("click",()=>{S.cfg.integ=!S.cfg.integ;save();render();renderCV();});
 
@@ -2310,8 +2336,8 @@ const COLLS=[
     from:r=>({id:r.id,name:r.name,wps:r.waypoints||[],speed:(r.data||{}).speed??null})},
   {t:"work_profiles",get:()=>Object.keys(S.prof).map(k=>{const p=S.prof[k];if(!isUuid(p._id))p._id=uid();return Object.assign({code:k},p);}),
     set:a=>{const o={};a.forEach(p=>{const c=p.code;delete p.code;o[c]=p;});S.prof=o;},
-    to:p=>({id:p._id,code:p.code,name:p.name||p.code,wind_kn:num(p.wind),gust_kn:num(p.gust),wave_m:num(p.wave),rain_mmh:num(p.rain),fog_nm:num(p.fog),daylight_only:!!p.day}),
-    from:r=>({_id:r.id,code:r.code,name:r.name,wind:r.wind_kn,gust:r.gust_kn,wave:r.wave_m,rain:r.rain_mmh,fog:r.fog_nm,day:r.daylight_only})},
+    to:p=>Object.assign({id:p._id,code:p.code,name:p.name||p.code,wind_kn:num(p.wind),gust_kn:num(p.gust),wave_m:num(p.wave),rain_mmh:num(p.rain),fog_nm:num(p.fog),daylight_only:!!p.day},SB.wpX?{current_kn:num(p.cur),uw_vis_m:num(p.uvis)}:{}),
+    from:r=>({_id:r.id,code:r.code,name:r.name,wind:r.wind_kn,gust:r.gust_kn,wave:r.wave_m,rain:r.rain_mmh,fog:r.fog_nm,day:r.daylight_only,cur:r.current_kn??(PROF_DEF[r.code]||{}).cur??null,uvis:r.uw_vis_m??(PROF_DEF[r.code]||{}).uvis??null})},
   {t:"fuel_logs",mod:"flota",get:()=>S.fuelLogs,set:a=>{S.fuelLogs=a;},
     to:x=>({id:x.id,vessel_id:x.vid,kind:x.kind==="parte"?"parte":"viaje",date_from:x.d,date_to:x.d2||null,unit:x.unit==="m3"?"m3":"L",rob_start:num(x.robA),rob_end:num(x.robB),loaded:num(x.load)||0,hours_nav:num(x.hN)||0,hours_tow:num(x.hT)||0,hours_stop:num(x.hD)||0,note:x.note||null}),
     from:r=>({id:r.id,vid:r.vessel_id,kind:r.kind,d:r.date_from,d2:r.date_to,unit:r.unit,robA:r.rob_start,robB:r.rob_end,load:r.loaded,hN:r.hours_nav,hT:r.hours_tow,hD:r.hours_stop,note:r.note||"",ts:Date.parse(r.created_at)||0})},
@@ -2370,6 +2396,7 @@ window.addEventListener("beforeunload",e=>{if(SES.tok&&SES.dirty){e.preventDefau
 // ---- carga de datos de la empresa ----
 async function sbLoad(){
   const org=SB.org.org_id;
+  try{SB.wpX=!(await SB.c.from("work_profiles").select("current_kn").limit(1)).error;}catch(e){SB.wpX=false;}
   SB.miss={};const q=COLLS.map(c=>c.mod&&!modOn(c.mod)?Promise.resolve({data:[]}):SB.c.from(c.t).select("*").eq("org_id",org).then(r=>{if(c.opt&&r.error){SB.miss[c.t]=true;return {data:[]};}return r;}));
   const [us,os,...res]=await Promise.all([SB.c.from("user_settings").select("data").eq("user_id",SB.ctx.user_id).maybeSingle(),SB.c.from("org_settings").select("data").eq("org_id",org).maybeSingle(),...q]);
   res.forEach((r,i)=>{if(r.error)throw r.error;});
@@ -2801,7 +2828,7 @@ function blocks(ids){const out=[],w=win(),L0=P();
     else if(id==="ventanas")out.push({t:T,list:[...$("windows").querySelectorAll("li")].map(li=>[...li.children].map(txt).filter(Boolean).join(" · ")||txt(li))});
     else if(id==="tabla")out.push({t:$("tblTitle").textContent,tbl:domTable("tbody")});
     else if(id==="fuentes"){out.push({t:T+" · "+$("cmpWhen").textContent,tbl:domTable("cmpBody")});out.push({t:"Modelos de oleaje · "+$("cmpWhen").textContent,tbl:domTable("cmpWave")});}
-    else if(id==="sub"){out.push({t:T,kv:kvCards([["Corriente","cCur","cCurI"],["Visibilidad bajo el agua","cVis","cVisI"],["Satélite","cSat","cSatI"],["Marea","cTide","cTideI"]]).concat([["Límites","corriente máx. "+S.cfg.sub.cur+" kn · visibilidad mín. "+S.cfg.sub.uvis+" m"],["Profundidad del sitio",(S.place.depth||20)+" m"]])});out.push({t:"Corriente y visibilidad por hora",tbl:domTable("tbody2")});}
+    else if(id==="sub"){out.push({t:T,kv:kvCards([["Corriente","cCur","cCurI"],["Visibilidad bajo el agua","cVis","cVisI"],["Satélite","cSat","cSatI"],["Marea","cTide","cTideI"]]).concat([["Límites","corriente máx. "+subLim().cur+" kn · visibilidad mín. "+subLim().uvis+" m"],["Profundidad del sitio",(S.place.depth||20)+" m"]])});out.push({t:"Corriente y visibilidad por hora",tbl:domTable("tbody2")});}
     else if(id==="wps"){out.push({t:T,kv:wpHead()});out.push({t:"Waypoints",tbl:wpData(),sheet:"Planilla de derrota"});}
     else if(id==="salidas")out.push({t:T,list:[...$("depList").querySelectorAll("li")].map(li=>[...li.children].filter(c=>c.tagName!=="BUTTON").map(txt).filter(Boolean).join(" · ")||txt(li))});
     else if(id==="tramos")out.push({t:T,tbl:domTable("rBody")});
@@ -2871,7 +2898,7 @@ function renderCtrl(){
   if(S.cfg.win==="custom"){if(!S.cfg.from)S.cfg.from=nowHour();if(!S.cfg.to)S.cfg.to=S.cfg.from+72*36e5;$("wFrom").value=toLocalInput(S.cfg.from);$("wTo").value=toLocalInput(S.cfg.to);}
   document.querySelectorAll("[data-crit]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.crit===S.cfg.crit)));
   $("profSel").innerHTML=Object.keys(S.prof).map(k=>`<option value="${k}">${esc(S.prof[k].name)}</option>`).join("");$("profSel").value=S.profKey;
-  const L0=P();$("profName").textContent=L0.name;$("lWind").value=L0.wind;$("lGust").value=L0.gust;$("lWave").value=L0.wave;$("lRain").value=L0.rain;$("lFog").value=L0.fog;$("lDay").checked=!!L0.day;
+  const L0=P();$("profName").textContent=L0.name;$("lWind").value=L0.wind;$("lGust").value=L0.gust;$("lWave").value=L0.wave;$("lRain").value=L0.rain;$("lFog").value=L0.fog;$("lCur").value=L0.cur??"";$("lUvis").value=L0.uvis??"";$("lDay").checked=!!L0.day;
   bindSub();
 }
 $("mPoint").addEventListener("click",()=>{if(S.mode==="point")return;S.mode="point";save();renderCtrl();renderPlace();drawMap(true);reload();});
@@ -2884,6 +2911,7 @@ document.querySelectorAll("[data-crit]").forEach(b=>b.addEventListener("click",(
 $("profSel").addEventListener("change",()=>{S.profKey=$("profSel").value;save();renderCtrl();render();});
 [["lWind","wind"],["lGust","gust"],["lWave","wave"],["lRain","rain"],["lFog","fog"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const v=+$(id).value;if(!(v>=0))return;P()[k]=v;save();render();}));
 $("lDay").addEventListener("change",()=>{P().day=$("lDay").checked;save();render();});
+[["lCur","cur"],["lUvis","uvis"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{const t=$(id).value.trim();if(t===""){P()[k]=null;}else{const v=+t;if(!(v>=0))return;P()[k]=v;}save();bindSub();render();if(typeof renderCV==="function")renderCV();}));
 $("lReset").addEventListener("click",()=>{S.prof[S.profKey]=Object.assign({},PROF_DEF[S.profKey]);save();renderCtrl();render();});
 $("printBtn").addEventListener("click",()=>window.print());
 $("shareBtn").addEventListener("click",async()=>{
@@ -3137,7 +3165,7 @@ const XV=[
   {id:"rain",g:"Meteorología",lab:"Lluvia",u:"mm/h",ax:"mm/h",v:r=>r.rain},
   {id:"vis",g:"Meteorología",lab:"Visibilidad",u:"nm",ax:"nm",v:r=>r.visNm},
   {id:"temp",g:"Meteorología",lab:"Temperatura del aire",u:"°C",ax:"°C",v:r=>r.temp},
-  {id:"st",g:"Meteorología",lab:"Apto / no apto según el perfil",band:true,tbl:r=>!r.st?"—":["Apto","Marginal","No apto"][r.st.s]+(r.st.night?" · de noche":"")},
+  {id:"st",g:"Meteorología",lab:"Apto / no apto según el perfil",band:true,tbl:r=>!r.st?"—":["Apto","Marginal","No apto"][r.st.s]+((r.st.s>0||r.st.night)?" · "+stWhy(r):"")},
   {id:"dist",g:"Travesía",lab:"Millas recorridas",u:"MN",ax:"MN",route:true,v:r=>r.dist},
   {id:"course",g:"Travesía",lab:"Rumbo y viento relativo",route:true,tbl:r=>r.course==null?"—":Math.round(r.course)+"° · viento por "+(r.dir!=null?relSector(r.dir,r.course):"—")},
   {id:"eta",g:"Travesía",lab:"Paso por los waypoints",route:true,marker:true},
@@ -3195,7 +3223,7 @@ function drawX(x,W,H,X,sel,light){
     X.etas.forEach((e,k)=>{if(e.t<t0-36e5||e.t>t1+36e5)return;const px=Math.round(XX(clamp(e.t,t0,t1)))+.5;x.strokeStyle=many?"rgba(128,128,128,.35)":mut;x.setLineDash([3,3]);x.beginPath();x.moveTo(px,pt);x.lineTo(px,H-pb-band);x.stroke();x.setLineDash([]);
       const lab="WP"+(e.i+1),wd=x.measureText(lab).width;if(px-lastL>=wd+8){x.fillStyle=ink;x.fillText(lab,px,pt-3);lastL=px;}});}
   x.fillStyle=mut;x.font="10px sans-serif";x.textAlign="center";const span=t1-t0,stepH=span>8*864e5?24:span>3*864e5?12:span>36*36e5?6:3;
-  for(let t=Math.ceil(t0/36e5)*36e5;t<=t1;t+=36e5){const d=new Date(t);if(d.getHours()%stepH)continue;x.fillText(d.getHours()===0||stepH>=24?dayName(t):hhmm(t),XX(t),H-pb+(band?4:0)+14);}
+  for(let t=Math.ceil(t0/36e5)*36e5;t<=t1;t+=36e5){const d=new Date(t);if(d.getHours()%stepH)continue;const isD=d.getHours()===0||stepH>=24;x.font=isD?"700 11px sans-serif":"10px sans-serif";x.fillStyle=isD?ink:mut;x.fillText(isD?dayName(t):hhmm(t),XX(t),H-pb+(band?4:0)+14);}
   let lx=pl;x.textAlign="left";x.font="11px sans-serif";
   series.forEach(v=>{const t=v.lab+" ("+v.u+")",wd=x.measureText(t).width;if(lx+wd+30>W){return;}x.strokeStyle=xColor(v);x.lineWidth=3;x.setLineDash(v.dash?[5,3]:[]);x.beginPath();x.moveTo(lx,10);x.lineTo(lx+16,10);x.stroke();x.setLineDash([]);x.fillStyle=ink;x.fillText(t,lx+20,14);lx+=wd+34;});}
 function xCanvasExport(o){const sel=xSel(o),X=xRows(o);if(X.err)return null;const W=1600,H=Math.round(xHeight(sel)*1.25),cv=document.createElement("canvas");cv.width=W;cv.height=H;
@@ -3273,6 +3301,27 @@ $("ezList").addEventListener("click",async e=>{if(!e.target.closest("#ezAdd"))re
     catch(err){errs.push((c.channelName||c.deviceSerial)+": "+err.message);}}
   save();renderCamTool();ezRender();
   ezMsg((ok?`Listo: ${ok} cámara(s) agregada(s) con video válido por 720 días. Armá un perfil abajo para verlas.`:"")+(errs.length?" No se pudo: "+errs.join(" · "):""));});
+
+// ---- ayudas al pasar el mouse por los encabezados de las tablas ----
+const TH_TIPS={"Hora":"Hora local del pronóstico.","Viento":"Viento medio sostenido pronosticado, a 10 m de altura, en nudos (kn). Según el criterio: promedio ponderado de las fuentes o el peor valor.",
+  "Dir.":"Dirección desde la que sopla el viento.","Ráfaga":"Ráfagas de viento pronosticadas: picos breves de viento, en nudos (kn).","Rango modelos":"Viento mínimo y máximo entre todas las fuentes para esa hora. Cuanto más amplio, más incertidumbre.",
+  "Coincid.":"Coincidencia entre modelos: alta si el viento difiere 4 kn o menos entre fuentes, media hasta 8 kn, baja si difiere más.","Hs":"Altura significativa de ola, en metros: promedio del tercio de olas más altas. Suma mar de viento y mar de fondo. Algunas olas sueltas pueden llegar a casi el doble.",
+  "Tp":"Período pico de ola, en segundos: tiempo entre crestas de las olas dominantes. Más largo = ola más tendida y con más energía.","Dir. ola":"Dirección desde la que llegan las olas.",
+  "Mar viento":"Altura de la ola generada por el viento del lugar (mar de viento), en metros: corta y empinada.","Mar fondo":"Altura del mar de fondo (swell), en metros: olas generadas lejos, más largas y regulares.",
+  "Lluvia":"Precipitación prevista, en milímetros por hora.","Prob.":"Probabilidad de que llueva en esa hora.","Visib.":"Visibilidad horizontal en superficie, en millas náuticas (reducida por niebla o lluvia).",
+  "Estado":"Resultado frente a los límites del perfil: Apto, Marginal (80 % o más de algún límite) o No apto. Debajo se indica qué límite lo determina: ✖ supera el límite, ⚠ está cerca.",
+  "Día":"Día del pronóstico.","Confianza":"Confianza del pronóstico según los días de anticipación: alta hasta 3 días, media hasta el día 6, baja después.","Viento máx.":"Viento medio más alto del día, en nudos.","Dir. predom.":"Dirección predominante del viento en el día.",
+  "Ráfaga máx.":"Ráfaga más alta del día, en nudos.","Dispersión modelos":"Diferencia de viento máximo entre el modelo más alto y el más bajo. Más de 8 kn indica poca coincidencia.","Hs máx.":"Altura significativa de ola más alta del día, en metros.",
+  "Lluvia total":"Lluvia acumulada en el día, en milímetros.","Visib. mín.":"Visibilidad más baja del día, en millas náuticas.","Horas aptas":"Horas del día que cumplen todos los límites del perfil.","Estado del día":"Resumen del día: probable ventana (3 h aptas o más), ventana corta o sin ventana.",
+  "Fuente":"Modelo o servicio meteorológico.","Origen":"Organismo que produce el modelo.","Peso":"Peso de la fuente en el promedio ponderado (más alto = más confiable en general o más cerca del punto).","Modelo de oleaje":"Modelo numérico de olas.",
+  "Corriente corr.":"Corriente corregida con las observaciones de campo, en nudos.","Hacia":"Dirección hacia la que corre la corriente.","Nivel mar":"Nivel del mar respecto del medio (marea más efecto del viento), en metros.",
+  "Ola en el fondo":"Velocidad del agua en el fondo provocada por las olas: indica cuánto sedimento levantan.","Turbidez":"Índice de turbidez estimado del agua.","Visibilidad":"Visibilidad bajo el agua estimada, en metros.",
+  "Rumbo":"Rumbo verdadero del tramo.","Viento rel.":"De qué lado recibe el viento el buque (proa, amura, través, aleta, popa).","Ola rel.":"De qué lado recibe la ola el buque.","Milla":"Millas recorridas desde la partida.","ETA":"Hora estimada de paso.",
+  "Paso (ETA)":"Hora estimada de paso por el waypoint.","Millas":"Millas recorridas desde la partida.","Apto / no apto según el perfil":"Resultado frente a los límites del perfil y qué límite lo determina."};
+const thNorm=t=>String(t||"").replace(/\s+/g," ").trim();
+function applyThTips(root){(root||document).querySelectorAll("thead th").forEach(th=>{const k=thNorm(th.textContent);const tip=TH_TIPS[k]||TH_TIPS[k.replace(/\s*\(.*\)$/,"")];if(tip&&th.title!==tip)th.title=tip;});}
+applyThTips(document);
+{const r1=render;render=function(){const o=r1.apply(this,arguments);try{applyThTips(document);}catch(e){}return o;};}
 renderAll();reload();initSession();
 })();
 </script>

@@ -173,6 +173,17 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);co
 dialog::backdrop{background:rgba(5,15,25,.45)}
 .ckl{display:grid;gap:6px;margin:10px 0}
 body.inop .opdup{display:none!important}
+.mttabs{display:flex;gap:6px;flex-wrap:wrap}
+.mttabs button{background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 14px;border-radius:999px;font-weight:600}
+.mttabs button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.mtban{border-left:4px solid var(--accent);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xvars{display:flex;flex-wrap:wrap;gap:4px 14px}
+.xvars fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0}
+.xvars legend{font-size:.75rem;color:var(--muted);padding:0 4px}
+#mtXChart{width:100%;display:block}
+.wst{font-size:.8rem}
+.mtrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.mtrow[hidden],.mtban[hidden]{display:none}
 .ofgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
 .ofgrid>div{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px}
 .ofgrid .lbl{width:100%}
@@ -333,10 +344,10 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <div style="display:grid;gap:4px" class="vh"><span class="lbl">Consulta</span>
     <div class="seg" role="group" aria-label="Tipo de consulta"><button type="button" id="mPoint" aria-pressed="true">Punto</button><button type="button" id="mRoute" aria-pressed="false">Ruta</button><button type="button" id="mNav" aria-pressed="false">Navegación</button></div></div>
   <label for="profSel">Perfil de operación<select id="profSel"></select></label>
-  <div style="display:grid;gap:4px"><span class="lbl">Ventana</span>
+  <div style="display:grid;gap:4px" class="opdup"><span class="lbl">Ventana</span>
     <div class="seg" role="group" aria-label="Ventana de pronóstico"><button type="button" data-win="72" aria-pressed="true">72 h</button><button type="button" data-win="10d" aria-pressed="false">10 días</button><button type="button" data-win="custom" aria-pressed="false">Personalizada</button></div></div>
-  <label for="wFrom" class="cw" hidden>Desde<input type="datetime-local" id="wFrom"></label>
-  <label for="wTo" class="cw" hidden>Hasta<input type="datetime-local" id="wTo"></label>
+  <label for="wFrom" class="cw opdup" hidden>Desde<input type="datetime-local" id="wFrom"></label>
+  <label for="wTo" class="cw opdup" hidden>Hasta<input type="datetime-local" id="wTo"></label>
   <div style="display:grid;gap:4px"><span class="lbl">Criterio</span>
     <div class="seg" role="group" aria-label="Criterio de ponderación"><button type="button" data-crit="pond" aria-pressed="true">Ponderado</button><button type="button" data-crit="cons" aria-pressed="false">Conservador</button></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto" class="opdup">
@@ -375,6 +386,10 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <div class="camgrid" id="ocGrid"></div>
   <p class="note" id="ocMsg" style="margin:8px 0 0"></p>
 </details>
+<div class="stack vh noprint" id="mtTop" style="gap:8px">
+  <nav class="mttabs" id="mtTabs" aria-label="Grupos de Meteorología"></nav>
+  <div class="panel mtban" id="mtBan" hidden></div>
+</div>
 <div class="lt-warn" id="staleWarn" hidden><b>Sin actualizar</b><span id="staleTxt"></span></div>
 <div class="lt-warn" id="ltWarn" hidden><b>Menos exacto</b><span id="ltTxt"></span></div>
 
@@ -454,9 +469,38 @@ tr.req td{border-bottom:2px solid var(--ink)}
 <div class="srcs" id="srcState" aria-label="Estado de las fuentes"></div>
 <div class="wgbar noprint" id="wgBar" role="region" aria-label="Windguru"></div>
 
+<section class="vh stack" id="mtWins" aria-labelledby="h-mtw">
+  <h2 id="h-mtw">Ventanas de tiempo de la operación</h2>
+  <div class="panel stack">
+    <p class="note" style="margin:0" id="mtWinsHelp"></p>
+    <div class="tbl"><table><thead><tr><th>Activa</th><th>Nombre</th><th>Desde</th><th>Hasta</th><th>Duración</th><th>Resultado con el perfil</th><th></th></tr></thead><tbody id="mtWinBody"></tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" id="mtWinAdd">Nueva ventana</button><button type="button" class="ghost small" id="mtWinDep">Ventana desde la zarpada actual</button><button type="button" class="ghost small" id="mtWinFind">Buscar la primera ventana que cumpla</button></div>
+    <p class="note" id="mtWinMsg" role="status" style="margin:0"></p>
+  </div>
+</section>
+<section class="vh stack" id="mtCross" aria-labelledby="h-mtx">
+  <h2 id="h-mtx">Cruce a criterio</h2>
+  <div class="panel stack">
+    <p class="note" style="margin:0">Tildá qué información cruzar. El gráfico comparte el eje de tiempo (sombreado: horas no aptas para el perfil; gris: noche) y la tabla resume cada <span id="mtXUnit">waypoint</span>. Se guarda en la operación y se puede exportar.</p>
+    <div class="xvars" id="mtXVars"></div>
+    <canvas id="mtXChart" aria-label="Gráfico del cruce de información"></canvas>
+    <div class="tbl"><table><thead id="mtXHead"></thead><tbody id="mtXBody"></tbody></table></div>
+    <p class="note" id="mtXNote" style="margin:0"></p>
+  </div>
+</section>
+<div class="panel vh noprint mtrow" id="mtWpBox">
+  <label class="lbl" for="mtWpSel">Waypoint para Windguru y Windy<select id="mtWpSel"></select></label>
+  <span class="note" style="margin:0">La tabla de Windguru, el spot público más cercano y el mapa de Windy se centran en el waypoint elegido.</span>
+</div>
+<div class="panel vh noprint mtrow" id="mtSubBox">
+  <label class="lbl" for="mtSubSel">Waypoint para el análisis bajo el agua<select id="mtSubSel"></select></label>
+  <button type="button" class="small" id="mtSubGo">Analizar este waypoint como punto</button>
+  <span class="note" style="margin:0">Corriente, visibilidad bajo el agua y marea se calculan sobre un punto. Mientras analizás un waypoint, todas las pestañas muestran ese punto; con «Volver a la ruta» se recupera la vista de la travesía.</span>
+</div>
+
 <!-- ================= MODO PUNTO ================= -->
 <div id="viewPoint" class="stack" style="gap:18px">
-<section aria-label="Condiciones actuales">
+<section aria-label="Condiciones actuales" id="pCur">
   <div class="inst">
     <div class="card"><div class="lbl">Viento medio</div>
       <div class="row"><svg class="arrow" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="var(--line)" stroke-width="2"/><g id="arrowG"><path d="M20 6 L26 22 L20 18 L14 22 Z" fill="var(--accent)"/><line x1="20" y1="18" x2="20" y2="34" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></g></svg>
@@ -470,7 +514,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
 </section>
 
-<section aria-labelledby="h-win">
+<section aria-labelledby="h-win" id="pWin">
   <h2 id="h-win">Ventanas operativas</h2>
   <div class="panel">
     <div class="strip click" id="strip"></div>
@@ -480,7 +524,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
 </section>
 
-<section aria-labelledby="h-chart">
+<section aria-labelledby="h-chart" id="pChart">
   <h2 id="h-chart">Viento, ráfagas y ola</h2>
   <div class="panel">
     <canvas id="chart" aria-label="Gráfico de viento, ráfagas y ola"></canvas>
@@ -488,13 +532,13 @@ tr.req td{border-bottom:2px solid var(--ink)}
   </div>
 </section>
 
-<section aria-labelledby="h-tbl">
+<section aria-labelledby="h-tbl" id="pTbl">
   <h2 id="h-tbl"><span id="tblTitle">Pronóstico horario</span></h2>
   <div class="panel tbl"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   <p class="note" id="tblNote"></p>
 </section>
 
-<section aria-labelledby="h-cmp">
+<section aria-labelledby="h-cmp" id="pCmp">
   <h2 id="h-cmp">Comparación de fuentes · <span id="cmpWhen">—</span></h2>
   <div class="panel tbl"><table><thead><tr><th>Fuente</th><th>Origen</th><th>Viento</th><th>Dir.</th><th>Ráfaga</th><th>Lluvia</th><th>Peso</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
   <div class="panel tbl"><table><thead><tr><th>Modelo de oleaje</th><th>Hs</th><th>Peso</th></tr></thead><tbody id="cmpWave"></tbody></table></div>
@@ -656,7 +700,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <span id="integNote">La previsión general no considera corriente ni visibilidad bajo el agua.</span>
     </div>
   </div>
-  <p class="note" id="cvRouteNote" hidden>El módulo subacuático trabaja sobre un punto. Pasá a «Punto» para evaluar un sitio de inspección.</p>
+  <p class="note" id="cvRouteNote" hidden>El análisis bajo el agua trabaja sobre un punto: elegí arriba el waypoint y tocá «Analizar este waypoint como punto».</p>
   <div id="cvBody" class="stack" style="gap:14px">
   <div class="inst">
     <div class="card"><div class="lbl">Corriente (corregida)</div>
@@ -859,6 +903,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
 <dialog id="expDlg" aria-labelledby="expH">
   <h2 id="expH">Exportar</h2>
   <p class="note">Elegí qué incluir. El Excel lleva una hoja por sección; los gráficos van solo en el PDF.</p>
+  <label class="lbl" for="expWin" id="expWinL" hidden>Meteorología a exportar<select id="expWin"></select></label>
   <div class="ckl" id="expList"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" id="expAll">Marcar todo</button><button type="button" class="ghost small" id="expNone">Desmarcar todo</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" id="expPdf">Descargar PDF</button><button type="button" id="expXls">Descargar Excel</button><button type="button" class="ghost" id="expClose">Cerrar</button></div>
@@ -1996,9 +2041,10 @@ $("integ").addEventListener("click",()=>{S.cfg.integ=!S.cfg.integ;save();render(
 // ======================= Windy / Windguru / enlaces =======================
 let wov="wind";
 function renderExt(){
-  let lat=S.place.lat,lon=S.place.lon,z=9;
+  let lat=S.place.lat,lon=S.place.lon,z=9;const xp=wxPt();
   if(S.mode==="route"&&S.route.wps.length){const w=S.route.wps,la=w.map(p=>p.lat),lo=w.map(p=>p.lon);lat=(Math.min(...la)+Math.max(...la))/2;lon=(Math.min(...lo)+Math.max(...lo))/2;const span=Math.max(Math.max(...la)-Math.min(...la),Math.max(...lo)-Math.min(...lo));z=span>8?5:span>4?6:span>2?7:span>1?8:9;}
-  const src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=kt&zoom=${z}&overlay=${wov}&product=ecmwf&level=surface&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&detailLat=${lat.toFixed(3)}&detailLon=${lon.toFixed(3)}&detail=${S.mode==="point"}&marker=true`;
+  if(xp!==S.place){lat=+xp.lat;lon=+xp.lon;z=9;}
+  const src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=kt&zoom=${z}&overlay=${wov}&product=ecmwf&level=surface&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&detailLat=${lat.toFixed(3)}&detailLon=${lon.toFixed(3)}&detail=${S.mode==="point"||xp!==S.place}&marker=true`;
   if($("windy").dataset.src!==src){$("windy").src=src;$("windy").dataset.src=src;}
   const L=[[`https://www.windy.com/${lat.toFixed(3)}/${lon.toFixed(3)}?${lat.toFixed(3)},${lon.toFixed(3)},${z}`,"Windy","Pronóstico detallado, comparación de modelos y oleaje en el punto."],
     [`https://www.windguru.cz/map/?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&zoom=${z}`,"Windguru","Mapa en el punto; elegí el spot más cercano para ver su tabla."],
@@ -2007,9 +2053,9 @@ function renderExt(){
     ["https://www.hidro.gov.ar/","Servicio de Hidrografía Naval","Mareas, avisos a los navegantes y pronóstico del Río de la Plata."],
     ["https://www.inumet.gub.uy/","INUMET","Servicio meteorológico de Uruguay."]];
   $("extLinks").innerHTML=L.map(x=>`<a href="${x[0]}" target="_blank" rel="noopener"><b>${x[1]}</b><span>${x[2]}</span></a>`).join("");
-  const sp=wgSpotPick({lat,lon},S.mode==="point"?S.place.wg:"");$("wgBox").hidden=!sp;
+  const sp=wgSpotPick({lat,lon},S.mode==="point"&&xp===S.place?S.place.wg:"");$("wgBox").hidden=!sp;
   if(sp){$("wgId").textContent=sp.id;$("wgSpotName").textContent=sp.name+(sp.km>=1?` · a ${Math.round(sp.km)} km`:"");
-    $("wgSpotNote").innerHTML=(sp.note?sp.note+" ":"")+(sp.manual?"Es el spot fijado a mano para este lugar.":"Se elige solo: es el spot público de Windguru más cercano a "+(S.mode==="point"?"este lugar":"el centro de la ruta")+".")+` <b>Es la tabla del spot, no del punto exacto</b>, y no entra al pronóstico ponderado (el del punto exacto es la tabla «Windguru en las coordenadas exactas»).`;
+    $("wgSpotNote").innerHTML=(sp.note?sp.note+" ":"")+(sp.manual?"Es el spot fijado a mano para este lugar.":"Se elige solo: es el spot público de Windguru más cercano a "+(S.mode==="point"?"este lugar":xp!==S.place?"«"+xp.name+"»":"el centro de la ruta")+".")+` <b>Es la tabla del spot, no del punto exacto</b>, y no entra al pronóstico ponderado (el del punto exacto es la tabla «Windguru en las coordenadas exactas»).`;
     $("wgSpotDel").hidden=!sp.manual;}
   const wg=sp&&String(sp.id);
   if(wg&&$("wgWidget").dataset.spot!==wg){$("wgWidget").dataset.spot=wg;$("wgWidget").innerHTML="";
@@ -2398,16 +2444,20 @@ async function initSession(){
   syncStatus("Sin iniciar sesión");auOpen();}
 
 // ======================= Vistas: inicio, operaciones, consulta, biblioteca, herramientas =======================
-const STEPS=[["plan","Planificar",null],["ventana","Ventana",null],["comb","Combustible","combustible"],["sub","Subacuático","subacuatico"],["seg","Seguimiento","carta"],["cierre","Cierre",null]];
+const STEPS=[["plan","Planificar",null],["ventana","Meteorología",null],["comb","Combustible","combustible"],["seg","Seguimiento","carta"],["cierre","Cierre",null]];
 const LIBS=[["buques","Buques","flota"],["lugares","Lugares",null],["perfiles","Perfiles de trabajo",null],["rutas","Rutas guardadas","derrota"]];
 const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null]];
 const KINDS={remolque:"Remolque",navegacion:"Navegación",inspeccion:"Inspección subacuática",fondeo:"Fondeo / maniobra",otra:"Otra"};
 const KIND_PROF={remolque:"remolque",navegacion:"remolque",inspeccion:"buceo",fondeo:"fondeo",otra:null};
 const STAT={planificada:["Planificada","warn"],activa:["Activa","go"],cerrada:["Cerrada",""],cancelada:["Cancelada","stop"]};
-const VIS={ctrlBar:["consulta","op:plan","op:ventana","op:comb"],planBlock:["consulta","op:plan","op:seg"],verdict:["consulta","op:ventana"],srcState:["consulta","op:ventana"],
-  staleWarn:["consulta","op:ventana"],wgBar:["consulta","op:plan","op:ventana"],wgApi:["tool:windguru"],wxExt:["consulta"],ltWarn:["consulta","op:ventana"],viewPoint:["consulta"],viewRoute:["op:plan","op:ventana","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana"],secDep:["op:ventana"],
-  rvTabs:["op:ventana"],rvWrap:["op:ventana"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles"],secWindy:["consulta","tool:windguru"],cvmod:["consulta","op:sub"],secVes:["lib:buques","op:cierre"],
-  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"],opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"]};
+const VIS={ctrlBar:["consulta","op:plan","op:ventana:*","op:comb"],planBlock:["consulta","op:plan","op:seg"],verdict:["consulta","op:ventana:*"],srcState:["consulta","op:ventana:*"],
+  staleWarn:["consulta","op:ventana:*"],wgBar:["consulta","op:plan","op:ventana:fuentes"],wgApi:["tool:windguru"],wxExt:["consulta","op:ventana:fuentes"],ltWarn:["consulta","op:ventana:*"],
+  viewPoint:["consulta","op:ventana:*"],pCur:["consulta","op:ventana:resumen"],pWin:["consulta","op:ventana:ventanas"],pChart:["consulta","op:ventana:resumen"],pTbl:["consulta","op:ventana:detalle"],pCmp:["consulta","op:ventana:fuentes"],
+  viewRoute:["op:plan","op:ventana:*","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana:resumen"],secDep:["op:ventana:ventanas"],
+  rvTabs:["op:ventana:detalle"],rvPassView:["op:ventana:detalle"],rvPtsView:["op:ventana:detalle"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles","op:ventana:ventanas"],secWindy:["consulta","tool:windguru","op:ventana:fuentes"],
+  cvmod:["consulta","op:ventana:subacuatico"],secVes:["lib:buques","op:cierre"],
+  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"],
+  opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"],mtTop:["op:ventana:*"],mtWins:["op:ventana:ventanas"],mtCross:["op:ventana:cruce"],mtWpBox:["op:ventana:fuentes"],mtSubBox:["op:ventana:subacuatico"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
 // La ruta que se edita (S.route) es la de la operación abierta; fuera de una operación es una ruta suelta.
 // Así un «Abrir ruta», una importación o un cambio de waypoints nunca cae en otra operación.
@@ -2416,19 +2466,25 @@ function bindRoute(){const inOp=S.ui&&S.ui.view==="op",o=inOp?curOp():null;
   if(o){o.route=o.route||{wps:[]};if(!Array.isArray(o.route.wps))o.route.wps=[];if(S.route!==o.route)S.route=o.route;}
   else if(S.ops.some(x=>x.route===S.route)){looseRoute=looseRoute||{wps:[],speed:6,dep:null,name:""};S.route=looseRoute;}
   return o;}
-function viewKey(){const u=S.ui;return u.view==="op"?"op:"+u.step:u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
+function viewKey(){const u=S.ui;return u.view==="op"?(u.step==="ventana"?"op:ventana:"+mtCur():"op:"+u.step):u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
 function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.startsWith("op:"));for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
   document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico")));
     if((S.ui.view===v)||(v==="ops"&&S.ui.view==="op"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function applyView(){
   S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});
   if(S.ui.view==="op"&&!curOp())S.ui.view="ops";
+  if(S.ui.view==="op"&&S.ui.step==="sub"){S.ui.step="ventana";S.ui.mt="subacuatico";}
   bindRoute();
-  const k=viewKey();let want=null;
-  if(k==="consulta"||k==="op:sub")want="point";else if(k==="op:seg")want="nav";else if(k.startsWith("op:"))want="route";
-  if(k==="op:sub"){const o=curOp();if(o&&o.place)S.place=o.place;}
+  const k=viewKey();let want=null,moved=false;
+  if(k==="consulta"){want="point";moved=mtLeaveOp();}
+  else if(k==="op:seg")want="nav";
+  else if(k.startsWith("op:ventana")){const o=curOp(),pp=opPoint(o);mtApplyWin(o,pp);if(pp){want="point";moved=mtSetPlace(o,pp);}else want="route";}
+  else if(k.startsWith("op:"))want="route";
   applyVis();renderViews();renderWgBar();renderWgHere();
   if(want&&S.mode!==want){S.mode=want;renderCtrl();renderPlace();renderRouteEd();renderFavs();drawMap(true);if(want==="nav")navRender();else reload();}
+  else if(moved){renderPlace();drawMap(true);reload();}
+  else if(k.startsWith("op:ventana")&&D)render();
+  if(k.startsWith("op:ventana"))renderMeteo();
   else if(want){setTimeout(()=>{if(typeof mapSize==="function")mapSize();},30);}
   window.scrollTo({top:0});}
 function go(view,extra){S.ui=Object.assign({},S.ui,{view},extra||{});if(view==="tool"&&S.ui.tool==="export"){S.ui.tool="windguru";}save();applyView();}
@@ -2459,7 +2515,7 @@ function renderViews(){
     $("ohSteps").innerHTML=STEPS.filter(s=>!s[2]||modOn(s[2])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
   if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
   if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();}
+  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
 $("ohSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go("op",{step:b.dataset.step});});
 $("libTabs").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(b)go("lib",{lib:b.dataset.lib});});
 $("toolTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;if(b.dataset.tool==="export"){$("expOpen").click();return;}go("tool",{tool:b.dataset.tool});});
@@ -2651,18 +2707,18 @@ async function wgNow(){WG.nowMsg="Pidiendo la descarga…";renderWgAll();
   if(data&&data.ok){WG.req=Date.now();WG.fail=false;WG.nowMsg="Pedido enviado. Esperando al servidor… (suele tardar 1 o 2 minutos)";[30,60,90,120,180,240,300,370].forEach(s=>setTimeout(wgLoad,s*1000));}
   renderWgAll();}
 const windBg=v=>v==null?"":v<10?"":v<15?"background:rgba(46,155,95,.18)":v<20?"background:rgba(224,160,48,.25)":v<25?"background:rgba(224,120,48,.35)":"background:rgba(200,55,45,.35)";
-function renderWgHere(){const el=$("wgHere");if(!el)return;
-  if($("extCtx"))$("extCtx").textContent=`Mapas y enlaces centrados en «${S.place.name||"Punto"}» (${llDisp(S.place.lat,true)} ${llDisp(S.place.lon,false)}).`;
+function renderWgHere(){const el=$("wgHere");if(!el)return;const PL=wxPt();
+  if($("extCtx"))$("extCtx").textContent=`Mapas y enlaces centrados en «${PL.name||"Punto"}» (${llDisp(PL.lat,true)} ${llDisp(PL.lon,false)}).`;
   if(!modOn("windguru")){el.hidden=true;return;}el.hidden=false;wgFix();
-  const k=wgK(S.place.lat,S.place.lon),x=WG.doc&&WG.doc.points&&WG.doc.points[k];
-  const head=`<div class="lbl">Windguru en las coordenadas exactas · ${esc(S.place.name||"Punto")}</div>`;
+  const k=wgK(PL.lat,PL.lon),x=WG.doc&&WG.doc.points&&WG.doc.points[k];
+  const head=`<div class="lbl">Windguru en las coordenadas exactas · ${esc(PL.name||"Punto")}</div>`;
   if(!SES.tok){el.innerHTML=head+'<p class="note" style="margin:0">Iniciá sesión para ver el pronóstico de Windguru de este punto.</p>';return;}
   let x2=x&&x.mix&&Array.isArray(x.mix.time)?x:null,dNm=0,alt="";
-  if(!x2&&wgOnOrg()&&WG.doc&&WG.doc.points){let best=null;for(const kk in WG.doc.points){const p=WG.doc.points[kk];if(!p||!p.mix||!Array.isArray(p.mix.time))continue;const d=distNm(S.place,{lat:p.lat,lon:p.lon});if(!best||d<best.d)best={p,d};}
+  if(!x2&&wgOnOrg()&&WG.doc&&WG.doc.points){let best=null;for(const kk in WG.doc.points){const p=WG.doc.points[kk];if(!p||!p.mix||!Array.isArray(p.mix.time))continue;const d=distNm(PL,{lat:p.lat,lon:p.lon});if(!best||d<best.d)best={p,d};}
     if(best){x2=best.p;dNm=best.d;const inList=(S.wg.pts||[]).some(p=>wgK(p.lat,p.lon)===k);
       alt=`<p class="note" style="margin:0 0 6px;padding:6px 8px;border-left:3px solid var(--${dNm>25?"stop":"warn"})"><b>Este punto no tiene datos propios de Windguru.</b> Se muestra el lugar con datos más cercano: <b>${esc(x2.name||"")}</b>, a <b>${f(dNm,dNm<10?1:0)} MN</b>${dNm>25?" (lejos: solo orientativo, no entra al ponderado)":dNm>8?" (entra al ponderado con peso reducido)":""}. ${inList?"Los datos de este punto exacto llegan en la próxima hora.":"Para tenerlo exacto, activá «Windguru en este lugar» (usa una de las 40 ubicaciones del mes)."}</p>`;}}
   if(!x2){const inList=(S.wg.pts||[]).some(p=>wgK(p.lat,p.lon)===k);
-    el.innerHTML=head+`<p class="note" style="margin:0">${!wgOnOrg()?"Windguru está apagado para la empresa.":WG.err?"No se pudo leer Windguru: "+esc(WG.err):!WG.doc?"El servidor todavía no entregó ningún pronóstico de Windguru."+(WG.fail?" La última descarga falló.":""):inList?"Todavía no hay datos de este punto: se descarga en la próxima hora, o pedilo ahora.":"Este lugar no tiene Windguru activado. Activalo con el interruptor «Windguru en este lugar» de más arriba."} <a href="https://www.windguru.cz/map/?lat=${S.place.lat.toFixed(4)}&lon=${S.place.lon.toFixed(4)}&zoom=9" target="_blank" rel="noopener">Ver en el mapa de Windguru</a></p><div class="wgrow">${inList||!WG.doc?wgNowBtn():""}${wgNowMsgHtml()}</div>`;return;}
+    el.innerHTML=head+`<p class="note" style="margin:0">${!wgOnOrg()?"Windguru está apagado para la empresa.":WG.err?"No se pudo leer Windguru: "+esc(WG.err):!WG.doc?"El servidor todavía no entregó ningún pronóstico de Windguru."+(WG.fail?" La última descarga falló.":""):inList?"Todavía no hay datos de este punto: se descarga en la próxima hora, o pedilo ahora.":"Este lugar no tiene Windguru activado. Activalo con el interruptor «Windguru en este lugar» de más arriba."} <a href="https://www.windguru.cz/map/?lat=${PL.lat.toFixed(4)}&lon=${PL.lon.toFixed(4)}&zoom=9" target="_blank" rel="noopener">Ver en el mapa de Windguru</a></p><div class="wgrow">${inList||!WG.doc?wgNowBtn():""}${wgNowMsgHtml()}</div>`;return;}
   const M=x2.mix,cv=wgConv(x2.units),T=M.time.map(t=>Date.parse(t)),now=Date.now(),W=x2.wave&&Array.isArray(x2.wave.time)?x2.wave:null;
   const hk=W?["HTSGW","WVHGT","SWH","HS","WAVEH","HTSG"].find(z=>Array.isArray(W[z])):null,WT=W?W.time.map(t=>Date.parse(t)):[];
   const cols=[];for(let i=0;i<T.length;i++){if(T[i]<now-54e5)continue;if(cols.length&&T[i]-cols[cols.length-1].t<3*36e5-6e4)continue;cols.push({t:T[i],i});}
@@ -2672,7 +2728,7 @@ function renderWgHere(){const el=$("wgHere");if(!el)return;
   const td=(v,st,c)=>`<td style="text-align:center;${c&&c.nd?"border-left:2px solid var(--line);":""}${st||""}">${v}</td>`;
   const row=(lab,fn)=>`<tr><th scope="row" style="text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--panel);z-index:1">${lab}</th>${cols.map(fn).join("")}</tr>`;
   const fresh=WG.flash&&Date.now()-WG.flash<10*60e3;
-  el.innerHTML=head+alt+`<div class="note" style="margin:0">WG Mix para ${dNm?esc(x2.name||"")+" ("+llDisp(x2.lat,true)+" "+llDisp(x2.lon,false)+")":llDisp(S.place.lat,true)+" "+llDisp(S.place.lon,false)} · <b${fresh?' style="color:var(--go)"':""}>descargado ${when(Date.parse(x2.at))} (${wgAge(x2.at)})</b>${fresh?" · recién actualizado":""}${x2.wave&&x2.wave.model?" · olas: "+esc(x2.wave.model):""}.${dNm?"":" Es lo que entra al pronóstico ponderado."} <b>${nDays>=1?Math.round(nDays)+" días":"menos de un día"}</b>${cols.length?" (hasta el "+dayName(cols[cols.length-1].t)+")":""}, todo lo que entrega Windguru; deslizá la tabla hacia la derecha. ${wgNowBtn("Actualizar ahora")}</div>
+  el.innerHTML=head+alt+`<div class="note" style="margin:0">WG Mix para ${dNm?esc(x2.name||"")+" ("+llDisp(x2.lat,true)+" "+llDisp(x2.lon,false)+")":llDisp(PL.lat,true)+" "+llDisp(PL.lon,false)} · <b${fresh?' style="color:var(--go)"':""}>descargado ${when(Date.parse(x2.at))} (${wgAge(x2.at)})</b>${fresh?" · recién actualizado":""}${x2.wave&&x2.wave.model?" · olas: "+esc(x2.wave.model):""}.${dNm?"":" Es lo que entra al pronóstico ponderado."} <b>${nDays>=1?Math.round(nDays)+" días":"menos de un día"}</b>${cols.length?" (hasta el "+dayName(cols[cols.length-1].t)+")":""}, todo lo que entrega Windguru; deslizá la tabla hacia la derecha. ${wgNowBtn("Actualizar ahora")}</div>
   <div class="tbl" style="overflow-x:auto"><table style="font-size:.85rem"><thead><tr><th></th>${cols.map(c=>`<th style="text-align:center;white-space:nowrap;${c.nd?"border-left:2px solid var(--line)":""}">${dayName(c.t).split(" ")[0]}<br>${hhmm(c.t)}</th>`).join("")}</tr></thead><tbody>
   ${row("Viento (kn)",c=>{const v=cv(M.WINDSPD&&M.WINDSPD[c.i]);return td(v==null?"—":Math.round(v),windBg(v),c);})}
   ${row("Ráfaga (kn)",c=>{const v=cv(M.GUST&&M.GUST[c.i]);return td(v==null?"—":Math.round(v),windBg(v),c);})}
@@ -2704,7 +2760,7 @@ const SECS=[
   {id:"tramos",label:"Tramos por hora de paso",modes:["route"]},
   {id:"rgraf",label:"Gráfico a lo largo de la ruta",modes:["route"],chart:"rChart"},
   {id:"limites",label:"Límites del perfil",modes:["point","route"]}];
-function expOpen(){const M=S.mode;$("expList").innerHTML=SECS.filter(x=>x.modes.includes(M)).map(x=>`<label><input type="checkbox" value="${x.id}" checked> ${x.label}${x.chart?' <span class="muted">(solo PDF)</span>':""}</label>`).join("");$("expMsg").textContent=M!=="nav"&&!D?"Esperá a que termine de cargar el pronóstico.":"";$("expDlg").showModal();}
+function expOpen(){const M=S.mode;expWinFill();$("expList").innerHTML=SECS.filter(x=>x.modes.includes(M)&&(!x.op||(S.ui.view==="op"&&curOp()))).map(x=>`<label><input type="checkbox" value="${x.id}" checked> ${x.label}${x.chart||x.canvasSec?' <span class="muted">(solo PDF)</span>':x.file?' <span class="muted">(se descarga aparte)</span>':""}</label>`).join("");$("expMsg").textContent=M!=="nav"&&!D?"Esperá a que termine de cargar el pronóstico.":"";$("expDlg").showModal();}
 const txt=el=>el?el.textContent.replace(/\s+/g," ").trim():"";
 function domTable(tbodyId){const tb=$(tbodyId),tbl=tb.closest("table");const H=[...tbl.querySelectorAll("thead th")].map(txt);const keep=H.map((h,i)=>h?i:-1).filter(i=>i>=0);
   const rows=[...tb.querySelectorAll("tr")].map(tr=>{if(tr.classList.contains("day"))return {day:txt(tr)};const tds=[...tr.children];if(tds.length===1)return {day:txt(tds[0])};
@@ -2718,7 +2774,7 @@ function wpData(){const w=S.route.wps,{legs}=legsInfo(),dep=S.route.dep||nowHour
   return {head,rows};}
 function wpHead(){const w=S.route.wps,{tot,tt}=legsInfo();return [["Nombre",S.route.name||"—"],["De",w.length?w[0].name||"WP 1":"—"],["Para",w.length>1?w[w.length-1].name||("WP "+w.length):"—"],["Distancia",f(tot,1)+" MN"],["Velocidad",S.route.spdMode==="leg"?"Individual por tramo"+(num(S.route.speed)!=null?" (general "+f(S.route.speed,1)+" kn)":""):(num(S.route.speed)!=null?f(S.route.speed,1)+" kn":"sin cargar")],["En ruta",tt==null?"falta velocidad":fmtTEC(legsInfo().tEnd)],["Buque",curVessel()?curVessel().name:"—"],["Partida",whenR(S.route.dep||nowHour())],["Hora",S.route.utc?"UTC":"Hora local"]];}
 function blocks(ids){const out=[],w=win(),L0=P();
-  ids.forEach(id=>{const sec=SECS.find(x=>x.id===id);const T=sec.label;
+  ids.forEach(id=>{const sec=SECS.find(x=>x.id===id);const T=sec.label;if(!sec||sec.file)return;if(XB[id]){XB[id](out,sec);return;}
     if(id==="resumen")out.push({t:T,kv:[["Consulta",S.mode==="point"?"Punto":"Ruta"],S.mode==="point"?["Lugar",S.place.name]:["Ruta",S.route.name||"Sin nombre"],S.mode==="point"?["Coordenadas",fmtCoord(S.place.lat,S.place.lon)]:["Derrota",txt($("rInfo"))],["Perfil",L0.name],["Ventana",w.label],["Criterio",S.cfg.crit==="cons"?"Conservador (peor fuente)":"Ponderado"],["Veredicto",[...$("verdict").children].map(txt).filter(Boolean).join(" — ")],["Fuentes",MODELS.filter(m=>(srcState["m:"+m.id]||{}).ok).map(m=>m.name).join(", ")+" · oleaje: "+WAVES.filter(m=>(srcState["w:"+m.id]||{}).ok).map(m=>m.name).join(", ")],["Consulta realizada",new Date(D?D.at:Date.now()).toLocaleString("es-AR")]]});
     else if(id==="actual")out.push({t:T,kv:kvCards([["Viento","cWind","cDir"],["Ráfagas","cGust","cGustI"],["Ola","cWave","cWaveI"],["Lluvia","cRain","cRainI"],["Visibilidad (niebla)","cFog","cFogI"],["Agua · aire","cSst","cAir"]])});
     else if(id==="ventanas")out.push({t:T,list:[...$("windows").querySelectorAll("li")].map(li=>[...li.children].map(txt).filter(Boolean).join(" · ")||txt(li))});
@@ -2736,10 +2792,10 @@ function blocks(ids){const out=[],w=win(),L0=P();
     else if(sec.chart)out.push({t:T,chart:sec.chart});});
   return out;}
 const asNum=v=>typeof v==="string"&&/^-?\d+(\.\d+)?$/.test(v.trim())?+v:v;
-const fname=ext=>("Prevision_"+(S.mode==="point"?S.place.name:(S.route.name||"ruta"))+"_"+dayKey(Date.now())).replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,"_")+"."+ext;
+const fname=ext=>("Prevision_"+(S.ui.view==="op"&&curOp()?curOp().name:S.mode==="point"?S.place.name:(S.route.name||"ruta"))+"_"+dayKey(Date.now())).replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g,"_")+"."+ext;
 async function expExcel(ids){
   await loadScript(LIB.xlsx);const wb=XLSX.utils.book_new(),used={};
-  const bl=blocks(ids);bl.forEach((b,k)=>{if(b.chart||b.skip)return;let aoa=[[b.t],[]];
+  const bl=blocks(ids);bl.forEach((b,k)=>{if(b.chart||b.canvas||b.skip)return;let aoa=[[b.t],[]];
     if(b.sheet&&k>0&&bl[k-1].kv&&bl[k-1].t.startsWith("Planilla")){/* ya agregado junto al encabezado */return;}
     if(b.kv&&b.t.startsWith("Planilla")&&bl[k+1]&&bl[k+1].sheet){aoa=aoa.concat(b.kv);aoa.push([]);aoa.push(bl[k+1].tbl.head);bl[k+1].tbl.rows.forEach(r=>aoa.push(r.map(asNum)));
       const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=bl[k+1].tbl.head.map((h,i)=>({wch:i===1?26:i===15?30:Math.max(11,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,ws,"Planilla de derrota");used["Planilla de derrota"]=1;return;}
@@ -2752,14 +2808,14 @@ async function expPdf(ids){
   await loadScript(LIB.jspdf);await loadScript(LIB.auto);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
   const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();let y=14;
   const prevTheme=document.documentElement.getAttribute("data-theme");document.documentElement.setAttribute("data-theme","light");if(D)render();
-  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT("Previsión meteorológica · "+(S.mode==="point"?S.place.name:(S.route.name||"Ruta"))),12,y);
+  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT("Previsión meteorológica · "+(S.ui.view==="op"&&curOp()?curOp().name:S.mode==="point"?S.place.name:(S.route.name||"Ruta"))),12,y);
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90);doc.text(pdfT("Generado el "+new Date().toLocaleString("es-AR")+" · Fuentes: Open-Meteo (ECMWF, UKMO, ICON, GFS, ARPEGE, GEM, JMA), NOAA. Herramienta de apoyo a la decisión."),12,y+6);doc.setTextColor(0);y+=14;
   const head=t=>{if(y>Hh-30){doc.addPage();y=14;}doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(pdfT(t),12,y);doc.setFont("helvetica","normal");y+=3;};
   try{blocks(ids).forEach(b=>{head(b.t);
     if(b.kv){doc.autoTable({startY:y,body:b.kv.map(r=>r.map(pdfT)),theme:"plain",styles:{fontSize:9,cellPadding:1.5},columnStyles:{0:{fontStyle:"bold",cellWidth:55}},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.list){doc.autoTable({startY:y,body:(b.list.length?b.list:["Sin datos"]).map(x=>[pdfT(x)]),theme:"plain",styles:{fontSize:9,cellPadding:1.5},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.tbl){const n=b.tbl.head.length;doc.autoTable({startY:y,head:[b.tbl.head.map(pdfT)],body:b.tbl.rows.map(r=>r.day!=null?[{content:pdfT(r.day),colSpan:n,styles:{fillColor:[232,238,242],fontStyle:"bold"}}]:r.map(pdfT)),theme:"grid",styles:{fontSize:n>12?6.5:8,cellPadding:1.2,overflow:"linebreak"},headStyles:{fillColor:[15,34,48],textColor:255,fontSize:n>12?6.5:8},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
-    else if(b.chart){const cv=$(b.chart);if(!cv||!cv.width||cv.closest("[hidden]")){doc.setFontSize(9);doc.text("Gráfico no disponible en la vista actual.",12,y+4);y+=10;return;}
+    else if(b.chart||b.canvas){const cv=b.canvas||$(b.chart);if(!cv||!cv.width||(!b.canvas&&cv.closest("[hidden]"))){doc.setFontSize(9);doc.text("Gráfico no disponible en la vista actual.",12,y+4);y+=10;return;}
       const tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=cv.height;const tc=tmp.getContext("2d");tc.fillStyle="#fff";tc.fillRect(0,0,tmp.width,tmp.height);tc.drawImage(cv,0,0);
       const iw=W-24,ih=iw*cv.height/cv.width;if(y+ih>Hh-10){doc.addPage();y=14;head(b.t);}doc.addImage(tmp.toDataURL("image/png"),"PNG",12,y+1,iw,ih);y+=ih+8;}});
     const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${np}`,W-12,Hh-6,{align:"right"});}
@@ -2769,9 +2825,14 @@ async function expPdf(ids){
 const selIds=()=>[...$("expList").querySelectorAll("input:checked")].map(i=>i.value);
 $("expOpen").addEventListener("click",expOpen);$("expClose").addEventListener("click",()=>$("expDlg").close());
 $("expAll").addEventListener("click",()=>$("expList").querySelectorAll("input").forEach(i=>i.checked=true));$("expNone").addEventListener("click",()=>$("expList").querySelectorAll("input").forEach(i=>i.checked=false));
-async function runExp(kind){const ids=selIds();if(!ids.length){$("expMsg").textContent="Elegí al menos una sección.";return;}if(S.mode!=="nav"&&!D){$("expMsg").textContent="El pronóstico todavía no cargó.";return;}
-  $("expMsg").textContent="Generando…";$("expPdf").disabled=$("expXls").disabled=true;
-  try{if(kind==="pdf")await expPdf(ids);else await expExcel(ids);$("expMsg").textContent="Listo: revisá la carpeta de descargas.";}catch(e){$("expMsg").textContent="No se pudo generar: "+e.message;}
+async function runExp(kind){const all=selIds();if(!all.length){$("expMsg").textContent="Elegí al menos una sección.";return;}if(S.mode!=="nav"&&!D){$("expMsg").textContent="El pronóstico todavía no cargó.";return;}
+  const files=all.filter(id=>(SECS.find(x=>x.id===id)||{}).file),ids=all.filter(id=>!files.includes(id));
+  $("expMsg").textContent="Generando…";$("expPdf").disabled=$("expXls").disabled=true;let restore=null;
+  try{restore=expApplyWin();if(ids.length){if(kind==="pdf")await expPdf(ids);else await expExcel(ids);}
+    if(files.includes("gpx"))$("wpGpx").click();if(files.includes("kml"))$("ofKml").click();
+    $("expMsg").textContent="Listo: revisá la carpeta de descargas"+(files.length?" (la ruta va en archivo"+(files.length>1?"s":"")+" aparte)":"")+".";}
+  catch(e){$("expMsg").textContent="No se pudo generar: "+e.message;}
+  finally{if(restore)restore();}
   $("expPdf").disabled=$("expXls").disabled=false;}
 $("expPdf").addEventListener("click",()=>runExp("pdf"));$("expXls").addEventListener("click",()=>runExp("xls"));
 
@@ -2927,6 +2988,211 @@ $("cgBody").addEventListener("change",e=>{const tr=e.target.closest("tr");if(!tr
   save();$("cgGrid").dataset.k="";renderCamTool();});
 $("cgBody").addEventListener("click",e=>{const b=e.target.closest("[data-gdel]");if(!b)return;const id=b.closest("tr").dataset.id;S.camGroups=S.camGroups.filter(g=>g.id!==id);S.ops.forEach(o=>{if(o.camGroup===id)o.camGroup=null;});save();renderCamTool();});
 $("cgPrev").addEventListener("change",()=>renderCamTool());
+
+// ======================= Meteorología: pestañas, ventanas con nombre y cruce a criterio =======================
+const MT=[["ventanas","Ventanas de tiempo"],["resumen","Resumen"],["detalle","Pronóstico detallado"],["fuentes","Fuentes · Windguru y Windy"],["subacuatico","Bajo el agua","subacuatico"],["cruce","Cruce a criterio"]];
+function mtCur(){const t=S.ui&&S.ui.mt;return MT.some(x=>x[0]===t&&(!x[2]||modOn(x[2])))?t:"resumen";}
+// Una operación se analiza como punto si tiene menos de dos waypoints o si se eligió un WP para el análisis bajo el agua.
+function opPoint(o){if(!o)return null;const w=(o.route&&o.route.wps)||[];
+  if(o.mtPoint!=null&&w[o.mtPoint])return {wp:o.mtPoint,p:w[o.mtPoint]};
+  if(w.length>=2)return null;
+  return {wp:w.length?0:null,p:w[0]||o.place||S.place};}
+let placeBak=null,winBak=null;
+function mtSetPlace(o,pp){const p=pp.p;if(p===S.place)return false;
+  const np={name:p.name||(pp.wp!=null?"WP "+(pp.wp+1):o.name),lat:+p.lat,lon:+p.lon,depth:num(p.depth)||(o.place&&num(o.place.depth))||num(S.place.depth)||20,favId:null,wg:"",turb:p.turb||null,_op:o.id};
+  if(S.place._op===o.id&&S.place.name===np.name&&Math.abs(S.place.lat-np.lat)<1e-7&&Math.abs(S.place.lon-np.lon)<1e-7)return false;
+  if(!S.place._op)placeBak=S.place;S.place=np;return true;}
+function mtLeaveOp(){let moved=false;
+  if(S.place&&S.place._op){if(placeBak)S.place=placeBak;else{S.place=Object.assign({},S.place);delete S.place._op;}placeBak=null;moved=true;}
+  if(winBak){Object.assign(S.cfg,winBak);winBak=null;if(typeof renderCtrl==="function")renderCtrl();}
+  return moved;}
+// la ventana activa acota el pronóstico (en ruta, además, su inicio es la zarpada: se aplica al activarla)
+function mtApplyWin(o){if(!o)return;const w=(o.wins||[]).find(x=>x.id===o.winAct);
+  if(!winBak)winBak={win:S.cfg.win,from:S.cfg.from,to:S.cfg.to};
+  if(w){S.cfg.win="custom";S.cfg.from=w.from;S.cfg.to=w.to;}else{S.cfg.win="10d";S.cfg.from=null;S.cfg.to=null;}}
+function mtRefresh(){const o=curOp();if(!o)return;mtApplyWin(o);if(typeof renderCtrl==="function")renderCtrl();if(D)render();else reload();}
+function wxPt(){if(!(S.ui&&S.ui.view==="op"&&S.ui.step==="ventana"&&S.mode==="route"))return S.place;const o=curOp(),w=S.route.wps;if(!o||!w.length)return S.place;
+  const i=clamp(o.mtWp??0,0,w.length-1);return {name:w[i].name||("WP "+(i+1)),lat:+w[i].lat,lon:+w[i].lon};}
+const fmtDur=ms=>{const h=Math.round(ms/36e5);return h>=24?`${Math.floor(h/24)} d ${h%24} h`:`${h} h`;};
+const stripTags=t=>String(t||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+const isRouteOp=o=>S.mode==="route"&&!opPoint(o);
+
+function renderMeteo(){const o=curOp();if(!o)return;const cur=mtCur();
+  $("mtTabs").innerHTML=MT.filter(x=>!x[2]||modOn(x[2])).map(x=>`<button type="button" data-mt="${x[0]}" aria-pressed="${x[0]===cur}">${x[1]}</button>`).join("");
+  const pp=opPoint(o),w=S.route.wps,ban=$("mtBan");
+  if(o.mtPoint!=null&&pp){ban.hidden=false;ban.innerHTML=`<span>Analizando <b>${esc(pp.p.name||"WP "+(pp.wp+1))}</b> como punto (${llDisp(+pp.p.lat,true)} ${llDisp(+pp.p.lon,false)}): todas las pestañas muestran ese punto.</span><button type="button" class="ghost small" id="mtBack">Volver a la ruta</button>`;}
+  else if(pp){ban.hidden=false;ban.innerHTML=`<span>Operación en un punto: <b>${esc(S.place.name||"Punto")}</b> (${llDisp(S.place.lat,true)} ${llDisp(S.place.lon,false)}). Para cambiarlo, editá el waypoint en «Planificar».</span>`;}
+  else ban.hidden=true;
+  const opts=w.map((p,i)=>`<option value="${i}">${i+1} · ${esc(p.name||"WP "+(i+1))}</option>`).join("");
+  $("mtWpSel").innerHTML=opts;$("mtWpSel").value=String(clamp(o.mtWp??0,0,Math.max(0,w.length-1)));$("mtWpBox").hidden=S.mode!=="route";
+  $("mtSubSel").innerHTML=opts;if(w.length)$("mtSubSel").value=String(clamp(o.mtSubWp??0,0,w.length-1));$("mtSubBox").hidden=S.mode!=="route"||!w.length;
+  if(cur==="fuentes"){renderExt();renderWgHere();}
+  renderMeteoData();}
+function renderMeteoData(){if(!(S.ui&&S.ui.view==="op"&&S.ui.step==="ventana"))return;const cur=mtCur();if(cur==="ventanas")renderWins();if(cur==="cruce")renderCross();}
+$("mtTabs").addEventListener("click",e=>{const b=e.target.closest("[data-mt]");if(!b)return;S.ui.mt=b.dataset.mt;save();applyView();});
+$("mtBan").addEventListener("click",e=>{if(!e.target.closest("#mtBack"))return;const o=curOp();if(!o)return;o.mtPoint=null;save();applyView();});
+$("mtWpSel").addEventListener("change",()=>{const o=curOp();if(!o)return;o.mtWp=+$("mtWpSel").value;save();renderExt();renderWgHere();});
+$("mtSubSel").addEventListener("change",()=>{const o=curOp();if(o){o.mtSubWp=+$("mtSubSel").value;save();}});
+$("mtSubGo").addEventListener("click",()=>{const o=curOp();if(!o)return;o.mtPoint=+$("mtSubSel").value;o.mtSubWp=o.mtPoint;save();applyView();});
+
+// ---- ventanas con nombre ----
+function winSt(o,w){if(!D)return "Esperando el pronóstico…";const H=Math.max(1,Math.round((w.to-w.from)/36e5));
+  if(isRouteOp(o)){const V=voyageRows(w.from,H);if(!V)return "Falta la derrota o la velocidad de algún tramo.";const c=reqCheck(V.rows,H);
+    if(c.ok)return '<span class="badge go">Cumple</span>';const r=c.fail.r;
+    return c.fail.na?`<span class="badge warn">Sin pronóstico</span> desde ${whenR(r.ms)}`:`<span class="badge stop">No cumple</span> desde ${whenR(r.ms)} (${esc(whyTxt(r.st)||"")}${r.st.night?(whyTxt(r.st)?" · ":"")+"de noche":""})`;}
+  if(!D.L||!D.L[0])return "—";let ok=0,n=0,first=null;
+  for(let i=0;i<D.n;i++){const t=D.ms[i];if(t<w.from||t>w.to)continue;n++;const st=evalRow(ens(D.L[0],i),false);if(st.ok)ok++;else if(!first)first={t,st};}
+  if(!n)return '<span class="badge warn">Fuera del pronóstico</span>';
+  return (ok===n?'<span class="badge go">Toda apta</span>':ok?`<span class="badge warn">${ok} de ${n} h aptas</span>`:'<span class="badge stop">Ninguna hora apta</span>')+(first&&ok<n?` · primera no apta ${whenR(first.t)} (${esc(whyTxt(first.st)||"")}${first.st.night?(whyTxt(first.st)?" · ":"")+"de noche":""})`:"");}
+function renderWins(){const o=curOp();if(!o)return;const L=o.wins||[],route=isRouteOp(o);
+  $("mtWinsHelp").textContent=route?"Cada ventana es un período con nombre. Al activarla, su inicio pasa a ser la zarpada y su duración la ventana requerida: el resumen, el pronóstico detallado, el cruce y la exportación quedan acotados a ella.":"Cada ventana es un período con nombre. La activa acota el resumen, el pronóstico detallado, el cruce y la exportación. Sin ventana activa se usa todo el pronóstico.";
+  $("mtWinDep").hidden=!route;
+  $("mtWinBody").innerHTML=[`<tr><td style="text-align:center"><input type="radio" name="mtWinAct" value=""${o.winAct?"":" checked"} aria-label="Sin ventana"></td><td class="txt" colspan="6"><b>Sin ventana</b> <span class="muted">· todo el pronóstico disponible${route?" desde la zarpada cargada":""}</span></td></tr>`]
+    .concat(L.map(w=>`<tr data-w="${w.id}"><td style="text-align:center"><input type="radio" name="mtWinAct" value="${w.id}"${o.winAct===w.id?" checked":""} aria-label="Activar ${esc(w.name)}"></td>
+      <td><input class="nm" data-wf="name" value="${esc(w.name)}" aria-label="Nombre de la ventana"></td>
+      <td><input type="datetime-local" data-wf="from" value="${toLocalInput(w.from)}" aria-label="Desde"></td><td><input type="datetime-local" data-wf="to" value="${toLocalInput(w.to)}" aria-label="Hasta"></td>
+      <td class="mono">${fmtDur(w.to-w.from)}</td><td class="txt wst">${winSt(o,w)}</td>
+      <td><button type="button" class="ghost small" data-wdel="1" aria-label="Eliminar ${esc(w.name)}">✕</button></td></tr>`)).join("");}
+const winMsg=t=>{$("mtWinMsg").textContent=t;};
+function activateWin(o,id){o.winAct=id||null;const w=(o.wins||[]).find(x=>x.id===o.winAct);
+  if(w&&isRouteOp(o)){o.route.dep=w.from;o.route.reqH=Math.max(1,Math.round((w.to-w.from)/36e5));}
+  save();mtRefresh();renderWins();}
+function newWin(o,name,from,to){const w={id:uid(),name,from,to};o.wins=o.wins||[];o.wins.push(w);return w;}
+$("mtWinBody").addEventListener("change",e=>{const o=curOp();if(!o)return;const t=e.target;
+  if(t.name==="mtWinAct"){activateWin(o,t.value);winMsg(t.value?"Ventana activa: el pronóstico de todas las pestañas queda acotado a ella.":"Sin ventana: se usa todo el pronóstico.");return;}
+  const tr=t.closest("tr[data-w]");if(!tr)return;const w=(o.wins||[]).find(x=>x.id===tr.dataset.w);if(!w)return;const k=t.dataset.wf;
+  if(k==="name")w.name=t.value.trim()||w.name;else if(k==="from"||k==="to"){const v=fromLocalInput(t.value);if(!isFinite(v))return;w[k]=v;if(w.to<=w.from){if(k==="from")w.to=w.from+6*36e5;else w.from=w.to-6*36e5;}}
+  if(o.winAct===w.id&&k!=="name")activateWin(o,w.id);else{save();renderWins();}});
+$("mtWinBody").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(!b)return;const o=curOp();if(!o)return;const id=b.closest("tr").dataset.w;
+  o.wins=(o.wins||[]).filter(x=>x.id!==id);if(o.winAct===id)activateWin(o,null);else{save();renderWins();}});
+$("mtWinAdd").addEventListener("click",()=>{const o=curOp();if(!o)return;const route=isRouteOp(o),LI=route?legsInfo():null;
+  const from=route?(o.route.dep||nowHour()):nowHour(),H=route&&LI&&LI.tEnd!=null?Math.ceil(LI.tEnd):24;
+  newWin(o,"Ventana "+((o.wins||[]).length+1),from,from+H*36e5);save();renderWins();winMsg("Ventana agregada: ajustá las fechas y activala con el círculo de la izquierda.");});
+$("mtWinDep").addEventListener("click",()=>{const o=curOp();if(!o)return;const LI=legsInfo();const from=o.route.dep||nowHour();
+  const H=Math.max(num(o.route.reqH)||0,LI.tEnd!=null?Math.ceil(LI.tEnd):24);const w=newWin(o,"Zarpada "+dayName(from)+" "+hhmm(from),from,from+H*36e5);activateWin(o,w.id);winMsg("Ventana creada desde la zarpada y activada.");});
+$("mtWinFind").addEventListener("click",()=>{const o=curOp();if(!o)return;if(!D){winMsg("Esperá a que cargue el pronóstico.");return;}
+  const act=(o.wins||[]).find(x=>x.id===o.winAct),route=isRouteOp(o);let H;
+  if(route){const LI=legsInfo();if(LI.tt==null){winMsg("Falta la velocidad de algún tramo en la planilla.");return;}H=act?Math.round((act.to-act.from)/36e5):Math.ceil(Math.max(LI.tEnd,num(o.route.reqH)||0));}
+  else H=act?Math.round((act.to-act.from)/36e5):6;
+  const end=D.ms[D.n-1]-H*36e5;winMsg("Buscando…");
+  for(let t=nowHour();t<=end;t+=36e5){let ok=true;
+    if(route){const V=voyageRows(t,H);ok=!!V&&reqCheck(V.rows,H).ok;}
+    else for(let h=0;h<H;h++){const i=idxAt(t+h*36e5);if(i==null||!evalRow(ens(D.L[0],i),false).ok){ok=false;break;}}
+    if(ok){const w=newWin(o,"Primera que cumple · "+dayName(t)+" "+hhmm(t),t,t+H*36e5);activateWin(o,w.id);winMsg(`Encontrada y activada: ${whenR(t)} a ${whenR(t+H*36e5)} (${H} h seguidas aptas para el perfil).`);return;}}
+  winMsg(`No hay ${H} h seguidas que cumplan el perfil dentro del pronóstico disponible.`);});
+
+// ---- cruce a criterio ----
+const XV=[
+  {id:"wind",g:"Meteorología",lab:"Viento",u:"kn",ax:"kn",v:r=>r.wind},
+  {id:"gust",g:"Meteorología",lab:"Ráfaga",u:"kn",ax:"kn",v:r=>r.gust,dash:true},
+  {id:"dir",g:"Meteorología",lab:"Dirección del viento",tbl:r=>r.dir==null?"—":cardOf(r.dir)+" "+Math.round(r.dir)+"°"},
+  {id:"hs",g:"Meteorología",lab:"Ola (Hs)",u:"m",ax:"m",v:r=>r.hs},
+  {id:"tp",g:"Meteorología",lab:"Período de ola",u:"s",ax:"s",v:r=>r.tp},
+  {id:"rain",g:"Meteorología",lab:"Lluvia",u:"mm/h",ax:"mm/h",v:r=>r.rain},
+  {id:"vis",g:"Meteorología",lab:"Visibilidad",u:"nm",ax:"nm",v:r=>r.visNm},
+  {id:"temp",g:"Meteorología",lab:"Temperatura del aire",u:"°C",ax:"°C",v:r=>r.temp},
+  {id:"st",g:"Meteorología",lab:"Apto / no apto según el perfil",band:true,tbl:r=>!r.st?"—":["Apto","Marginal","No apto"][r.st.s]+(r.st.night?" · de noche":"")},
+  {id:"dist",g:"Travesía",lab:"Millas recorridas",u:"MN",ax:"MN",route:true,v:r=>r.dist},
+  {id:"course",g:"Travesía",lab:"Rumbo y viento relativo",route:true,tbl:r=>r.course==null?"—":Math.round(r.course)+"° · viento por "+(r.dir!=null?relSector(r.dir,r.course):"—")},
+  {id:"eta",g:"Travesía",lab:"Paso por los waypoints",route:true,marker:true},
+  {id:"fuel",g:"Consumo",lab:"Consumo acumulado",u:"L",ax:"L",route:true,mod:"combustible",v:r=>r.fuel},
+  {id:"cur",g:"Bajo el agua",lab:"Corriente",u:"kn",ax:"kn (corriente)",point:true,mod:"subacuatico",v:r=>r.cv},
+  {id:"uvis",g:"Bajo el agua",lab:"Visibilidad bajo el agua",u:"m",ax:"m (visibilidad)",point:true,mod:"subacuatico",v:r=>r.uvis},
+  {id:"tide",g:"Bajo el agua",lab:"Nivel del mar (marea)",u:"m",ax:"m (marea)",point:true,mod:"subacuatico",v:r=>r.sl}];
+const XCOL=["#2f6fb3","#e07b24","#5d6d7e","#2e9b5f","#8e44ad","#138d90","#b8860b","#c0392b","#7f8c8d","#1f618d","#a04000","#566573","#d35400","#16a085","#6c3483","#2471a3"];
+const xColor=v=>XCOL[XV.indexOf(v)%XCOL.length];
+function xAvail(){const route=S.mode==="route";return XV.filter(v=>(!v.route||route)&&(!v.point||!route)&&(!v.mod||modOn(v.mod)));}
+function xSel(o){const def=S.mode==="route"?["wind","gust","hs","st","eta","fuel"]:["wind","gust","hs","st"];const ids=(o&&o.cross&&o.cross.vars)||def;return xAvail().filter(v=>ids.includes(v.id));}
+function xRows(o){if(!D)return {err:"El pronóstico todavía no cargó."};
+  if(S.mode==="route"){const LI=legsInfo();if(S.route.wps.length<2)return {err:"Cargá la derrota (al menos dos waypoints)."};if(LI.tt==null)return {err:"Falta la velocidad de algún tramo en la planilla."};
+    const w=(o.wins||[]).find(x=>x.id===o.winAct),dep=w?w.from:(S.route.dep||nowHour()),H=w?Math.round((w.to-w.from)/36e5):null;
+    const V=voyageRows(dep,H);if(!V)return {err:"Falta la derrota."};
+    const C=modOn("combustible")?fuelCalc():{err:"Módulo de combustible deshabilitado."};
+    V.rows.forEach(r=>{r.fuel=C.err?null:C.items.reduce((a,x)=>a+x.tot*clamp(x.h?(r.h-x.t)/x.h:(r.h>=x.t?1:0),0,1),0);});
+    const etas=[{i:0,t:dep,L:null}].concat(LI.legs.map(L=>({i:L.i+1,t:dep+(L.t0+L.dt)*36e5,L})));
+    return {route:true,rows:V.rows,dep,etas,fuel:C};}
+  return {route:false,rows:pointRows(0)};}
+const fmtN=v=>Math.abs(v)>=100?String(Math.round(v)):String(+(+v).toFixed(1));
+const niceStep=s=>{if(!(s>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(s))),n=s/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;};
+function fmtV(v,r){if(v.tbl)return v.tbl(r);const q=v.v?v.v(r):null;return q==null||!isFinite(q)?"—":(v.id==="fuel"?fmtL(q):fmtN(q))+" "+v.u;}
+function xTable(X,sel){if(!X||X.err)return {err:X?X.err:"Sin pronóstico."};const cols=sel.filter(v=>!v.marker),fu=sel.some(v=>v.id==="fuel");
+  if(X.route){const head=["WP","Punto","Paso (ETA)","Millas"].concat(cols.map(v=>v.lab));if(fu)head.push("Consumo del tramo");
+    const near=t=>{let b=null,bd=9e15;X.rows.forEach(r=>{if(r.na)return;const d=Math.abs(r.ms-t);if(d<bd){bd=d;b=r;}});return bd<=90*60e3?b:null;};
+    const rows=X.etas.map(e=>{const wp=S.route.wps[e.i]||{},r=near(e.t);const out=[e.i+1,wp.name||("WP "+(e.i+1)),whenR(e.t),e.L?f(e.L.s+e.L.d,1):"0"].concat(cols.map(v=>r?fmtV(v,r):"sin pronóstico"));
+      if(fu){const it=X.fuel&&!X.fuel.err&&e.L?X.fuel.items.find(x=>x.kind!=="stop"&&Math.abs(x.t-e.L.t0)<1e-6):null;out.push(it?fmtL(it.tot)+" L":"—");}return out;});
+    return {head,rows};}
+  const head=["Hora"].concat(cols.map(v=>v.lab)),rows=[];let last=-9e15;
+  X.rows.forEach(r=>{if(r.ms-last<3*36e5-6e4)return;last=r.ms;rows.push([whenR(r.ms)].concat(cols.map(v=>fmtV(v,r))));});return {head,rows};}
+function xHeight(sel){const ax=new Set(sel.filter(v=>v.v).map(v=>v.ax));return 46+Math.max(1,ax.size)*120+(sel.some(v=>v.band)?14:0);}
+function drawX(x,W,H,X,sel,light){
+  const R=X.rows.filter(r=>!r.na&&r.ms!=null),ink=light?"#1b2733":cssv("--ink"),mut=light?"#5b6b78":cssv("--muted"),line=light?"#d5dde3":cssv("--line");
+  x.font="12px sans-serif";
+  if(R.length<2){x.fillStyle=mut;x.fillText("Sin datos en el período elegido.",20,30);return;}
+  const series=sel.filter(v=>v.v),axes=[...new Set(series.map(v=>v.ax))],band=sel.some(v=>v.band)?14:0;
+  const pl=64,pr=16,pt=30,pb=26,lanes=Math.max(1,axes.length),laneH=(H-pt-pb-band)/lanes;
+  const t0=R[0].ms,t1=R[R.length-1].ms,XX=t=>pl+(t-t0)/((t1-t0)||1)*(W-pl-pr);
+  R.forEach((r,i)=>{const a=XX(i?(R[i-1].ms+r.ms)/2:r.ms),b=XX(i<R.length-1?(R[i+1].ms+r.ms)/2:r.ms);
+    if(r.day===0){x.fillStyle="rgba(120,130,140,.14)";x.fillRect(a,pt,b-a,H-pt-pb-band);}
+    if(band&&r.st){const bad=r.st.s===2||r.st.night;x.fillStyle=bad?"rgba(200,55,45,.9)":r.st.s===1?"rgba(224,160,48,.9)":"rgba(46,155,95,.9)";x.fillRect(a,H-pb-band+2,Math.max(1,b-a),band-4);
+      if(bad){x.fillStyle="rgba(200,55,45,.08)";x.fillRect(a,pt,b-a,H-pt-pb-band);}}});
+  axes.forEach((ax,li)=>{const y0=pt+li*laneH+6,y1=pt+(li+1)*laneH-6,ss=series.filter(v=>v.ax===ax),vals=[];
+    R.forEach(r=>ss.forEach(v=>{const q=v.v(r);if(q!=null&&isFinite(q))vals.push(q);}));
+    let mx=vals.length?Math.max(...vals):1,mn=vals.length?Math.min(0,...vals):0;if(mx-mn<1e-9)mx=mn+1;const st=niceStep((mx-mn)/3);mx=Math.ceil(mx/st)*st;mn=Math.floor(mn/st)*st;
+    const Y=v=>y1-(v-mn)/(mx-mn||1)*(y1-y0);
+    x.font="10px sans-serif";x.textAlign="right";
+    for(let v=mn;v<=mx+1e-9;v+=st){const yy=Math.round(Y(v))+.5;x.strokeStyle=v===mn?line:"rgba(128,128,128,.16)";x.lineWidth=1;x.beginPath();x.moveTo(pl,yy);x.lineTo(W-pr,yy);x.stroke();x.fillStyle=mut;x.fillText(fmtN(v),pl-6,yy+3);}
+    x.save();x.translate(13,(y0+y1)/2);x.rotate(-Math.PI/2);x.textAlign="center";x.fillStyle=ink;x.font="600 10px sans-serif";x.fillText(ss[0].u,0,0);x.restore();
+    ss.forEach(v=>{x.strokeStyle=xColor(v);x.lineWidth=2;x.setLineDash(v.dash?[5,4]:[]);x.beginPath();let pen=false;
+      R.forEach(r=>{const q=v.v(r);if(q==null||!isFinite(q)){pen=false;return;}const px=XX(r.ms),py=Y(q);if(pen)x.lineTo(px,py);else{x.moveTo(px,py);pen=true;}});x.stroke();x.setLineDash([]);});});
+  if(sel.some(v=>v.marker)&&X.etas){x.font="600 10px sans-serif";x.textAlign="center";
+    let lastL=-1e9;const many=X.etas.length>25;
+    X.etas.forEach((e,k)=>{if(e.t<t0-36e5||e.t>t1+36e5)return;const px=Math.round(XX(clamp(e.t,t0,t1)))+.5;x.strokeStyle=many?"rgba(128,128,128,.35)":mut;x.setLineDash([3,3]);x.beginPath();x.moveTo(px,pt);x.lineTo(px,H-pb-band);x.stroke();x.setLineDash([]);
+      const lab="WP"+(e.i+1),wd=x.measureText(lab).width;if(px-lastL>=wd+8){x.fillStyle=ink;x.fillText(lab,px,pt-3);lastL=px;}});}
+  x.fillStyle=mut;x.font="10px sans-serif";x.textAlign="center";const span=t1-t0,stepH=span>8*864e5?24:span>3*864e5?12:span>36*36e5?6:3;
+  for(let t=Math.ceil(t0/36e5)*36e5;t<=t1;t+=36e5){const d=new Date(t);if(d.getHours()%stepH)continue;x.fillText(d.getHours()===0||stepH>=24?dayName(t):hhmm(t),XX(t),H-pb+(band?4:0)+14);}
+  let lx=pl;x.textAlign="left";x.font="11px sans-serif";
+  series.forEach(v=>{const t=v.lab+" ("+v.u+")",wd=x.measureText(t).width;if(lx+wd+30>W){return;}x.strokeStyle=xColor(v);x.lineWidth=3;x.setLineDash(v.dash?[5,3]:[]);x.beginPath();x.moveTo(lx,10);x.lineTo(lx+16,10);x.stroke();x.setLineDash([]);x.fillStyle=ink;x.fillText(t,lx+20,14);lx+=wd+34;});}
+function xCanvasExport(o){const sel=xSel(o),X=xRows(o);if(X.err)return null;const W=1600,H=Math.round(xHeight(sel)*1.25),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);drawX(x,W,H,X,sel,true);return cv;}
+function renderCross(){const o=curOp();if(!o)return;const av=xAvail(),sel=xSel(o),ids=sel.map(v=>v.id);
+  const groups=[...new Set(av.map(v=>v.g))];
+  $("mtXVars").innerHTML=groups.map(g=>`<fieldset><legend>${g}</legend>${av.filter(v=>v.g===g).map(v=>`<label class="chk" style="display:inline-flex;margin:2px 10px 2px 0"><input type="checkbox" data-xv="${v.id}"${ids.includes(v.id)?" checked":""}> ${v.lab}</label>`).join("")}</fieldset>`).join("");
+  $("mtXUnit").textContent=S.mode==="route"?"waypoint a su hora de paso":"período de 3 horas";
+  const X=xRows(o),cv=$("mtXChart");
+  if(X.err){$("mtXNote").textContent=X.err;$("mtXHead").innerHTML="";$("mtXBody").innerHTML="";cv.style.height="40px";const c=setupCanvas(cv);c.x.clearRect(0,0,c.W,c.H);return;}
+  cv.style.height=xHeight(sel)+"px";const c=setupCanvas(cv);drawX(c.x,c.W,c.H,X,sel,false);
+  const T=xTable(X,sel);$("mtXHead").innerHTML="<tr>"+T.head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr>";
+  $("mtXBody").innerHTML=T.rows.map(r=>"<tr>"+r.map((c2,i)=>`<td${i<2?' class="txt"':""}>${esc(String(c2))}</td>`).join("")+"</tr>").join("")||`<tr><td colspan="${T.head.length}" class="muted">Sin datos en el período elegido.</td></tr>`;
+  const w=(o.wins||[]).find(x2=>x2.id===o.winAct);
+  $("mtXNote").textContent=(w?`Acotado a la ventana «${w.name}» (${whenR(w.from)} a ${whenR(w.to)}).`:"Sin ventana activa: se usa todo el pronóstico"+(X.route?" desde la zarpada.":"."))+(sel.some(v=>v.id==="fuel")&&X.fuel&&X.fuel.err?" Consumo: "+X.fuel.err:"");}
+$("mtXVars").addEventListener("change",e=>{const i=e.target.closest("[data-xv]");if(!i)return;const o=curOp();if(!o)return;
+  const keep=(o.cross&&o.cross.vars||xSel(o).map(v=>v.id)).filter(id=>!xAvail().some(v=>v.id===id));
+  o.cross=Object.assign({},o.cross||{},{vars:keep.concat([...$("mtXVars").querySelectorAll("[data-xv]:checked")].map(x=>x.dataset.xv))});save();renderCross();});
+window.addEventListener("resize",()=>{if(S.ui&&S.ui.view==="op"&&S.ui.step==="ventana"&&mtCur()==="cruce")renderCross();});
+// al terminar de dibujar el pronóstico, se refrescan las ventanas y el cruce
+{const r0=render;render=function(){const out=r0.apply(this,arguments);try{renderMeteoData();}catch(e){console.error(e);}return out;};}
+
+// ---- exportación: ventanas, cruce y archivos de ruta ----
+SECS.push({id:"vwins",label:"Ventanas definidas de la operación",modes:["point","route"],op:true},
+  {id:"cruce",label:"Cruce a criterio (tabla)",modes:["point","route"],op:true},
+  {id:"crucegraf",label:"Cruce a criterio (gráfico)",modes:["point","route"],op:true,canvasSec:true},
+  {id:"gpx",label:"Ruta en GPX para OpenCPN",modes:["route"],file:true},
+  {id:"kml",label:"Ruta en KML para Google Earth",modes:["route"],file:true});
+const XB={
+  vwins:(out,sec)=>{const o=curOp();if(!o)return;const L=o.wins||[];if(!L.length){out.push({t:sec.label,list:["No hay ventanas definidas."]});return;}
+    out.push({t:sec.label,tbl:{head:["Activa","Nombre","Desde","Hasta","Duración","Resultado con el perfil"],rows:L.map(w=>[o.winAct===w.id?"Sí":"",w.name,whenR(w.from),whenR(w.to),fmtDur(w.to-w.from),stripTags(winSt(o,w))])}});},
+  cruce:(out,sec)=>{const o=curOp();if(!o)return;const T=xTable(xRows(o),xSel(o));if(T.err){out.push({t:sec.label,list:[T.err]});return;}out.push({t:sec.label+" · "+xSel(o).map(v=>v.lab).join(", "),tbl:T});},
+  crucegraf:(out,sec)=>{const o=curOp();if(!o)return;const cv=xCanvasExport(o);if(cv)out.push({t:sec.label,canvas:cv});else out.push({t:sec.label,list:["Sin datos para graficar."]});}};
+// período de la meteorología a exportar
+function expWinFill(){const o=S.ui.view==="op"?curOp():null,L=$("expWinL");if(!o){L.hidden=true;return;}L.hidden=false;
+  const act=(o.wins||[]).find(x=>x.id===o.winAct);
+  $("expWin").innerHTML=`<option value="__act">Como está ahora (${act?"ventana «"+esc(act.name)+"»":"sin ventana"})</option>`+(o.wins||[]).filter(w=>w!==act).map(w=>`<option value="${w.id}">Ventana «${esc(w.name)}» · ${whenR(w.from)} a ${whenR(w.to)}</option>`).join("")+'<option value="__all">Todo el horizonte del pronóstico</option>';}
+function expApplyWin(){const o=S.ui.view==="op"?curOp():null,sel=$("expWin")&&!$("expWinL").hidden?$("expWin").value:"__act";if(!o||sel==="__act")return null;
+  const bak={winAct:o.winAct,dep:o.route.dep,reqH:o.route.reqH,win:S.cfg.win,from:S.cfg.from,to:S.cfg.to};
+  o.winAct=sel==="__all"?null:sel;const w=(o.wins||[]).find(x=>x.id===o.winAct);
+  if(isRouteOp(o)){if(w){o.route.dep=w.from;o.route.reqH=Math.max(1,Math.round((w.to-w.from)/36e5));}else o.route.reqH=null;}
+  mtApplyWin(o);if(D)render();
+  return ()=>{o.winAct=bak.winAct;o.route.dep=bak.dep;o.route.reqH=bak.reqH;Object.assign(S.cfg,{win:bak.win,from:bak.from,to:bak.to});mtApplyWin(o);if(D)render();};}
 
 renderAll();reload();initSession();
 })();

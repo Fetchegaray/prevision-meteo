@@ -593,6 +593,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <div><div class="strip" id="vyStrip"></div><div class="daylbls" id="vyLbls"></div>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--go)"></i>Apto</span><span><i style="background:var(--warn)"></i>Marginal</span><span><i style="background:var(--stop)"></i>No apto</span><span><i style="background:var(--line)"></i>Sin pronóstico</span><span><i style="background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--muted) 3px 5px)"></i>Noche</span><span><i style="background:var(--ink)"></i>Arribo</span></div></div>
     <canvas id="vyChart" aria-label="Viento y ola durante la travesía"></canvas>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Viento (kn)</span><span><i style="background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 7px)"></i>Ráfagas (kn)</span><span><i style="background:rgba(226,86,31,.18)"></i>Rango entre modelos</span><span><i style="background:var(--wave)"></i>Hs ola (m, eje derecho)</span><span><i style="background:repeating-linear-gradient(90deg,var(--stop) 0 2px,transparent 2px 5px)"></i>Límite de ráfaga</span><span><i style="background:var(--night)"></i>Noche</span></div>
     <p class="note">Con la zarpada y las velocidades de la planilla, la app ubica al buque hora por hora sobre la derrota y toma el pronóstico ponderado de ese lugar y esa hora. Ventana requerida: horas seguidas desde la zarpada que tienen que estar dentro de los límites del perfil elegido; si supera la duración de la travesía, el resto se evalúa en el destino. Si la dejás vacía se evalúa solo la travesía.</p>
   </div>
   <details class="panel" id="vyLogBox" open>
@@ -2851,7 +2852,7 @@ async function expExcel(ids){
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=(b.tbl?b.tbl.head:[1,1]).map((h,i)=>({wch:i===0?18:Math.max(10,String(h).length+2)}));if(b.kv)ws["!cols"]=[{wch:24},{wch:90}];
     let nm=b.t.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,28).trim();while(used[nm])nm=nm.slice(0,26)+"_"+(Object.keys(used).length);used[nm]=1;XLSX.utils.book_append_sheet(wb,ws,nm);});
   if(!wb.SheetNames.length)throw new Error("elegí al menos una sección con datos");XLSX.writeFile(wb,fname("xlsx"));}
-const pdfT=v=>String(v==null?"":v).replace(/[′’‘]/g,"'").replace(/[″“”]/g,'"').replace(/≈/g,"~").replace(/⁻¹/g,"-1").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/↑/g,"(sube)").replace(/↓/g,"(baja)").replace(/[◀▶✕]/g,"").replace(/[^\x00-\xFF–—•…]/g,"");
+const pdfT=v=>String(v==null?"":v).replace(/✖\s*/g,"Supera: ").replace(/⚠\s*/g,"Cerca: ").replace(/[′’‘]/g,"'").replace(/[″“”]/g,'"').replace(/≈/g,"~").replace(/⁻¹/g,"-1").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/↑/g,"(sube)").replace(/↓/g,"(baja)").replace(/[◀▶✕]/g,"").replace(/[^\x00-\xFF–—•…]/g,"");
 async function expPdf(ids){
   await loadScript(LIB.jspdf);await loadScript(LIB.auto);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
   const W=doc.internal.pageSize.getWidth(),Hh=doc.internal.pageSize.getHeight();let y=14;
@@ -2864,8 +2865,8 @@ async function expPdf(ids){
     else if(b.list){doc.autoTable({startY:y,body:(b.list.length?b.list:["Sin datos"]).map(x=>[pdfT(x)]),theme:"plain",styles:{fontSize:9,cellPadding:1.5},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.tbl){const n=b.tbl.head.length;doc.autoTable({startY:y,head:[b.tbl.head.map(pdfT)],body:b.tbl.rows.map(r=>r.day!=null?[{content:pdfT(r.day),colSpan:n,styles:{fillColor:[232,238,242],fontStyle:"bold"}}]:r.map(pdfT)),theme:"grid",styles:{fontSize:n>12?6.5:8,cellPadding:1.2,overflow:"linebreak"},headStyles:{fillColor:[15,34,48],textColor:255,fontSize:n>12?6.5:8},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.chart||b.canvas){const cv=b.canvas||$(b.chart);if(!cv||!cv.width||(!b.canvas&&cv.closest("[hidden]"))){doc.setFontSize(9);doc.text("Gráfico no disponible en la vista actual.",12,y+4);y+=10;return;}
-      const tmp=document.createElement("canvas");tmp.width=cv.width;tmp.height=cv.height;const tc=tmp.getContext("2d");tc.fillStyle="#fff";tc.fillRect(0,0,tmp.width,tmp.height);tc.drawImage(cv,0,0);
-      const iw=W-24,ih=iw*cv.height/cv.width;if(y+ih>Hh-10){doc.addPage();y=14;head(b.t);}doc.addImage(tmp.toDataURL("image/png"),"PNG",12,y+1,iw,ih);y+=ih+8;}});
+      const tmp=withLegend(cv,b.legend||LEGMAP[b.chart]);
+      const iw=W-24,ih=iw*tmp.height/tmp.width;if(y+ih>Hh-10){doc.addPage();y=14;head(b.t);}doc.addImage(tmp.toDataURL("image/png"),"PNG",12,y+1,iw,ih);y+=ih+8;}});
     const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${np}`,W-12,Hh-6,{align:"right"});}
     doc.save(fname("pdf"));}
   finally{if(prevTheme)document.documentElement.setAttribute("data-theme",prevTheme);else document.documentElement.removeAttribute("data-theme");if(D)render();}
@@ -3256,7 +3257,7 @@ const XB={
   vwins:(out,sec)=>{const o=curOp();if(!o)return;const L=o.wins||[];if(!L.length){out.push({t:sec.label,list:["No hay ventanas definidas."]});return;}
     out.push({t:sec.label,tbl:{head:["Activa","Nombre","Desde","Hasta","Duración","Resultado con el perfil"],rows:L.map(w=>[o.winAct===w.id?"Sí":"",w.name,whenR(w.from),whenR(w.to),fmtDur(w.to-w.from),stripTags(winSt(o,w))])}});},
   cruce:(out,sec)=>{const o=curOp();if(!o)return;const T=xTable(xRows(o),xSel(o));if(T.err){out.push({t:sec.label,list:[T.err]});return;}out.push({t:sec.label+" · "+xSel(o).map(v=>v.lab).join(", "),tbl:T});},
-  crucegraf:(out,sec)=>{const o=curOp();if(!o)return;const cv=xCanvasExport(o);if(cv)out.push({t:sec.label,canvas:cv});else out.push({t:sec.label,list:["Sin datos para graficar."]});}};
+  crucegraf:(out,sec)=>{const o=curOp();if(!o)return;const cv=xCanvasExport(o);if(cv)out.push({t:sec.label,canvas:cv,legend:"cross"});else out.push({t:sec.label,list:["Sin datos para graficar."]});}};
 // período de la meteorología a exportar
 function expWinFill(){const o=S.ui.view==="op"?curOp():null,L=$("expWinL");if(!o){L.hidden=true;return;}L.hidden=false;
   const act=(o.wins||[]).find(x=>x.id===o.winAct);
@@ -3322,6 +3323,29 @@ const thNorm=t=>String(t||"").replace(/\s+/g," ").trim();
 function applyThTips(root){(root||document).querySelectorAll("thead th").forEach(th=>{const k=thNorm(th.textContent);const tip=TH_TIPS[k]||TH_TIPS[k.replace(/\s*\(.*\)$/,"")];if(tip&&th.title!==tip)th.title=tip;});}
 applyThTips(document);
 {const r1=render;render=function(){const o=r1.apply(this,arguments);try{applyThTips(document);}catch(e){}return o;};}
+
+// ---- leyendas de los gráficos para el PDF (se dibujan debajo de la imagen) ----
+const LEG={
+  main:()=>[["line","--accent","Viento (kn)"],["dash","--accent","Ráfagas (kn)"],["fill","--accent","Rango entre modelos",.18],["area","--wave","Hs ola (m, eje derecho)"],["dot","--stop","Límite de ráfaga del perfil"],["fill","--night","Noche",1]],
+  route:()=>[["line","--accent","Viento (kn)"],["dash","--accent","Ráfagas (kn)"],["area","--wave","Hs ola (m, eje derecho)"],["dot","--stop","Límites del perfil"],["fill","--night","Tramo de noche",1]],
+  sub:()=>[["line","--wave","Corriente corregida (kn)"],["dash","--wave","Corriente del modelo (kn)"],["line","--silt","Visibilidad bajo el agua (m, eje derecho)"],["dot","--stop","Límites del perfil"],["fill","--night","Noche",1]],
+  cross:()=>[["fill","rgb(46,155,95)","Franja inferior: apto",1],["fill","rgb(224,160,48)","Franja inferior: marginal",1],["fill","rgb(200,55,45)","Franja inferior: no apto (y sombreado rojo)",1],["fill","rgb(120,130,140)","Noche",.3],["dot","#5b6b78","Paso por un waypoint"]]};
+const LEGMAP={chart:"main",vyChart:"main",rPtChart:"main",rChart:"route",chart2:"sub"};
+function withLegend(cv,key){const items=LEG[key]?LEG[key]():[];const col=v=>v.startsWith("--")?cssv(v):v;
+  const k=Math.max(1,cv.width/900),fs=Math.round(12*k),sw=Math.round(26*k),gap=Math.round(18*k),pad=Math.round(10*k),lh=Math.round(20*k);
+  const m=document.createElement("canvas").getContext("2d");m.font=`${fs}px sans-serif`;
+  const rows=[[]];let wx=pad;items.forEach(it=>{const w=sw+6*k+m.measureText(it[2]).width+gap;if(wx+w>cv.width-pad&&rows[rows.length-1].length){rows.push([]);wx=pad;}rows[rows.length-1].push(it);wx+=w;});
+  const extra=items.length?rows.length*lh+pad*2:0,out=document.createElement("canvas");out.width=cv.width;out.height=cv.height+extra;
+  const x=out.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,out.width,out.height);x.drawImage(cv,0,0);if(!items.length)return out;
+  x.strokeStyle="#d5dde3";x.lineWidth=1;x.beginPath();x.moveTo(pad,cv.height+pad/2);x.lineTo(out.width-pad,cv.height+pad/2);x.stroke();
+  x.font=`${fs}px sans-serif`;x.textBaseline="middle";
+  rows.forEach((r,ri)=>{let px=pad;const cy=cv.height+pad+ri*lh+lh/2;
+    r.forEach(([kind,c,lab,a])=>{const cc=col(c);x.save();
+      if(kind==="fill"){x.globalAlpha=a??1;x.fillStyle=cc;x.fillRect(px,cy-6*k,sw,12*k);}
+      else if(kind==="area"){x.globalAlpha=.25;x.fillStyle=cc;x.fillRect(px,cy-6*k,sw,12*k);x.globalAlpha=1;x.strokeStyle=cc;x.lineWidth=2*k;x.beginPath();x.moveTo(px,cy-6*k);x.lineTo(px+sw,cy-6*k);x.stroke();}
+      else{x.strokeStyle=cc;x.lineWidth=(kind==="dot"?1.5:2.5)*k;x.setLineDash(kind==="dash"?[6*k,4*k]:kind==="dot"?[2*k,3*k]:[]);x.beginPath();x.moveTo(px,cy);x.lineTo(px+sw,cy);x.stroke();}
+      x.restore();x.fillStyle="#1b2733";x.fillText(lab,px+sw+6*k,cy);px+=sw+6*k+x.measureText(lab).width+gap;});});
+  return out;}
 renderAll();reload();initSession();
 })();
 </script>

@@ -2440,7 +2440,7 @@ async function auNext(){
   const tot=(f.totp||[]).find(x=>x.status==="verified");
   if(tot){SB.factor=tot.id;auShow("auMfa");return;}
   for(const x of (f.all||[]).filter(x=>x.status!=="verified"))await SB.c.auth.mfa.unenroll({factorId:x.id});
-  const {data:en,error:e3}=await SB.c.auth.mfa.enroll({factorType:"totp",friendlyName:"Celular "+new Date().toISOString().slice(0,10)});if(e3)throw e3;
+  const {data:en,error:e3}=await SB.c.auth.mfa.enroll({factorType:"totp",issuer:"Prevision Meteo STI",friendlyName:"Celular "+new Date().toISOString().slice(0,10)});if(e3)throw e3;
   SB.factor=en.id;$("auQr").src=en.totp.qr_code;$("auSecret").textContent=en.totp.secret;auShow("auEnroll");}
 async function auVerify(code){code=String(code||"").replace(/\D/g,"");if(code.length!==6){$("auMsg").textContent="El código tiene 6 números.";return;}
   $("auMsg").textContent="Verificando…";

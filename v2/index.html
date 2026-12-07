@@ -172,6 +172,19 @@ details[open]>summary{margin-bottom:12px}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:18px 20px;max-width:min(560px,94vw);width:100%}
 dialog::backdrop{background:rgba(5,15,25,.45)}
 .ckl{display:grid;gap:6px;margin:10px 0}
+body.inop .opdup{display:none!important}
+.ofgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.ofgrid>div{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px}
+.ofgrid .lbl{width:100%}
+.filebtn{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--panel);color:var(--ink)}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.camgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.camcell{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;display:grid;grid-template-rows:auto 1fr}
+.camcell .camh{background:var(--panel);padding:4px 8px;font-size:.82rem;display:flex;justify-content:space-between;gap:6px}
+.camcell iframe,.camcell video,.camcell img{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000;object-fit:contain}
+.camcell .camerr{color:#ddd;padding:16px;font-size:.85rem;aspect-ratio:16/9}
+.pwshow{font:1rem var(--f-mono);background:var(--bg);border:1px dashed var(--line);padding:6px 10px;border-radius:8px;display:inline-block}
 .ckl label{display:flex;gap:8px;align-items:center;font-size:.9rem}
 .ckl input{width:auto}
 .wpt input{min-width:0;padding:4px 6px;font-size:.85rem}
@@ -274,6 +287,12 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <label class="lbl" for="auCode">Código<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
       <button type="submit">Verificar</button>
     </form>
+    <form id="auNewPw" class="stack" hidden>
+      <p style="margin:0"><b>Cambiá la contraseña inicial.</b> La que te dieron es provisoria: elegí una nueva para seguir.</p>
+      <label class="lbl" for="auNp1">Contraseña nueva (10 caracteres o más, con letras y números)<input type="password" id="auNp1" autocomplete="new-password" required minlength="10"></label>
+      <label class="lbl" for="auNp2">Repetir<input type="password" id="auNp2" autocomplete="new-password" required minlength="10"></label>
+      <button type="submit">Guardar y entrar</button>
+    </form>
     <p class="note" id="auMsg" role="status" style="margin:0"></p>
     <button type="button" class="ghost small" id="auBack" hidden>Volver</button>
     <button type="button" class="ghost small" id="auSkip">Seguir sin iniciar sesión (solo consulta; se guarda en este equipo)</button>
@@ -320,13 +339,42 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <label for="wTo" class="cw" hidden>Hasta<input type="datetime-local" id="wTo"></label>
   <div style="display:grid;gap:4px"><span class="lbl">Criterio</span>
     <div class="seg" role="group" aria-label="Criterio de ponderación"><button type="button" data-crit="pond" aria-pressed="true">Ponderado</button><button type="button" data-crit="cons" aria-pressed="false">Conservador</button></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto" class="opdup">
     <button type="button" id="expOpen">Exportar PDF / Excel</button>
     <button type="button" class="ghost" id="shareBtn">Copiar enlace</button>
     <button type="button" class="ghost" id="printBtn">Imprimir resumen</button>
   </div>
 </div>
 
+<details class="panel noprint vh" id="opFiles" open>
+  <summary><b>Archivos de la operación</b> <span class="muted">· abrir, importar y exportar</span></summary>
+  <div class="ofgrid">
+    <div><div class="lbl">Ruta</div>
+      <label class="lbl" for="ofRoute" style="width:100%">Rutas guardadas<select id="ofRoute"></select></label>
+      <button type="button" class="ghost small" id="ofOpenRoute">Abrir ruta guardada</button>
+      <button type="button" class="ghost small" id="ofSaveRoute">Guardar ruta actual</button>
+      <label class="ghost small filebtn" for="ofImpWp">Importar GPX / Excel / CSV<input type="file" id="ofImpWp" accept=".gpx,.xlsx,.xls,.csv"></label>
+      <button type="button" class="ghost small" id="ofGpx">Exportar GPX (OpenCPN)</button>
+      <button type="button" class="ghost small" id="ofKml">Exportar KML (Google Earth)</button></div>
+    <div><div class="lbl">Informes</div>
+      <button type="button" class="ghost small" id="ofExp">Exportar PDF / Excel</button>
+      <button type="button" class="ghost small" id="ofPrint">Imprimir resumen</button>
+      <button type="button" class="ghost small" id="ofShare">Copiar enlace</button></div>
+    <div><div class="lbl">Operación completa</div>
+      <button type="button" class="ghost small" id="ofOpExp">Exportar operación (.json)</button>
+      <label class="ghost small filebtn" for="ofOpImp">Importar operación (.json)<input type="file" id="ofOpImp" accept="application/json,.json"></label>
+      <p class="note" style="margin:0;width:100%">El archivo lleva la ruta, el perfil de límites y los datos de la operación. Al importarlo se crea una operación nueva.</p></div>
+  </div>
+  <p class="note" id="ofMsg" role="status" style="margin:8px 0 0"></p>
+</details>
+<details class="panel noprint vh" id="opCams">
+  <summary><b>Cámaras</b> <span class="muted" id="ocSum"></span></summary>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:10px 0">
+    <label class="lbl" for="ocGroup">Perfil de cámaras de esta operación<select id="ocGroup"></select></label>
+    <button type="button" class="ghost small" id="ocTool">Administrar cámaras</button></div>
+  <div class="camgrid" id="ocGrid"></div>
+  <p class="note" id="ocMsg" style="margin:8px 0 0"></p>
+</details>
 <div class="lt-warn" id="staleWarn" hidden><b>Sin actualizar</b><span id="staleTxt"></span></div>
 <div class="lt-warn" id="ltWarn" hidden><b>Menos exacto</b><span id="ltTxt"></span></div>
 
@@ -378,7 +426,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
         <label for="rName" class="lbl">Nombre de la ruta<input type="text" id="rName" maxlength="90" placeholder="Ej.: Ramallo – Mar del Plata"></label>
         <label for="rSaved" class="lbl">Rutas guardadas<select id="rSaved"></select></label>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint"><button type="button" class="ghost small" id="rSave">Guardar ruta</button><button type="button" class="ghost small" id="rLoad">Abrir</button><button type="button" class="ghost small" id="rDelR">Eliminar guardada</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint opdup"><button type="button" class="ghost small" id="rSave">Guardar ruta</button><button type="button" class="ghost small" id="rLoad">Abrir</button><button type="button" class="ghost small" id="rDelR">Eliminar guardada</button></div>
       <div class="lbl">Waypoints</div>
       <div class="wps" id="wps"></div>
       <div class="hint noprint">Tocá el mapa para agregar waypoints en orden, o usá el buscador y los lugares guardados. Arrastrá los marcadores para moverlos.</div>
@@ -475,8 +523,8 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th title="Pedir pronóstico de Windguru en este waypoint">Windguru</th><th>Modo del tramo</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA</th><th>Detención en el WP</th><th>ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center" class="noprint">
       <button type="button" class="ghost small" id="wpAdd">Agregar waypoint</button>
-      <label class="ghost small" for="wpImp" style="display:inline-flex;gap:6px;align-items:center;font-size:.82rem">Importar GPX / Excel / CSV <input type="file" id="wpImp" accept=".gpx,.xlsx,.xls,.csv" style="width:auto"></label>
-      <button type="button" class="ghost small" id="wpGpx">Exportar GPX (OpenCPN)</button>
+      <label class="ghost small opdup" for="wpImp" style="display:inline-flex;gap:6px;align-items:center;font-size:.82rem">Importar GPX / Excel / CSV <input type="file" id="wpImp" accept=".gpx,.xlsx,.xls,.csv" style="width:auto"></label>
+      <button type="button" class="ghost small opdup" id="wpGpx">Exportar GPX (OpenCPN)</button>
       <button type="button" class="ghost small" id="wpSpdClear">Borrar velocidades individuales</button>
       <span class="note" id="wpMsg"></span>
     </div>
@@ -754,15 +802,42 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <h2 id="h-rt">Rutas guardadas</h2>
   <div class="panel tbl"><table><thead><tr><th>Nombre</th><th>WP</th><th>Distancia</th><th>Velocidad</th><th></th></tr></thead><tbody id="rtBody"></tbody></table></div>
 </section>
+<section aria-labelledby="h-cam" id="secCams" class="vh stack">
+  <h2 id="h-cam">Cámaras</h2>
+  <p class="note" style="margin:0">Cargá las cámaras de los buques y armá <b>perfiles</b> con una o varias. Después, en cada operación, elegís el perfil que corresponda en el panel «Cámaras». El navegador no reproduce RTSP directo: usá la página o el flujo HLS que publica el grabador, la nube del fabricante o un puente de video (go2rtc, MediaMTX), siempre con <b>https</b>. No pongas usuario ni contraseña en la dirección.</p>
+  <h3 style="margin:0">Cámaras</h3>
+  <div class="panel tbl"><table><thead><tr><th>Nombre</th><th>Buque</th><th>Tipo de vista</th><th>Dirección (https)</th><th>Notas</th><th>Activa</th><th></th></tr></thead><tbody id="camBody"></tbody></table></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" id="camAdd">Agregar cámara</button><span class="note" id="camMsg"></span></div>
+  <h3 style="margin:0">Perfiles de cámaras</h3>
+  <div class="panel tbl"><table><thead><tr><th>Perfil</th><th>Cámaras incluidas</th><th>Operaciones que lo usan</th><th></th></tr></thead><tbody id="cgBody"></tbody></table></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" id="cgAdd">Nuevo perfil</button><button type="button" class="ghost small" id="cgAddVessel">Un perfil por buque (automático)</button></div>
+  <h3 style="margin:0">Vista previa</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="lbl" for="cgPrev">Perfil<select id="cgPrev"></select></label></div>
+  <div class="camgrid" id="cgGrid"></div>
+</section>
 <section aria-labelledby="h-cu" id="secCuenta" class="vh">
   <h2 id="h-cu">Cuenta y usuarios</h2>
   <div class="panel stack"><div id="cuInfo"></div>
     <form id="cuPwForm" class="grid2" hidden><label class="lbl" for="cuPw1">Contraseña nueva<input type="password" id="cuPw1" autocomplete="new-password"></label><label class="lbl" for="cuPw2">Repetir<input type="password" id="cuPw2" autocomplete="new-password"></label><button type="submit" class="ghost small">Cambiar contraseña</button></form>
     <p class="note" id="cuMsg" role="status" style="margin:0"></p></div>
+  <div id="cuOrgs" class="stack" hidden>
+    <h3 style="margin:0">Empresas <span class="muted" style="font-weight:400">(administrador de la plataforma)</span></h3>
+    <div class="panel tbl"><table><thead><tr><th>Empresa</th><th>Plan</th><th>Activa</th><th>Usuarios</th><th>Titulares</th><th>Notas</th><th></th></tr></thead><tbody id="coBody"></tbody></table></div>
+    <form id="coNew" class="panel stack"><div class="lbl">Alta de empresa con su titular</div>
+      <div class="grid2"><label class="lbl" for="coName">Empresa<input id="coName" maxlength="120" required></label><label class="lbl" for="coPlan">Plan<select id="coPlan"></select></label>
+        <label class="lbl" for="coEmail">Correo del titular<input id="coEmail" type="email" autocomplete="off" required></label><label class="lbl" for="coOwner">Nombre del titular<input id="coOwner" maxlength="120"></label>
+        <label class="lbl" for="coPw">Contraseña inicial<input id="coPw" type="text" autocomplete="off" minlength="10" required></label><div style="align-self:end"><button type="button" class="ghost small" data-genpw="coPw">Generar</button></div></div>
+      <div><button type="submit">Dar de alta la empresa</button></div><p class="note" id="coMsg" role="status" style="margin:0"></p></form>
+  </div>
   <div id="cuAdmin" class="stack" hidden>
-    <h3 style="margin:0">Usuarios de la empresa y módulos habilitados</h3>
-    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Módulos (destildá para deshabilitar)</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
-    <p class="note">Por ahora los usuarios nuevos se dan de alta desde Supabase (Authentication → Users) y se suman a la empresa con una consulta; en la próxima etapa se hará desde acá.</p>
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><h3 style="margin:0">Usuarios</h3><label class="lbl" for="cuOrgSel" id="cuOrgSelL" hidden>Empresa<select id="cuOrgSel"></select></label></div>
+    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Módulos (destildá para deshabilitar)</th><th>Acciones</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
+    <form id="cuNew" class="panel stack"><div class="lbl">Alta de usuario</div>
+      <div class="grid2"><label class="lbl" for="cnEmail">Correo<input id="cnEmail" type="email" autocomplete="off" required></label><label class="lbl" for="cnName">Nombre y apellido<input id="cnName" maxlength="120"></label>
+        <label class="lbl" for="cnRole">Rol<select id="cnRole"></select></label><label class="lbl" for="cnPw">Contraseña inicial<input id="cnPw" type="text" autocomplete="off" minlength="10" required></label></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" data-genpw="cnPw">Generar contraseña</button><button type="submit">Dar de alta</button></div>
+      <p class="note" style="margin:0">Pasale al usuario el correo y la contraseña inicial por un canal seguro. Al primer ingreso activa el segundo factor (app de autenticación del celular) y elige su propia contraseña.</p>
+      <p class="note" id="cnMsg" role="status" style="margin:0"></p></form>
     <h3 style="margin:0">Últimos movimientos (auditoría)</h3>
     <div class="panel tbl"><table><thead><tr><th>Cuándo</th><th>Acción</th><th>Dato</th><th>Quién</th></tr></thead><tbody id="cuAudit"></tbody></table></div>
   </div>
@@ -893,10 +968,10 @@ let S={fav:FAV_DEF.slice(),prof:JSON.parse(JSON.stringify(PROF_DEF)),profKey:"bu
   cfg:{crit:"pond",win:"72",from:null,to:null,integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},
   obs:OBS_SEED.slice(),vobs:[],
   place:{name:"Puerto de Buenos Aires",lat:-34.585,lon:-58.365,depth:10,favId:"f1"},
-  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point",vessels:[],fuelLogs:[],del:{},wg:{fixed:[],pts:[],pct:50},ops:[],curOp:null,ui:{view:"inicio",step:"plan",lib:"buques",tool:"windguru"}};
+  route:{wps:[],speed:6,dep:null,name:""},routes:[],nav:{arr:0.1,active:1},mode:"point",vessels:[],fuelLogs:[],cameras:[],camGroups:[],del:{},wg:{fixed:[],pts:[],pct:50},ops:[],curOp:null,ui:{view:"inicio",step:"plan",lib:"buques",tool:"windguru"}};
 try{
   const s=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(s){S=Object.assign(S,s);S.routes=S.routes||[];S.ops=S.ops||[];S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.del=S.del||{};S.nav=Object.assign({arr:0.1,active:1},S.nav||{});S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},s.cfg||{});
+  if(s){S=Object.assign(S,s);S.routes=S.routes||[];S.ops=S.ops||[];S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});S.vessels=S.vessels||[];S.fuelLogs=S.fuelLogs||[];S.cameras=S.cameras||[];S.camGroups=S.camGroups||[];S.del=S.del||{};S.nav=Object.assign({arr:0.1,active:1},S.nav||{});S.cfg=Object.assign({},{crit:"pond",win:"72",integ:false,curMode:"auto",curF:2.0,sub:{cur:1.0,uvis:2,vref:8}},s.cfg||{});
     for(const k in PROF_DEF)S.prof[k]=Object.assign({},PROF_DEF[k],(s.prof||{})[k]||{});}
   else{ // migración desde la app anterior (mismo navegador)
     const oc=JSON.parse(localStorage.getItem("buceo-cfg")||"null");
@@ -2171,9 +2246,15 @@ const COLLS=[
     from:r=>Object.assign({},r.data||{},{id:r.id,_k:r.kind})},
   {t:"operations",mod:"operaciones",get:()=>S.ops,set:a=>{S.ops=a;},
     to:o=>({id:o.id,name:o.name||"Operación",kind:o.kind||"navegacion",status:o.status||"planificada",vessel_id:isUuid(o.route&&o.route.vessel)?o.route.vessel:null,
-      departure:o.route&&o.route.dep?new Date(o.route.dep).toISOString():null,required_window_h:num(o.route&&o.route.reqH),route:o.route||{wps:[]},data:{profKey:o.profKey||null,place:o.place||null}}),
-    from:r=>({id:r.id,name:r.name,kind:r.kind,status:r.status,route:Object.assign({wps:[]},r.route||{}),profKey:(r.data||{}).profKey||null,place:(r.data||{}).place||null,created:Date.parse(r.created_at)||0})}];
-const ORDER_UP=["places","work_profiles","vessels","routes","operations","fuel_logs","observations"];
+      departure:o.route&&o.route.dep?new Date(o.route.dep).toISOString():null,required_window_h:num(o.route&&o.route.reqH),route:o.route||{wps:[]},data:{profKey:o.profKey||null,place:o.place||null,camGroup:o.camGroup||null}}),
+    from:r=>({id:r.id,name:r.name,kind:r.kind,status:r.status,route:Object.assign({wps:[]},r.route||{}),profKey:(r.data||{}).profKey||null,place:(r.data||{}).place||null,camGroup:(r.data||{}).camGroup||null,created:Date.parse(r.created_at)||0})},
+  {t:"cameras",mod:"video",opt:true,get:()=>S.cameras,set:a=>{S.cameras=a;},
+    to:c=>({id:c.id,name:c.name||"Cámara",vessel_id:isUuid(c.vid)?c.vid:null,source:c.src==="nube_fabricante"?"nube_fabricante":"rtsp_onvif",gateway_url:c.url||null,notes:c.notes||null,active:c.active!==false,data:{kind:c.kind||"pagina"}}),
+    from:r=>({id:r.id,name:r.name,vid:r.vessel_id||"",src:r.source,url:r.gateway_url||"",notes:r.notes||"",active:r.active,kind:(r.data||{}).kind||"pagina"})},
+  {t:"camera_groups",mod:"video",opt:true,get:()=>S.camGroups,set:a=>{S.camGroups=a;},
+    to:g=>({id:g.id,name:g.name||"Perfil",camera_ids:(g.cams||[]).filter(isUuid),data:{}}),
+    from:r=>({id:r.id,name:r.name,cams:r.camera_ids||[]})}];
+const ORDER_UP=["places","work_profiles","vessels","cameras","camera_groups","routes","operations","fuel_logs","observations"];
 const settingsDoc=()=>({cfg:S.cfg,profKey:S.profKey,place:S.place,nav:S.nav,mode:S.mode,ui:S.ui,curOp:S.curOp});
 const orgDoc=()=>({wg:S.wg});
 
@@ -2192,7 +2273,7 @@ async function syncNow(){
   SB.busy=true;SES.dirty=false;syncStatus("Guardando…");
   try{
     fixIds();const org=SB.org.org_id;
-    const cur={};COLLS.forEach(c=>{if(c.mod&&!modOn(c.mod))return;cur[c.t]={};c.get().forEach(x=>{const r=c.to(x);cur[c.t][r.id]=r;});});
+    const cur={};COLLS.forEach(c=>{if((c.mod&&!modOn(c.mod))||(SB.miss&&SB.miss[c.t]))return;cur[c.t]={};c.get().forEach(x=>{const r=c.to(x);cur[c.t][r.id]=r;});});
     // altas y cambios (en orden, por las referencias) y bajas (en orden inverso); un error en una tabla no frena a las demás
     const errs=[];const tryStep=async(fn)=>{try{await fn();}catch(e){errs.push(e);}};
     for(const t of ORDER_UP){if(!cur[t])continue;await tryStep(async()=>{const snap=SB.snap[t]=SB.snap[t]||{};
@@ -2214,7 +2295,7 @@ window.addEventListener("beforeunload",e=>{if(SES.tok&&SES.dirty){e.preventDefau
 // ---- carga de datos de la empresa ----
 async function sbLoad(){
   const org=SB.org.org_id;
-  const q=COLLS.map(c=>c.mod&&!modOn(c.mod)?Promise.resolve({data:[]}):SB.c.from(c.t).select("*").eq("org_id",org));
+  SB.miss={};const q=COLLS.map(c=>c.mod&&!modOn(c.mod)?Promise.resolve({data:[]}):SB.c.from(c.t).select("*").eq("org_id",org).then(r=>{if(c.opt&&r.error){SB.miss[c.t]=true;return {data:[]};}return r;}));
   const [us,os,...res]=await Promise.all([SB.c.from("user_settings").select("data").eq("user_id",SB.ctx.user_id).maybeSingle(),SB.c.from("org_settings").select("data").eq("org_id",org).maybeSingle(),...q]);
   res.forEach((r,i)=>{if(r.error)throw r.error;});
   const fresh=!res[1].data.length&&!res[3].data.length; // sin lugares ni perfiles: empresa nueva
@@ -2235,7 +2316,7 @@ async function sbLoad(){
 }
 
 // ---- login ----
-const auShow=w=>{["auCred","auEnroll","auMfa"].forEach(id=>$(id).hidden=id!==w);$("auBack").hidden=w==="auCred";$("auMsg").textContent="";
+const auShow=w=>{["auCred","auEnroll","auMfa","auNewPw"].forEach(id=>$(id).hidden=id!==w);$("auBack").hidden=w==="auCred";$("auMsg").textContent="";
   setTimeout(()=>{const f=$(w).querySelector("input");if(f)f.focus();},50);};
 const auErr=e=>{const m=String((e&&e.message)||e||"");
   if(/Invalid login credentials/i.test(m))return "Correo o contraseña incorrectos.";
@@ -2263,6 +2344,16 @@ async function auVerify(code){code=String(code||"").replace(/\D/g,"");if(code.le
   try{const {error}=await SB.c.auth.mfa.challengeAndVerify({factorId:SB.factor,code});if(error)throw error;$("auCode").value="";$("auCode1").value="";await sbStart();}
   catch(err){$("auMsg").textContent=auErr(err);}}
 $("auEnroll").addEventListener("submit",e=>{e.preventDefault();auVerify($("auCode1").value);});
+const pwBad=a=>!a||a.length<10||!/[A-Za-z]/.test(a)||!/[0-9]/.test(a);
+$("auNewPw").addEventListener("submit",async e=>{e.preventDefault();const a=$("auNp1").value,b=$("auNp2").value;
+  if(a!==b){$("auMsg").textContent="Las dos contraseñas no coinciden.";return;}
+  if(pwBad(a)){$("auMsg").textContent="Tiene que tener al menos 10 caracteres, con letras y números.";return;}
+  $("auMsg").textContent="Guardando…";
+  try{const {error}=await SB.c.auth.updateUser({password:a});if(error)throw error;
+    const {data,error:e2}=await SB.c.rpc("confirmar_cambio_clave");if(e2)throw e2;
+    if(data&&data.ok===false){$("auMsg").textContent=data.msg||"No se pudo confirmar el cambio.";return;}
+    $("auNp1").value="";$("auNp2").value="";await sbStart();idleReset();}
+  catch(err){const m=auErr(err);$("auMsg").textContent=/same|different from the old/i.test(m)?"La contraseña nueva tiene que ser distinta de la inicial.":/weak|short|characters/i.test(m)?"La contraseña es demasiado débil: probá con una más larga.":"No se pudo cambiar: "+m;}});
 $("auMfa").addEventListener("submit",e=>{e.preventDefault();auVerify($("auCode").value);});
 $("auBack").addEventListener("click",async()=>{try{await SB.c.auth.signOut();}catch(e){}auShow("auCred");});
 $("auSkip").addEventListener("click",()=>{LOCAL=true;$("login").hidden=true;syncStatus("Sin iniciar sesión (datos en este equipo)");$("auOutTop").hidden=false;$("auOutTop").textContent="Ingresar";applyView();});
@@ -2271,7 +2362,8 @@ async function sbStart(){
   syncStatus("Cargando tus datos…");
   const {data:ctx,error}=await SB.c.rpc("mi_contexto");if(error)throw error;
   if(!ctx)throw new Error("la sesión no tiene el segundo factor verificado");
-  if(!ctx.orgs||!ctx.orgs.length){$("auMsg").textContent="Tu usuario no pertenece a ninguna empresa todavía. Pedile al administrador que te dé de alta.";return;}
+  if(ctx.must_change_pw){$("login").hidden=false;auShow("auNewPw");syncStatus("Falta cambiar la contraseña inicial","warn");return;}
+  if(!ctx.orgs||!ctx.orgs.length){$("login").hidden=false;$("auMsg").textContent=ctx.orgs_inactive?"Tu empresa está dada de baja. Consultá con el administrador de la plataforma.":"Tu usuario no pertenece a ninguna empresa todavía. Pedile al administrador que te dé de alta.";return;}
   SB.ctx=ctx;SB.org=ctx.orgs[0];SB.role=SB.org.role;SB.mods=new Set(SB.org.modules||[]);
   const {data:u}=await SB.c.auth.getUser();SB.email=(u&&u.user&&u.user.email)||SB.email;
   await sbLoad();
@@ -2299,17 +2391,17 @@ async function initSession(){
 // ======================= Vistas: inicio, operaciones, consulta, biblioteca, herramientas =======================
 const STEPS=[["plan","Planificar",null],["ventana","Ventana",null],["comb","Combustible","combustible"],["sub","Subacuático","subacuatico"],["seg","Seguimiento","carta"],["cierre","Cierre",null]];
 const LIBS=[["buques","Buques","flota"],["lugares","Lugares",null],["perfiles","Perfiles de trabajo",null],["rutas","Rutas guardadas","derrota"]];
-const TOOLS=[["windguru","Windguru y Windy","windguru"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null]];
+const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null]];
 const KINDS={remolque:"Remolque",navegacion:"Navegación",inspeccion:"Inspección subacuática",fondeo:"Fondeo / maniobra",otra:"Otra"};
 const KIND_PROF={remolque:"remolque",navegacion:"remolque",inspeccion:"buceo",fondeo:"fondeo",otra:null};
 const STAT={planificada:["Planificada","warn"],activa:["Activa","go"],cerrada:["Cerrada",""],cancelada:["Cancelada","stop"]};
 const VIS={ctrlBar:["consulta","op:plan","op:ventana","op:comb"],planBlock:["consulta","op:plan","op:seg"],verdict:["consulta","op:ventana"],srcState:["consulta","op:ventana"],
   staleWarn:["consulta","op:ventana"],wgBar:["consulta","op:plan","op:ventana"],wgApi:["tool:windguru"],wxExt:["consulta"],ltWarn:["consulta","op:ventana"],viewPoint:["consulta"],viewRoute:["op:plan","op:ventana","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana"],secDep:["op:ventana"],
   rvTabs:["op:ventana"],rvWrap:["op:ventana"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles"],secWindy:["consulta","tool:windguru"],cvmod:["consulta","op:sub"],secVes:["lib:buques","op:cierre"],
-  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"]};
+  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"],opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
 function viewKey(){const u=S.ui;return u.view==="op"?"op:"+u.step:u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
-function applyVis(){const k=viewKey();for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
+function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.startsWith("op:"));for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
   document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico")));
     if((S.ui.view===v)||(v==="ops"&&S.ui.view==="op"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function applyView(){
@@ -2350,7 +2442,7 @@ function renderViews(){
     $("ohSteps").innerHTML=STEPS.filter(s=>!s[2]||modOn(s[2])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
   if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
   if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>!s[2]||modOn(s[2])).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();}
+  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();}
 $("ohSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go("op",{step:b.dataset.step});});
 $("libTabs").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(b)go("lib",{lib:b.dataset.lib});});
 $("toolTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;if(b.dataset.tool==="export"){$("expOpen").click();return;}go("tool",{tool:b.dataset.tool});});
@@ -2409,21 +2501,86 @@ $("rtBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 // herramientas: cuenta y usuarios
 const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",captain:"Capitán",viewer:"Lectura"};
 async function renderCuenta(){
-  if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
+  if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuOrgs").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
   $("cuPwForm").hidden=false;
   $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.</span>`;
-  const adm=SB.role==="owner"||SB.role==="admin";$("cuAdmin").hidden=!adm;if(!adm)return;
-  const org=SB.org.org_id;
-  const [m,p,a]=await Promise.all([SB.c.from("memberships").select("user_id,role,modules_off").eq("org_id",org),SB.c.from("profiles").select("user_id,full_name"),SB.c.from("audit_log").select("at,action,entity,user_id").eq("org_id",org).order("at",{ascending:false}).limit(20)]);
-  if(m.error){$("cuUsers").innerHTML=`<tr><td colspan="3">${esc(m.error.message)}</td></tr>`;return;}
-  const names={};(p.data||[]).forEach(x=>names[x.user_id]=x.full_name);const planMods=(SB.org.modules||[]).concat([]);
-  const allMods=SB.ctx.orgs[0].modules?Array.from(new Set([...(m.data||[]).flatMap(x=>x.modules_off||[]),...planMods])).sort():planMods;
-  $("cuUsers").innerHTML=(m.data||[]).map(u=>`<tr data-u="${u.user_id}"><td class="txt">${esc(names[u.user_id]||"(sin nombre)")}<br><span class="mono muted" style="font-size:.75rem">${u.user_id.slice(0,8)}${u.user_id===SB.ctx.user_id?" · vos":""}</span></td><td>${ROLES[u.role]||u.role}</td>
-    <td class="txt">${allMods.map(md=>`<label class="chk" style="display:inline-flex;margin:2px 8px 2px 0"><input type="checkbox" data-mod="${md}"${(u.modules_off||[]).includes(md)?"":" checked"}${u.role==="owner"&&SB.role!=="owner"?" disabled":""}> ${md}</label>`).join("")}</td></tr>`).join("");
-  $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,18))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
+  const plat=!!SB.ctx.platform_admin,adm=plat||SB.role==="owner"||SB.role==="admin";$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat;if(!adm)return;
+  if(!CU.plans){const {data}=await SB.c.from("plans").select("id,name,modules").order("id");CU.plans=data||[];}
+  if(plat)await cuLoadOrgs();
+  $("cuOrgSelL").hidden=!plat;
+  const orgs=plat&&CU.orgs?CU.orgs:[{org_id:SB.org.org_id,name:SB.org.name,plan_id:SB.org.plan}];
+  if(!CU.org||!orgs.some(o=>o.org_id===CU.org))CU.org=SB.org.org_id;
+  $("cuOrgSel").innerHTML=orgs.map(o=>`<option value="${o.org_id}">${esc(o.name)}${o.active===false?" (dada de baja)":""}</option>`).join("");$("cuOrgSel").value=CU.org;
+  const myRole=CU.org===SB.org.org_id?SB.role:"owner";
+  $("cnRole").innerHTML=Object.keys(ROLES).filter(r=>plat||SB.role==="owner"||r!=="owner").map(r=>`<option value="${r}">${ROLES[r]}</option>`).join("");$("cnRole").value="viewer";
+  await cuLoadUsers();
+  const a=await SB.c.from("audit_log").select("at,action,entity,user_id").eq("org_id",CU.org).order("at",{ascending:false}).limit(20);
+  const names={};(CU.users||[]).forEach(u=>names[u.user_id]=u.full_name||u.email);
+  $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,24))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
+const CU={org:null,users:null,orgs:null,plans:null};
+const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor).":m;};
+function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",N="23456789",all=A+N,r=new Uint32Array(14);crypto.getRandomValues(r);
+  let p=[...r].map(x=>all[x%all.length]);p[3]=N[r[3]%N.length];p[9]=A[r[9]%A.length];return p.join("");}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-genpw]");if(!b)return;const i=$(b.dataset.genpw);if(i){i.value=genPw();i.select();}});
+async function cuLoadOrgs(){const {data,error}=await SB.c.rpc("adm_empresas");if(error){$("coBody").innerHTML=`<tr><td colspan="7">${esc(rpcErr(error))}</td></tr>`;CU.orgs=null;return;}
+  CU.orgs=data||[];$("coPlan").innerHTML=CU.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");if(!$("coPlan").value)$("coPlan").value="empresa";
+  $("coBody").innerHTML=CU.orgs.map(o=>`<tr data-o="${o.org_id}"><td><input class="nm" data-of="name" value="${esc(o.name)}" aria-label="Nombre de la empresa"></td>
+    <td><select data-of="plan" aria-label="Plan">${CU.plans.map(p=>`<option value="${p.id}"${p.id===o.plan_id?" selected":""}>${esc(p.name)}</option>`).join("")}</select></td>
+    <td style="text-align:center"><input type="checkbox" data-of="active"${o.active?" checked":""} aria-label="Empresa activa"></td><td>${o.users}</td><td class="txt" style="font-size:.8rem">${esc(o.owners||"—")}</td>
+    <td><input data-of="notes" value="${esc(o.notes||"")}" aria-label="Notas"></td>
+    <td style="white-space:nowrap"><button type="button" class="ghost small" data-osave="1">Guardar</button> <button type="button" class="ghost small" data-ousers="1">Usuarios</button>${o.active?"":` <button type="button" class="ghost small" data-odel="1">Borrar…</button>`}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">Sin empresas.</td></tr>';}
+async function cuLoadUsers(){const {data,error}=await SB.c.rpc("adm_usuarios",{p_org:CU.org});
+  if(error){$("cuUsers").innerHTML=`<tr><td colspan="5">${esc(rpcErr(error))}</td></tr>`;CU.users=[];return;}
+  CU.users=data||[];const plat=!!SB.ctx.platform_admin,o=(CU.orgs||[]).find(x=>x.org_id===CU.org),planId=o?o.plan_id:SB.org.plan;
+  const pl=(CU.plans||[]).find(p=>p.id===planId),allMods=(pl&&pl.modules)||SB.org.modules||[];
+  const meOwner=plat||(CU.org===SB.org.org_id&&SB.role==="owner");
+  $("cuUsers").innerHTML=CU.users.map(u=>{const me=u.user_id===SB.ctx.user_id,lock=u.role==="owner"&&!meOwner;
+    const st=[u.must_change_pw?'<span class="badge warn">Falta cambiar la contraseña</span>':"",u.mfa?'<span class="badge go">2FA activo</span>':'<span class="badge warn">2FA sin activar</span>',
+      u.last_sign_in_at?`<span class="muted" style="font-size:.78rem">Último ingreso ${dayName(Date.parse(u.last_sign_in_at))} ${hhmm(Date.parse(u.last_sign_in_at))}</span>`:'<span class="muted" style="font-size:.78rem">Nunca ingresó</span>'].join(" ");
+    return `<tr data-u="${u.user_id}"><td class="txt"><input class="nm" data-uf="name" value="${esc(u.full_name||"")}" placeholder="(sin nombre)" aria-label="Nombre"${lock?" disabled":""}><br><span class="mono muted" style="font-size:.75rem">${esc(u.email)}${me?" · vos":""}${u.platform_admin?" · admin. plataforma":""}</span></td>
+    <td><select data-uf="role" aria-label="Rol"${lock||me?" disabled":""}>${Object.keys(ROLES).filter(r=>meOwner||r!=="owner"||u.role==="owner").map(r=>`<option value="${r}"${r===u.role?" selected":""}>${ROLES[r]}</option>`).join("")}</select></td>
+    <td class="txt" style="min-width:150px">${st}</td>
+    <td class="txt">${allMods.map(md=>`<label class="chk" style="display:inline-flex;margin:2px 8px 2px 0"><input type="checkbox" data-mod="${md}"${(u.modules_off||[]).includes(md)?"":" checked"}${lock?" disabled":""}> ${md}</label>`).join("")}</td>
+    <td style="white-space:nowrap">${lock?'<span class="muted">Solo un titular</span>':`<button type="button" class="ghost small" data-usave="1">Guardar</button>${me?"":` <button type="button" class="ghost small" data-upw="1">Nueva contraseña…</button> <button type="button" class="ghost small" data-udel="1">Dar de baja</button>`}`}
+      <div data-upwbox hidden style="margin-top:6px;display:grid;gap:4px"><input data-uf="pw" type="text" autocomplete="off" placeholder="Contraseña inicial" aria-label="Contraseña inicial nueva">
+        <label class="chk" style="font-size:.8rem"><input type="checkbox" data-uf="mfa"> Reiniciar también el segundo factor (perdió el celular)</label>
+        <div style="display:flex;gap:6px"><button type="button" class="ghost small" data-upwgen="1">Generar</button><button type="button" class="small" data-upwok="1">Aplicar</button></div></div></td></tr>`;}).join("")||'<tr><td colspan="5" class="muted">Sin usuarios.</td></tr>';}
+$("cuOrgSel").addEventListener("change",()=>{CU.org=$("cuOrgSel").value;renderCuenta();});
+$("cuNew").addEventListener("submit",async e=>{e.preventDefault();const pw=$("cnPw").value;if(pwBad(pw)){$("cnMsg").textContent="La contraseña inicial necesita 10 caracteres o más, con letras y números.";return;}
+  $("cnMsg").textContent="Dando de alta…";const email=$("cnEmail").value.trim();
+  const {data,error}=await SB.c.rpc("adm_usuario_alta",{p_org:CU.org,p_email:email,p_nombre:$("cnName").value.trim(),p_rol:$("cnRole").value,p_pw:pw});
+  if(error){$("cnMsg").textContent="No se pudo: "+rpcErr(error);return;}
+  $("cnMsg").innerHTML=esc(data.msg)+(data.created?`<br>Correo: <b>${esc(email)}</b> · contraseña inicial: <span class="pwshow">${esc(pw)}</span> (anotala ahora: después no se vuelve a mostrar).`:"");
+  $("cnEmail").value="";$("cnName").value="";$("cnPw").value="";await cuLoadUsers();});
+$("cuUsers").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),uid0=tr.dataset.u,u=(CU.users||[]).find(x=>x.user_id===uid0);if(!u)return;
+  const msg=t=>{$("cnMsg").innerHTML=t;};
+  if(b.dataset.usave){const {data,error}=await SB.c.rpc("adm_usuario_editar",{p_org:CU.org,p_user:uid0,p_nombre:tr.querySelector('[data-uf="name"]').value,p_rol:tr.querySelector('[data-uf="role"]').value});
+    msg(error?"No se pudo: "+esc(rpcErr(error)):esc(u.email)+": "+esc(data.msg));if(!error)cuLoadUsers();}
+  if(b.dataset.upw){const box=tr.querySelector("[data-upwbox]");box.hidden=!box.hidden;}
+  if(b.dataset.upwgen){tr.querySelector('[data-uf="pw"]').value=genPw();}
+  if(b.dataset.upwok){const pw=tr.querySelector('[data-uf="pw"]').value,rm=tr.querySelector('[data-uf="mfa"]').checked;if(pwBad(pw)){msg("La contraseña inicial necesita 10 caracteres o más, con letras y números.");return;}
+    const {data,error}=await SB.c.rpc("adm_usuario_clave",{p_org:CU.org,p_user:uid0,p_pw:pw,p_reset_mfa:rm});
+    msg(error?"No se pudo: "+esc(rpcErr(error)):`${esc(u.email)}: ${esc(data.msg)} Contraseña inicial: <span class="pwshow">${esc(pw)}</span>`);if(!error)cuLoadUsers();}
+  if(b.dataset.udel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocá de nuevo para confirmar";setTimeout(()=>{b.dataset.sure="";b.textContent="Dar de baja";},4000);return;}
+    const {data,error}=await SB.c.rpc("adm_usuario_baja",{p_org:CU.org,p_user:uid0});msg(error?"No se pudo: "+esc(rpcErr(error)):esc(u.email)+": "+esc(data.msg));if(!error)cuLoadUsers();}});
+$("coNew").addEventListener("submit",async e=>{e.preventDefault();const pw=$("coPw").value;if(pwBad(pw)){$("coMsg").textContent="La contraseña inicial necesita 10 caracteres o más, con letras y números.";return;}
+  $("coMsg").textContent="Creando…";const email=$("coEmail").value.trim();
+  const {data,error}=await SB.c.rpc("adm_empresa_alta",{p_nombre:$("coName").value.trim(),p_plan:$("coPlan").value,p_email:email,p_titular:$("coOwner").value.trim(),p_pw:pw});
+  if(error){$("coMsg").textContent="No se pudo: "+rpcErr(error);return;}
+  $("coMsg").innerHTML=esc(data.msg)+(data.created?`<br>Titular: <b>${esc(email)}</b> · contraseña inicial: <span class="pwshow">${esc(pw)}</span> (anotala ahora).`:"");
+  ["coName","coEmail","coOwner","coPw"].forEach(id=>$(id).value="");await cuLoadOrgs();renderCuenta();});
+$("coBody").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),o=tr.dataset.o,v=k=>tr.querySelector(`[data-of="${k}"]`);
+  if(b.dataset.ousers){CU.org=o;await renderCuenta();$("cuAdmin").scrollIntoView({block:"start"});return;}
+  if(b.dataset.osave){const {data,error}=await SB.c.rpc("adm_empresa_editar",{p_org:o,p_nombre:v("name").value,p_plan:v("plan").value,p_activa:v("active").checked,p_notas:v("notes").value});
+    $("coMsg").textContent=error?"No se pudo: "+rpcErr(error):data.msg;if(!error)cuLoadOrgs();}
+  if(b.dataset.odel){const name=(CU.orgs.find(x=>x.org_id===o)||{}).name;let box=tr.nextElementSibling;
+    if(!box||!box.dataset.delbox){box=document.createElement("tr");box.dataset.delbox="1";box.innerHTML=`<td colspan="7"><b>Borrado definitivo</b> de «${esc(name)}» y de todos sus datos (operaciones, buques, lugares, usuarios de la empresa). No se puede deshacer. Escribí el nombre exacto para confirmar: <input data-delname aria-label="Nombre de la empresa para confirmar"> <button type="button" class="small" data-odelok="${o}">Borrar definitivamente</button></td>`;tr.after(box);}
+    return;}
+  if(b.dataset.odelok){const {data,error}=await SB.c.rpc("adm_empresa_borrar",{p_org:b.dataset.odelok,p_confirmar:tr.querySelector("[data-delname]").value});
+    $("coMsg").textContent=error?"No se pudo: "+rpcErr(error):data.msg;if(!error){cuLoadOrgs();renderCuenta();}}});
 $("cuUsers").addEventListener("change",async e=>{const c=e.target.closest("[data-mod]");if(!c)return;const tr=c.closest("tr"),uidx=tr.dataset.u;
   const off=[...tr.querySelectorAll("[data-mod]")].filter(x=>!x.checked).map(x=>x.dataset.mod);
-  const {error}=await SB.c.from("memberships").update({modules_off:off}).eq("org_id",SB.org.org_id).eq("user_id",uidx);
+  const {error}=await SB.c.from("memberships").update({modules_off:off}).eq("org_id",CU.org||SB.org.org_id).eq("user_id",uidx);
   $("cuMsg").textContent=error?"No se pudo cambiar: "+error.message:"Módulos actualizados."+(uidx===SB.ctx.user_id?" Volvé a ingresar para verlo aplicado.":"");});
 $("cuPwForm").addEventListener("submit",async e=>{e.preventDefault();const a=$("cuPw1").value,b=$("cuPw2").value;
   if(a.length<12){$("cuMsg").textContent="Usá al menos 12 caracteres.";return;}if(a!==b){$("cuMsg").textContent="Las contraseñas no coinciden.";return;}
@@ -2659,6 +2816,101 @@ $("mapFull").addEventListener("change",()=>{S.cfg.mapFull=$("mapFull").checked;s
   g.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();S.cfg.mapH=clamp($("map").offsetHeight+(e.key==="ArrowDown"?40:-40),200,3000);save();mapSize();});})();
 window.addEventListener("resize",()=>{if(S.cfg.mapH==="screen"||S.cfg.mapH==null)mapSize();});
 function renderAll(){mapSize();renderVessels();renderCtrl();renderPlace();renderRouteEd();drawMap(true);renderCV();renderExt();renderWG();setRV(true);navRender();applyVis();renderViews();}
+// ======================= Operación: archivos y cámaras =======================
+const ofMsg=t=>{$("ofMsg").textContent=t;};
+const dlFile=(txt,name,type)=>{const b=new Blob([txt],{type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+const safeName=t=>String(t||"operacion").replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]+/g,"_").trim().replace(/\s+/g," ")||"operacion";
+function renderOpExtras(){const o=curOp();if(!o)return;
+  $("ofRoute").innerHTML=S.routes.length?S.routes.map(r=>`<option value="${r.id}">${esc(r.name)} · ${r.wps.length} WP</option>`).join(""):'<option value="">Sin rutas guardadas</option>';
+  const vid=modOn("video");$("opCams").hidden=!vid;if(!vid)return;
+  $("ocGroup").innerHTML='<option value="">Sin cámaras</option>'+S.camGroups.map(g=>`<option value="${g.id}">${esc(g.name)} (${(g.cams||[]).length})</option>`).join("");
+  $("ocGroup").value=o.camGroup&&S.camGroups.some(g=>g.id===o.camGroup)?o.camGroup:"";
+  const g=S.camGroups.find(x=>x.id===$("ocGroup").value);$("ocSum").textContent=g?"· "+g.name:"· sin perfil asignado";
+  $("ocMsg").textContent=SB.miss&&SB.miss.camera_groups?"Para guardar las cámaras en la base falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase.":S.camGroups.length?"":"Todavía no hay perfiles de cámaras: crealos en Herramientas → Cámaras.";
+  if($("opCams").open)camRender($("ocGrid"),g);else{$("ocGrid").innerHTML="";$("ocGrid").dataset.k="";}}
+$("opCams").addEventListener("toggle",()=>renderOpExtras());
+$("ocGroup").addEventListener("change",()=>{const o=curOp();if(!o)return;o.camGroup=$("ocGroup").value||null;save();renderOpExtras();});
+$("ocTool").addEventListener("click",()=>go("tool",{tool:"camaras"}));
+$("ofOpenRoute").addEventListener("click",()=>{const id=$("ofRoute").value;if(!id){ofMsg("No hay rutas guardadas.");return;}$("rSaved").value=id;$("rLoad").click();ofMsg("Ruta abierta en la operación.");});
+$("ofSaveRoute").addEventListener("click",()=>{if(S.route.wps.length<2){ofMsg("Agregá al menos dos waypoints antes de guardar.");return;}$("rSave").click();renderOpExtras();ofMsg(`Ruta «${S.route.name}» guardada en Biblioteca → Rutas guardadas.`);});
+$("ofImpWp").addEventListener("change",()=>{const fl=$("ofImpWp").files[0];if(!fl)return;try{const dt=new DataTransfer();dt.items.add(fl);$("wpImp").files=dt.files;$("wpImp").dispatchEvent(new Event("change"));ofMsg("Importando "+fl.name+"…");setTimeout(()=>ofMsg($("wpMsg").textContent||"Listo."),1500);}catch(e){ofMsg("No se pudo leer el archivo: "+e.message);}$("ofImpWp").value="";});
+$("ofGpx").addEventListener("click",()=>{$("wpGpx").click();ofMsg($("wpMsg").textContent);});
+$("ofKml").addEventListener("click",()=>{const w=S.route.wps;if(w.length<2){ofMsg("Se necesitan al menos dos waypoints.");return;}
+  const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");const nm=S.route.name||"Ruta";
+  const pm=w.map((p,i)=>`<Placemark><name>${x(p.name||"WP "+(i+1))}</name><Point><coordinates>${(+p.lon).toFixed(6)},${(+p.lat).toFixed(6)},0</coordinates></Point></Placemark>`).join("");
+  const kml=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(nm)}</name><Style id="r"><LineStyle><color>ff0080ff</color><width>3</width></LineStyle></Style><Placemark><name>${x(nm)}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${w.map(p=>(+p.lon).toFixed(6)+","+(+p.lat).toFixed(6)+",0").join(" ")}</coordinates></LineString></Placemark><Folder><name>Waypoints</name>${pm}</Folder></Document></kml>`;
+  dlFile(kml,safeName(nm)+".kml","application/vnd.google-earth.kml+xml");ofMsg("KML descargado: se abre con Google Earth.");});
+$("ofExp").addEventListener("click",()=>$("expOpen").click());
+$("ofPrint").addEventListener("click",()=>$("printBtn").click());
+$("ofShare").addEventListener("click",()=>{$("shareBtn").click();ofMsg("Enlace copiado.");});
+$("ofOpExp").addEventListener("click",()=>{const o=curOp();if(!o)return;const v=S.vessels.find(y=>y.id===(o.route||{}).vessel);
+  const doc={tipo:"prevision-operacion",v:1,exportada:new Date().toISOString(),op:JSON.parse(JSON.stringify(o)),perfil:o.profKey&&S.prof[o.profKey]?Object.assign({code:o.profKey},S.prof[o.profKey]):null,buque:v?{id:v.id,name:v.name}:null};
+  delete doc.op.camGroup;dlFile(JSON.stringify(doc,null,1),safeName(o.name)+".json","application/json");ofMsg("Operación exportada.");});
+$("ofOpImp").addEventListener("change",async()=>{const fl=$("ofOpImp").files[0];$("ofOpImp").value="";if(!fl)return;
+  try{const d=JSON.parse(await fl.text());if(!d||d.tipo!=="prevision-operacion"||!d.op)throw new Error("no es un archivo de operación de esta app");
+    const o=Object.assign({},d.op,{id:uid(),status:"planificada",created:Date.now(),camGroup:null});o.name=(o.name||"Operación")+" (importada)";
+    o.route=Object.assign({wps:[],speed:null,dep:nowHour()+864e5},o.route||{});o.route.name=o.name;
+    if(o.route.vessel&&!S.vessels.some(v=>v.id===o.route.vessel)){const m=d.buque&&S.vessels.find(v=>v.name===d.buque.name);o.route.vessel=m?m.id:null;}
+    if(d.perfil&&d.perfil.code&&!S.prof[d.perfil.code]){const pf=Object.assign({},d.perfil);delete pf.code;delete pf._id;S.prof[d.perfil.code]=pf;}
+    if(o.profKey&&!S.prof[o.profKey])o.profKey=null;
+    S.ops.push(o);save();openOp(o.id,"plan");setTimeout(()=>ofMsg(`Operación importada como «${o.name}».`),300);}
+  catch(e){ofMsg("No se pudo importar: "+e.message);}});
+
+// ---- cámaras ----
+const CAMKIND={pagina:"Página web (visor del grabador o la nube)",hls:"Flujo HLS (.m3u8)",imagen:"Imagen JPG que se actualiza"};
+function camUrlOk(u){try{const x=new URL(u);return x.protocol==="https:"&&!x.username&&!x.password;}catch(e){return false;}}
+let hlsP=null;const loadHls=()=>hlsP||(hlsP=new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";sc.onload=()=>ok(window.Hls);sc.onerror=()=>ko(new Error("no se pudo cargar el reproductor"));document.head.appendChild(sc);}));
+const camTimers=new Set();
+function camRender(el,g){const cams=g?(g.cams||[]).map(id=>S.cameras.find(c=>c.id===id)).filter(c=>c&&c.active!==false):[];
+  const k=g?g.id+"|"+cams.map(c=>c.id+c.url+c.kind).join(","):"";if(el.dataset.k===k)return;el.dataset.k=k;
+  el.querySelectorAll("video").forEach(v=>{try{v.pause();v.removeAttribute("src");v.load();}catch(e){}});
+  camTimers.forEach(t=>{if(!document.body.contains(t.el)||t.el.closest(".camgrid")===el){clearInterval(t.id);camTimers.delete(t);}});
+  if(!g){el.innerHTML='<p class="muted" style="margin:0">Elegí un perfil de cámaras.</p>';return;}
+  if(!cams.length){el.innerHTML='<p class="muted" style="margin:0">El perfil no tiene cámaras activas.</p>';return;}
+  el.innerHTML=cams.map(c=>`<div class="camcell" data-cam="${c.id}"><div class="camh"><b>${esc(c.name)}</b><span class="muted">${esc(vName(c.vid))}${c.url&&camUrlOk(c.url)?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">abrir</a>`:""}</span></div><div class="cambody"></div></div>`).join("");
+  cams.forEach(c=>{const box=el.querySelector(`[data-cam="${c.id}"] .cambody`);
+    if(!c.url||!camUrlOk(c.url)){box.innerHTML=`<div class="camerr">${c.url?"La dirección tiene que empezar con https:// y no llevar usuario ni contraseña.":"Falta la dirección de la cámara."}</div>`;return;}
+    if(c.kind==="imagen"){const im=document.createElement("img");im.alt="Imagen de "+c.name;const u=()=>{im.src=c.url+(c.url.includes("?")?"&":"?")+"_t="+Date.now();};u();
+      const t={el:im,id:setInterval(()=>{if(!document.body.contains(im)){clearInterval(t.id);camTimers.delete(t);return;}u();},5000)};camTimers.add(t);
+      im.onerror=()=>{box.innerHTML='<div class="camerr">No llega la imagen. Revisá la dirección o que el puente de video esté encendido.</div>';};box.appendChild(im);return;}
+    if(c.kind==="hls"){const v=document.createElement("video");v.muted=true;v.autoplay=true;v.playsInline=true;v.controls=true;box.appendChild(v);
+      if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=c.url;}
+      else loadHls().then(H=>{if(!H.isSupported()){box.innerHTML='<div class="camerr">Este navegador no reproduce HLS.</div>';return;}const h=new H({liveDurationInfinity:true});h.loadSource(c.url);h.attachMedia(v);
+        h.on(H.Events.ERROR,(ev,d)=>{if(d.fatal)box.innerHTML='<div class="camerr">No se pudo reproducir el flujo. Revisá la dirección y que el servidor permita verlo desde esta página (CORS).</div>';});}).catch(e=>{box.innerHTML=`<div class="camerr">${esc(e.message)}</div>`;});
+      return;}
+    const f=document.createElement("iframe");f.src=c.url;f.title="Cámara "+c.name;f.allow="autoplay; fullscreen";f.referrerPolicy="no-referrer";f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");box.appendChild(f);});}
+function renderCamTool(){
+  const vs='<option value="">—</option>'+S.vessels.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");
+  $("camBody").innerHTML=S.cameras.map(c=>`<tr data-id="${c.id}"><td><input class="nm" data-cf="name" value="${esc(c.name)}" aria-label="Nombre"></td>
+    <td><select data-cf="vid" aria-label="Buque">${vs.replace(`value="${c.vid}"`,`value="${c.vid}" selected`)}</select></td>
+    <td><select data-cf="kind" aria-label="Tipo de vista">${Object.keys(CAMKIND).map(k=>`<option value="${k}"${k===c.kind?" selected":""}>${CAMKIND[k]}</option>`).join("")}</select></td>
+    <td><input data-cf="url" value="${esc(c.url||"")}" placeholder="https://…" aria-label="Dirección" style="min-width:220px${c.url&&!camUrlOk(c.url)?";border-color:var(--stop)":""}"></td>
+    <td><input data-cf="notes" value="${esc(c.notes||"")}" aria-label="Notas"></td>
+    <td style="text-align:center"><input type="checkbox" data-cf="active"${c.active!==false?" checked":""} aria-label="Activa"></td>
+    <td><button type="button" class="ghost small" data-cdel="1" aria-label="Eliminar ${esc(c.name)}">✕</button></td></tr>`).join("")||'<tr><td colspan="7" class="muted">Sin cámaras. Tocá «Agregar cámara».</td></tr>';
+  const used=id=>S.ops.filter(o=>o.camGroup===id).map(o=>o.name);
+  $("cgBody").innerHTML=S.camGroups.map(g=>`<tr data-id="${g.id}"><td><input class="nm" data-gf="name" value="${esc(g.name)}" aria-label="Nombre del perfil"></td>
+    <td class="txt">${S.cameras.map(c=>`<label class="chk" style="display:inline-flex;margin:2px 10px 2px 0"><input type="checkbox" data-gcam="${c.id}"${(g.cams||[]).includes(c.id)?" checked":""}> ${esc(c.name)}${c.vid?` <span class="muted">(${esc(vName(c.vid))})</span>`:""}</label>`).join("")||'<span class="muted">Primero cargá cámaras.</span>'}</td>
+    <td class="txt" style="font-size:.82rem">${esc(used(g.id).join(", ")||"—")}</td>
+    <td><button type="button" class="ghost small" data-gdel="1" aria-label="Eliminar ${esc(g.name)}">✕</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin perfiles. Un perfil puede tener una sola cámara o varias (por ejemplo «Ona Triunfo · popa y puente»).</td></tr>';
+  const pv=$("cgPrev").value;$("cgPrev").innerHTML='<option value="">—</option>'+S.camGroups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");$("cgPrev").value=S.camGroups.some(g=>g.id===pv)?pv:"";
+  camRender($("cgGrid"),S.camGroups.find(g=>g.id===$("cgPrev").value));
+  $("camMsg").textContent=SB.miss&&SB.miss.cameras?"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase: hasta entonces las cámaras no se guardan en la base.":!canWrite()?"Tu rol es de solo lectura.":"";}
+$("camAdd").addEventListener("click",()=>{S.cameras.push({id:uid(),name:"Cámara "+(S.cameras.length+1),vid:"",kind:"pagina",url:"",notes:"",active:true,src:"rtsp_onvif"});save();renderCamTool();});
+$("camBody").addEventListener("change",e=>{const i=e.target.closest("[data-cf]");if(!i)return;const c=S.cameras.find(x=>x.id===i.closest("tr").dataset.id);if(!c)return;const k=i.dataset.cf;
+  c[k]=k==="active"?i.checked:i.value.trim();save();$("cgGrid").dataset.k="";renderCamTool();
+  if(k==="url"&&c.url&&!camUrlOk(c.url))$("camMsg").textContent="La dirección tiene que empezar con https:// y no llevar usuario ni contraseña (esos datos quedan en el grabador o el puente).";});
+$("camBody").addEventListener("click",e=>{const b=e.target.closest("[data-cdel]");if(!b)return;const id=b.closest("tr").dataset.id;S.cameras=S.cameras.filter(c=>c.id!==id);S.camGroups.forEach(g=>{g.cams=(g.cams||[]).filter(x=>x!==id);});save();renderCamTool();});
+$("cgAdd").addEventListener("click",()=>{S.camGroups.push({id:uid(),name:"Perfil "+(S.camGroups.length+1),cams:[]});save();renderCamTool();});
+$("cgAddVessel").addEventListener("click",()=>{let n=0;S.vessels.forEach(v=>{const cs=S.cameras.filter(c=>c.vid===v.id).map(c=>c.id);if(!cs.length||S.camGroups.some(g=>g.name===v.name))return;S.camGroups.push({id:uid(),name:v.name,cams:cs});n++;});
+  save();renderCamTool();$("camMsg").textContent=n?`Se crearon ${n} perfil(es), uno por buque con cámaras.`:"No hay buques con cámaras sin perfil.";});
+$("cgBody").addEventListener("change",e=>{const tr=e.target.closest("tr");if(!tr)return;const g=S.camGroups.find(x=>x.id===tr.dataset.id);if(!g)return;
+  if(e.target.dataset.gf==="name")g.name=e.target.value.trim()||g.name;
+  if(e.target.dataset.gcam){const id=e.target.dataset.gcam;g.cams=(g.cams||[]).filter(x=>x!==id);if(e.target.checked)g.cams.push(id);}
+  save();$("cgGrid").dataset.k="";renderCamTool();});
+$("cgBody").addEventListener("click",e=>{const b=e.target.closest("[data-gdel]");if(!b)return;const id=b.closest("tr").dataset.id;S.camGroups=S.camGroups.filter(g=>g.id!==id);S.ops.forEach(o=>{if(o.camGroup===id)o.camGroup=null;});save();renderCamTool();});
+$("cgPrev").addEventListener("change",()=>renderCamTool());
+
 renderAll();reload();initSession();
 })();
 </script>

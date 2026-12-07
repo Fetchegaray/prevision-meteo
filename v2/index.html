@@ -1749,7 +1749,7 @@ function renderPointTable(R,th,tb,tt,tn,pickable){
   let html="",ld="";
   R.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
     const night=r.st.night&&r.st.s<2;
-    html+=`<tr class="${r.day===0?"night":""}${pickable?" pick":""}${pickable&&r.i===selIdx?" selrow":""}" data-i="${r.i}"><td>${hhmm(r.ms)}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)}</td><td>${card(r.dir)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td>${r.wmin==null?"—":f(r.wmin)+"–"+f(r.wmax)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td>${card(r.wd)}</td><td>${f(r.ww,1)}</td><td>${f(r.sw,1)}</td><td class="${cls(r.rain,L0.rain)}">${f(r.rain,1)}</td><td>${r.prob==null?"—":r.prob+" %"}</td><td class="${clsM(r.visNm,L0.fog)}">${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td class="txt"><span class="chip ${night?"na":CL[r.st.s]}">${night?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why">${esc(stWhy(r))}</span>`:""}</td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}${pickable?" pick":""}${pickable&&r.i===selIdx?" selrow":""}" data-i="${r.i}"><td>${hhmm(r.ms)}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)}</td><td>${card(r.dir)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td>${r.wmin==null?"—":f(r.wmin)+"–"+f(r.wmax)}</td><td>${r.agree==null?"—":`<span class="conf c${r.agree}">${CONF[r.agree]}</span>`}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td>${card(r.wd)}</td><td>${f(r.ww,1)}</td><td>${f(r.sw,1)}</td><td class="${cls(r.rain,L0.rain)}">${f(r.rain,1)}</td><td>${r.prob==null?"—":r.prob+" %"}</td><td class="${clsM(r.visNm,L0.fog)}">${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td class="txt"><span class="chip ${night?"na":CL[r.st.s]}">${night?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why"><span style="display:none"> — </span>${esc(stWhy(r))}</span>`:""}</td></tr>`;});
   $(tb).innerHTML=html;
   if(tn)$(tn).textContent="Viento y ráfaga en nudos a 10 m; Hs en m; Tp en s; lluvia en mm/h; visibilidad en millas náuticas. Rango modelos: viento mínimo y máximo entre las fuentes. Direcciones de viento y ola: de dónde vienen. Horas locales de tu dispositivo.";
 }
@@ -1811,7 +1811,7 @@ function renderVoyage(){
   rows.forEach(r=>{const d=dayKey(r.ms);if(d!==ld){html+=`<tr class="day"><td colspan="15">${dayName(r.ms)}</td></tr>`;ld=d;}
     const req=H&&r.h===H-1?" req":"";
     if(r.na){html+=`<tr class="${req.trim()}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt">${llDisp(r.pos.lat,true)} ${llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td colspan="11" class="txt muted">Sin pronóstico disponible para esta hora</td></tr>`;return;}
-    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.stop?esc(r.stop)+(r.dest?" (destino)":""):r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.course==null?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.course==null?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td class="txt"><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why">${esc(stWhy(r))}</span>`:""}</td></tr>`;});
+    html+=`<tr class="${r.day===0?"night":""}${req}"><td>${hhmm(r.ms)}</td><td>${r.h}</td><td class="txt mono">${r.stop?esc(r.stop)+(r.dest?" (destino)":""):r.dest?"En destino":llDisp(r.pos.lat,true)+" "+llDisp(r.pos.lon,false)}</td><td>${f(r.dist,1)}</td><td>${r.course==null?"—":String(Math.round(r.course)).padStart(3,"0")+"°"}</td><td class="${cls(r.wind,L0.wind)}">${f(r.wind)} ${card(r.dir)}</td><td class="txt">${r.course==null?"—":relSector(r.dir,r.course)}</td><td class="${cls(r.gust,L0.gust)}">${f(r.gust)}</td><td class="${cls(r.hs,L0.wave)}">${f(r.hs,1)}</td><td>${f(r.tp)}</td><td class="txt">${r.course==null?"—":relSector(r.wd,r.course)}</td><td>${f(r.rain,1)}</td><td>${r.visNm==null?"—":r.visNm>=10?"10+":f(r.visNm,1)}</td><td><span class="conf c${confIdx(r.ms)}">${CONF[confIdx(r.ms)]}</span></td><td class="txt"><span class="chip ${r.st.night&&r.st.s<2?"na":CL[r.st.s]}">${r.st.night&&r.st.s<2?"Noche":TX[r.st.s]}</span>${(r.st.s>0||r.st.night)?`<br><span class="why"><span style="display:none"> — </span>${esc(stWhy(r))}</span>`:""}</td></tr>`;});
   $("vyBody").innerHTML=html;
 }
 function findDeparture(){
@@ -1888,7 +1888,7 @@ function drawMain(cv,R){
   x.setLineDash([2,3]);x.strokeStyle=c("--stop");x.beginPath();x.moveTo(pl,Yk(L0.gust));x.lineTo(pl+w,Yk(L0.gust));x.stroke();x.setLineDash([]);
   x.fillStyle=c("--stop");x.fillText(`lím. ráfaga ${L0.gust} kn`,pl+4,Yk(L0.gust)-4);
   const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";
-  R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
+  R.forEach((r,i)=>{const hr=new Date(r.ms).getHours(),sp6=6*w/n;if(big?hr===12:(hr%6===0&&!(sp6<56&&(hr===6||hr===18)))){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
   x.beginPath();st=false;let li=0;R.forEach((r,i)=>{if(r.hs==null)return;if(!st){x.moveTo(X(i),Ym(0));st=true;}x.lineTo(X(i),Ym(r.hs));li=i;});
   if(st){x.lineTo(X(li),Ym(0));x.closePath();x.globalAlpha=.18;x.fillStyle=c("--wave");x.fill();x.globalAlpha=1;}
   const line=(k,col,dash,lw,yf)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let s=false;R.forEach((r,i)=>{const v=r[k];if(v==null)return;s?x.lineTo(X(i),yf(v)):x.moveTo(X(i),yf(v));s=true;});x.stroke();x.setLineDash([]);};
@@ -2015,7 +2015,7 @@ function drawSub(cv,R){
   R.forEach((r,i)=>{if(r.day===0){x.fillStyle=c("--night");x.fillRect(pl+i*w/n,pt,w/n+0.5,h);}});
   const ks=kTop<=2?0.5:1;x.strokeStyle=c("--line");x.fillStyle=c("--wave");x.textAlign="right";for(let k=0;k<=kTop+1e-6;k+=ks){x.beginPath();x.moveTo(pl,Yk(k));x.lineTo(pl+w,Yk(k));x.stroke();x.fillText(k.toFixed(ks<1?1:0),pl-6,Yk(k)+4);}
   x.textAlign="left";x.fillStyle=c("--silt");const vs=axisStep(vTop);for(let v=0;v<=vTop;v+=vs)x.fillText(v,pl+w+6,Yv(v)+4);
-  const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";R.forEach((r,i)=>{const hr=new Date(r.ms).getHours();if(big?hr===12:hr%6===0){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
+  const big=n>96;x.fillStyle=c("--muted");x.textAlign="center";R.forEach((r,i)=>{const hr=new Date(r.ms).getHours(),sp6=6*w/n;if(big?hr===12:(hr%6===0&&!(sp6<56&&(hr===6||hr===18)))){const isD=big||hr===0;x.font=(isD?"700 12px ":"11px ")+c("--f-mono");x.fillStyle=isD?c("--ink"):c("--muted");x.fillText(big?dayName(r.ms).slice(0,6):(hr===0?dayName(r.ms):pad(hr)+"h"),X(i),H-8);}});x.font=`11px ${c("--f-mono")}`;x.fillStyle=c("--muted");
   x.beginPath();let st=false,li=0;R.forEach((r,i)=>{if(r.uvis==null)return;if(!st){x.moveTo(X(i),Yv(0));st=true;}x.lineTo(X(i),Yv(r.uvis));li=i;});if(st){x.lineTo(X(li),Yv(0));x.closePath();x.globalAlpha=.16;x.fillStyle=c("--silt");x.fill();x.globalAlpha=1;}
   const line=(k,col,dash,lw,yf)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let s=false;R.forEach((r,i)=>{const v=r[k];if(v==null)return;s?x.lineTo(X(i),yf(v)):x.moveTo(X(i),yf(v));s=true;});x.stroke();x.setLineDash([]);};
   line("uvis",c("--silt"),[],2,Yv);
@@ -2837,7 +2837,7 @@ function blocks(ids){const out=[],w=win(),L0=P();
       out.push({t:T,kv:[["Buque",C.v.name],["Resultado",[...$("fuVerdict").children].map(txt).join(" — ")],["Consumo total",`${fmtL(C.total)} L · ${fmtM3(C.total)} m³`],["Costo",C.price!=null?money(C.total*C.price,C.cur)+` (a ${C.price} por litro)`:"—"],["A bordo al zarpar",C.robL!=null?fmtL(C.robL)+" L":"—"],["A bordo al llegar",C.arrive!=null?fmtL(C.arrive)+" L":"—"],["Reserva",`${F.res} % = ${fmtL(C.reserve)} L`],["Ajuste por sondajes",C.fac!==1?"×"+f(C.fac,2):"no aplicado"],["Ajuste por meteorología",F.met?`+${F.metPct} % con viento ≥ ${F.metW} kn u ola ≥ ${F.metH} m de proa o amura`:"desactivado"]]});
       out.push({t:"Detalle de consumo",tbl:domTable("fuBody")});}
     else if(id==="voy"){out.push({t:"Zarpada y ventana meteorológica",kv:[["Zarpada",when(S.route.dep||nowHour())],["Ventana requerida",num(S.route.reqH)?S.route.reqH+" h":"solo la travesía"],["Resultado",[...$("vyVerdict").children].map(txt).join(" — ")]].concat([...$("vyStats").children].map(c=>[txt(c.children[0]),[...c.children].slice(1).map(txt).join(" · ")]))});out.push({t:"Bitácora prevista hora por hora",tbl:domTable("vyBody")});}
-    else if(id==="limites")out.push({t:T+" · "+L0.name,kv:[["Viento máx.",L0.wind+" kn"],["Ráfaga máx.",L0.gust+" kn"],["Hs máx.",L0.wave+" m"],["Lluvia máx.",L0.rain+" mm/h"],["Visibilidad mín.",L0.fog+" nm"],["Solo horas de luz",L0.day?"Sí":"No"]]});
+    else if(id==="limites")out.push({t:T+" · "+L0.name,kv:[["Viento máx.",L0.wind+" kn"],["Ráfaga máx.",L0.gust+" kn"],["Hs máx.",L0.wave+" m"],["Lluvia máx.",L0.rain+" mm/h"],["Visibilidad mín.",L0.fog+" nm"],["Corriente máx.",L0.cur!=null?L0.cur+" kn":"sin límite"],["Visibilidad bajo el agua mín.",L0.uvis!=null?L0.uvis+" m":"sin límite"],["Solo horas de luz",L0.day?"Sí":"No"]]});
     else if(sec.chart)out.push({t:T,chart:sec.chart});});
   return out;}
 const asNum=v=>typeof v==="string"&&/^-?\d+(\.\d+)?$/.test(v.trim())?+v:v;
@@ -2860,12 +2860,12 @@ async function expPdf(ids){
   doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT("Previsión meteorológica · "+(S.ui.view==="op"&&curOp()?curOp().name:S.mode==="point"?S.place.name:(S.route.name||"Ruta"))),12,y);
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90);doc.text(pdfT("Generado el "+new Date().toLocaleString("es-AR")+" · Fuentes: Open-Meteo (ECMWF, UKMO, ICON, GFS, ARPEGE, GEM, JMA), NOAA. Herramienta de apoyo a la decisión."),12,y+6);doc.setTextColor(0);y+=14;
   const head=t=>{if(y>Hh-30){doc.addPage();y=14;}doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(pdfT(t),12,y);doc.setFont("helvetica","normal");y+=3;};
-  try{blocks(ids).forEach(b=>{head(b.t);
+  try{blocks(ids).forEach(b=>{if(b.chart||b.canvas){const cv0=b.canvas||$(b.chart);if(cv0&&cv0.width){b._img=withLegend(cv0,b.legend||LEGMAP[b.chart]);const ih0=(W-24)*b._img.height/b._img.width;if(y+ih0+14>Hh-10){doc.addPage();y=14;}}}head(b.t);
     if(b.kv){doc.autoTable({startY:y,body:b.kv.map(r=>r.map(pdfT)),theme:"plain",styles:{fontSize:9,cellPadding:1.5},columnStyles:{0:{fontStyle:"bold",cellWidth:55}},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.list){doc.autoTable({startY:y,body:(b.list.length?b.list:["Sin datos"]).map(x=>[pdfT(x)]),theme:"plain",styles:{fontSize:9,cellPadding:1.5},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.tbl){const n=b.tbl.head.length;doc.autoTable({startY:y,head:[b.tbl.head.map(pdfT)],body:b.tbl.rows.map(r=>r.day!=null?[{content:pdfT(r.day),colSpan:n,styles:{fillColor:[232,238,242],fontStyle:"bold"}}]:r.map(pdfT)),theme:"grid",styles:{fontSize:n>12?6.5:8,cellPadding:1.2,overflow:"linebreak"},headStyles:{fillColor:[15,34,48],textColor:255,fontSize:n>12?6.5:8},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+7;}
     else if(b.chart||b.canvas){const cv=b.canvas||$(b.chart);if(!cv||!cv.width||(!b.canvas&&cv.closest("[hidden]"))){doc.setFontSize(9);doc.text("Gráfico no disponible en la vista actual.",12,y+4);y+=10;return;}
-      const tmp=withLegend(cv,b.legend||LEGMAP[b.chart]);
+      const tmp=b._img||withLegend(cv,b.legend||LEGMAP[b.chart]);
       const iw=W-24,ih=iw*tmp.height/tmp.width;if(y+ih>Hh-10){doc.addPage();y=14;head(b.t);}doc.addImage(tmp.toDataURL("image/png"),"PNG",12,y+1,iw,ih);y+=ih+8;}});
     const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${np}`,W-12,Hh-6,{align:"right"});}
     doc.save(fname("pdf"));}
@@ -3224,11 +3224,11 @@ function drawX(x,W,H,X,sel,light){
     X.etas.forEach((e,k)=>{if(e.t<t0-36e5||e.t>t1+36e5)return;const px=Math.round(XX(clamp(e.t,t0,t1)))+.5;x.strokeStyle=many?"rgba(128,128,128,.35)":mut;x.setLineDash([3,3]);x.beginPath();x.moveTo(px,pt);x.lineTo(px,H-pb-band);x.stroke();x.setLineDash([]);
       const lab="WP"+(e.i+1),wd=x.measureText(lab).width;if(px-lastL>=wd+8){x.fillStyle=ink;x.fillText(lab,px,pt-3);lastL=px;}});}
   x.fillStyle=mut;x.font="10px sans-serif";x.textAlign="center";const span=t1-t0,stepH=span>8*864e5?24:span>3*864e5?12:span>36*36e5?6:3;
-  for(let t=Math.ceil(t0/36e5)*36e5;t<=t1;t+=36e5){const d=new Date(t);if(d.getHours()%stepH)continue;const isD=d.getHours()===0||stepH>=24;x.font=isD?"700 11px sans-serif":"10px sans-serif";x.fillStyle=isD?ink:mut;x.fillText(isD?dayName(t):hhmm(t),XX(t),H-pb+(band?4:0)+14);}
+  const pxStep=stepH*36e5/((t1-t0)||1)*(W-pl-pr);for(let t=Math.ceil(t0/36e5)*36e5;t<=t1;t+=36e5){const d=new Date(t),hh=d.getHours();if(hh%stepH)continue;if(stepH<24&&pxStep<60&&(hh===stepH||hh===24-stepH))continue;const isD=d.getHours()===0||stepH>=24;x.font=isD?"700 11px sans-serif":"10px sans-serif";x.fillStyle=isD?ink:mut;x.fillText(isD?dayName(t):hhmm(t),XX(t),H-pb+(band?4:0)+14);}
   let lx=pl;x.textAlign="left";x.font="11px sans-serif";
   series.forEach(v=>{const t=v.lab+" ("+v.u+")",wd=x.measureText(t).width;if(lx+wd+30>W){return;}x.strokeStyle=xColor(v);x.lineWidth=3;x.setLineDash(v.dash?[5,3]:[]);x.beginPath();x.moveTo(lx,10);x.lineTo(lx+16,10);x.stroke();x.setLineDash([]);x.fillStyle=ink;x.fillText(t,lx+20,14);lx+=wd+34;});}
-function xCanvasExport(o){const sel=xSel(o),X=xRows(o);if(X.err)return null;const W=1600,H=Math.round(xHeight(sel)*1.25),cv=document.createElement("canvas");cv.width=W;cv.height=H;
-  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);drawX(x,W,H,X,sel,true);return cv;}
+function xCanvasExport(o){const sel=xSel(o),X=xRows(o);if(X.err)return null;const k=1.8,W=1000,H=xHeight(sel),cv=document.createElement("canvas");cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.scale(k,k);drawX(x,W,H,X,sel,true);return cv;}
 function renderCross(){const o=curOp();if(!o)return;const av=xAvail(),sel=xSel(o),ids=sel.map(v=>v.id);
   const groups=[...new Set(av.map(v=>v.g))];
   $("mtXVars").innerHTML=groups.map(g=>`<fieldset><legend>${g}</legend>${av.filter(v=>v.g===g).map(v=>`<label class="chk" style="display:inline-flex;margin:2px 10px 2px 0"><input type="checkbox" data-xv="${v.id}"${ids.includes(v.id)?" checked":""}> ${v.lab}</label>`).join("")}</fieldset>`).join("");
@@ -3257,7 +3257,7 @@ const XB={
   vwins:(out,sec)=>{const o=curOp();if(!o)return;const L=o.wins||[];if(!L.length){out.push({t:sec.label,list:["No hay ventanas definidas."]});return;}
     out.push({t:sec.label,tbl:{head:["Activa","Nombre","Desde","Hasta","Duración","Resultado con el perfil"],rows:L.map(w=>[o.winAct===w.id?"Sí":"",w.name,whenR(w.from),whenR(w.to),fmtDur(w.to-w.from),stripTags(winSt(o,w))])}});},
   cruce:(out,sec)=>{const o=curOp();if(!o)return;const T=xTable(xRows(o),xSel(o));if(T.err){out.push({t:sec.label,list:[T.err]});return;}out.push({t:sec.label+" · "+xSel(o).map(v=>v.lab).join(", "),tbl:T});},
-  crucegraf:(out,sec)=>{const o=curOp();if(!o)return;const cv=xCanvasExport(o);if(cv)out.push({t:sec.label,canvas:cv,legend:"cross"});else out.push({t:sec.label,list:["Sin datos para graficar."]});}};
+  crucegraf:(out,sec)=>{const o=curOp();if(!o)return;const cv=xCanvasExport(o);if(cv)out.push({t:sec.label,canvas:cv,legend:S.mode==="route"?"cross":"crossPt"});else out.push({t:sec.label,list:["Sin datos para graficar."]});}};
 // período de la meteorología a exportar
 function expWinFill(){const o=S.ui.view==="op"?curOp():null,L=$("expWinL");if(!o){L.hidden=true;return;}L.hidden=false;
   const act=(o.wins||[]).find(x=>x.id===o.winAct);
@@ -3330,6 +3330,7 @@ const LEG={
   route:()=>[["line","--accent","Viento (kn)"],["dash","--accent","Ráfagas (kn)"],["area","--wave","Hs ola (m, eje derecho)"],["dot","--stop","Límites del perfil"],["fill","--night","Tramo de noche",1]],
   sub:()=>[["line","--wave","Corriente corregida (kn)"],["dash","--wave","Corriente del modelo (kn)"],["line","--silt","Visibilidad bajo el agua (m, eje derecho)"],["dot","--stop","Límites del perfil"],["fill","--night","Noche",1]],
   cross:()=>[["fill","rgb(46,155,95)","Franja inferior: apto",1],["fill","rgb(224,160,48)","Franja inferior: marginal",1],["fill","rgb(200,55,45)","Franja inferior: no apto (y sombreado rojo)",1],["fill","rgb(120,130,140)","Noche",.3],["dot","#5b6b78","Paso por un waypoint"]]};
+LEG.crossPt=()=>LEG.cross().slice(0,4);
 const LEGMAP={chart:"main",vyChart:"main",rPtChart:"main",rChart:"route",chart2:"sub"};
 function withLegend(cv,key){const items=LEG[key]?LEG[key]():[];const col=v=>v.startsWith("--")?cssv(v):v;
   const k=Math.max(1,cv.width/900),fs=Math.round(12*k),sw=Math.round(26*k),gap=Math.round(18*k),pad=Math.round(10*k),lh=Math.round(20*k);

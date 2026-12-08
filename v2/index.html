@@ -491,10 +491,6 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <div class="lbl">Waypoints</div>
       <div class="wps" id="wps"></div>
       <div class="hint noprint">Tocá el mapa para agregar waypoints en orden, o usá el buscador y los lugares guardados. Arrastrá los marcadores para moverlos.</div>
-      <div class="grid2">
-        <label for="rSpeed" class="lbl">Velocidad (kn)<input type="number" id="rSpeed" min="0.1" step="0.1" placeholder="opcional"></label>
-        <label for="rDep" class="lbl">Salida<input type="datetime-local" id="rDep"></label>
-      </div>
       <div class="mono muted" id="rInfo">—</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint"><button type="button" class="ghost small" id="rRev">Invertir ruta</button><button type="button" class="ghost small" id="rClear">Borrar ruta</button></div>
     </div>
@@ -1583,9 +1579,7 @@ $("qBtn").addEventListener("click",search);$("q").addEventListener("keydown",e=>
 function renderRouteEd(){
   bindRoute();const w=S.route.wps;
   $("wps").innerHTML=w.length?w.map((p,i)=>`<div class="wp"><span class="n">${i+1}</span><span>${esc(p.name||"Waypoint")}<br><span class="mono muted">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}</span></span><span class="noprint"><button type="button" class="ghost small" data-up="${i}" aria-label="Subir">↑</button> <button type="button" class="ghost small" data-rm="${i}" aria-label="Quitar">✕</button></span></div>`).join(""):'<span class="muted">Sin waypoints. Agregá al menos salida y llegada.</span>';
-  $("rSpeed").value=S.route.speed??"";
-  if(!S.route.dep||S.route.dep<nowHour())S.route.dep=nowHour()+36e5;
-  $("rDep").value=toLocalInput(S.route.dep);
+  if(!S.route.dep)S.route.dep=nowHour()+36e5;   // la partida se carga en la planilla de derrota
   const smp=routeSamples();
   if(smp.length){const {tot,tt,missing}=legsInfo();$("rInfo").textContent=tt==null?`${f(tot,1)} nm · falta la velocidad en ${missing.length} tramo${missing.length>1?"s":""}`:`${f(tot,1)} nm · ${hm(tt)} · velocidad media ${f(tot/tt,1)} kn · ${smp.length} puntos evaluados`;}
   else $("rInfo").textContent="—";
@@ -1595,8 +1589,6 @@ function renderRouteEd(){
 }
 $("wps").addEventListener("click",e=>{const w=S.route.wps;const a=e.target.closest("[data-rm]"),u=e.target.closest("[data-up]");
   if(a){w.splice(+a.dataset.rm,1);}else if(u){const i=+u.dataset.up;if(i>0)[w[i-1],w[i]]=[w[i],w[i-1]];}else return;save();routeChanged();});
-$("rSpeed").addEventListener("change",()=>{const v=$("rSpeed").value;S.route.speed=v===""?null:Math.max(0.1,+v);save();renderRouteEd();if(D)render();});
-$("rDep").addEventListener("change",()=>{S.route.dep=fromLocalInput($("rDep").value);save();if(D)render();});
 $("rRev").addEventListener("click",()=>{const w=S.route.wps,n=w.length;const legs=w.slice(0,n-1).map(x=>({f:x.crsF,r:x.crsR,v:x.spd,m:x.mode}));
   w.reverse();w.forEach((x,i)=>{const L=legs[n-2-i];if(L){x.crsF=num(L.r)??(num(L.f)!=null?(num(L.f)+180)%360:null);x.crsR=L.f;x.spd=L.v;x.mode=L.m;}else{x.crsF=null;x.crsR=null;x.spd=null;x.mode=null;}});save();routeChanged();});
 $("rName").addEventListener("change",()=>{S.route.name=$("rName").value.trim();save();renderWpTable();});
@@ -1692,7 +1684,7 @@ $("wpGpx").addEventListener("click",()=>{if(S.route.wps.length<2){$("wpMsg").tex
 $("wpAdd").addEventListener("click",()=>{bindRoute();const c=map.getCenter();S.route.wps.push({lat:c.lat,lon:c.lng,name:""});save();routeChanged();$("wpMsg").textContent="Agregado en el centro del mapa: corregí latitud y longitud en la planilla.";});
 $("wpImp").addEventListener("change",async()=>{bindRoute();const fl=$("wpImp").files[0];if(!fl)return;$("wpMsg").textContent="Leyendo archivo…";
   if(/\.gpx$/i.test(fl.name)){try{const g=fromGpx(await fl.text());if(g.wps.length<2)throw new Error("el GPX no tiene una ruta con al menos dos puntos");
-      S.route.wps=g.wps;S.route.name=g.name||fl.name.replace(/\.gpx$/i,"");if(g.speed)S.route.speed=g.speed;if(g.wps.some(x=>x.spd!=null))S.route.spdMode="leg";if(g.dep&&g.dep>Date.now())S.route.dep=g.dep;if(g.utc)S.route.utc=true;S.nav.active=1;save();routeChanged(true);$("wpMsg").textContent=`Importada «${S.route.name}»: ${g.wps.length} waypoints.`;}
+      S.route.wps=g.wps;S.route.name=g.name||fl.name.replace(/\.gpx$/i,"");if(g.speed)S.route.speed=g.speed;if(g.wps.some(x=>x.spd!=null))S.route.spdMode="leg";if(g.dep)S.route.dep=g.dep;if(g.utc)S.route.utc=true;S.nav.active=1;save();routeChanged(true);$("wpMsg").textContent=`Importada «${S.route.name}»: ${g.wps.length} waypoints.`;}
     catch(err){$("wpMsg").textContent="No se pudo importar: "+err.message;}$("wpImp").value="";return;}
   try{await loadScript(LIB.xlsx);const wb=XLSX.read(await fl.arrayBuffer(),{type:"array"});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
     const hi=rows.findIndex(r=>r.some(c=>/lat/i.test(c))&&r.some(c=>/lon/i.test(c)));if(hi<0)throw new Error("no encuentro columnas de latitud y longitud");
@@ -1903,7 +1895,7 @@ function renderRoute(){
   const w=win();let a=Math.max(w.from,nowHour()),b=Math.max(a,w.to-dur);
   const deps=[];for(let t=a;t<=b&&deps.length<400;t+=36e5)deps.push(t);
   const evals=deps.map(t=>({t,sc:depScore(passRows(t))}));
-  if(!S.route.dep||S.route.dep<nowHour())S.route.dep=a;
+  if(!S.route.dep)S.route.dep=a;
   if(S.route.dep>a+(deps.length-1)*36e5){/* zarpada fuera de la ventana: la franja de salidas no la marca */}
   const selK=Math.round((S.route.dep-a)/36e5);
   stripInto("depStrip","depLbls",evals.map((x,k)=>({cls:x.sc?CL[x.sc.s]:"na",nt:false,ms:x.t,i:k,tip:`Salida ${when(x.t)} · `+(x.sc?(x.sc.night?"llega o pasa de noche":TX[x.sc.s]):"sin pronóstico para todo el viaje")})),selK);

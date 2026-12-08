@@ -29,6 +29,14 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.5] · 2026-12-08
+### Agregado
+- Pantallas y TV: nueva opción «Si un panel no entra», en la tarjeta de cada pantalla. Puede desplazarse solo (opción inicial: baja despacio, espera, vuelve arriba y se detiene 20 s si alguien lo mueve a mano), achicarse para que entre o dejar la barra para moverlo a mano.
+- Control remoto de la TV o teclado: con ← y → se elige un panel (queda marcado) y con ↑ y ↓ se desplaza. La rueda del control con puntero (LG Magic Remote) también desplaza el panel que está debajo.
+- Centro de control: guía «¿Cómo lo querés armar?» con los pasos para una PC con monitor o TV por HDMI, una PC con TV por WiFi y varias PC (una principal y otras secundarias).
+### Cambiado
+- Barras de desplazamiento más anchas en las pantallas, para poder tomarlas con el puntero del control.
+
 ## [2.6.4] · 2026-12-08
 ### Corregido
 - Pantallas y TV con rotación: al pasar de un grupo de paneles a otro se volvían a cargar todos desde cero, así que el gráfico, la batimetría y el pronóstico no llegaban a verse antes de la siguiente rotación. Ahora cada panel se carga una sola vez y queda listo en segundo plano.

@@ -175,6 +175,11 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 - Mosaico: 1, 2, 4 o 6 paneles a la vez.
 - Rotación: si hay más paneles que lugares, los muestra por grupos cada 15 s, 30 s, 1 o 2 minutos. Todos los paneles se cargan al abrir la pantalla y la rotación espera a que el grupo siguiente esté listo, así que la primera vuelta puede tardar un poco más.
 - En TV con poca memoria conviene usar 1 o 2 paneles a la vez.
+- Si un panel no entra: «Se desplaza solo» (baja despacio, espera abajo y vuelve arriba; si lo movés a mano se detiene 20 segundos), «Se achica para que entre» o «Queda la barra para moverlo a mano».
+
+**Mover los paneles con el control remoto o el teclado:** con ← y → elegís un panel (queda marcado con un borde) y con ↑ y ↓ lo desplazás. Con el control con puntero (LG Magic Remote), poné el puntero sobre el panel y usá la rueda.
+
+**Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
 - Tamaño de letra: de 80 % a 200 %, para leer de lejos.
 Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Las pantallas solo muestran: no guardan cambios.
 

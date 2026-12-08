@@ -267,6 +267,9 @@ body.kiosco .khide,body.kiosco header,.kiosco #appNav,.kiosco .modeban,.kiosco .
 .kiosco .plan{display:flex!important;gap:10px;align-items:stretch}.kiosco .plan>*{flex:1;min-width:0}
 .kiosco #map{height:calc(100vh - 16px)!important;min-height:260px}
 .kiosco .tblfix{max-height:calc(100vh - 80px)}
+.kiosco ::-webkit-scrollbar{width:16px;height:16px}.kiosco ::-webkit-scrollbar-thumb{background:#8aa3b5;border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+.hcell.hsel{outline:4px solid var(--accent);outline-offset:-4px}
+ol.guia{margin:0;padding-left:22px;display:grid;gap:4px}#ccGuia summary{cursor:pointer}
 .kiomsg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:1.1rem;background:var(--bg);z-index:10}
 body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
 #ccHost{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
@@ -951,6 +954,26 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
 </section>
 <section aria-labelledby="h-cc" id="secCC" class="vh stack">
   <h2 id="h-cc">Centro de control</h2>
+  <details class="panel" id="ccGuia"><summary><b>¿Cómo lo querés armar?</b> <span class="muted">Guía paso a paso para cada caso</span></summary>
+    <div class="stack" style="margin-top:10px">
+    <div><h3 style="margin:0 0 4px">1 · Una PC con un monitor extra o una TV por HDMI</h3><ol class="guia">
+      <li>Conectá el monitor o la TV con el cable y extendé el escritorio (en Windows: tecla Windows + P → «Extender»).</li>
+      <li>Acá abajo, en «Pantallas», tocá «Unir y hacer principal a este equipo».</li>
+      <li>Tocá «Detectar pantallas» y aceptá el permiso del navegador. Aparece una tarjeta por cada pantalla.</li>
+      <li>En la tarjeta de la pantalla extra elegí contenido y paneles, y tocá «Guardar».</li>
+      <li>Tocá «Abrir pantalla en …». La ventana se abre en esa pantalla: tocá «Pantalla completa».</li></ol></div>
+    <div><h3 style="margin:0 0 4px">2 · Una PC con una o varias TV por WiFi</h3><ol class="guia">
+      <li>Hacé principal a esta PC (paso 2 del caso anterior).</li>
+      <li>En cada TV abrí el navegador con la dirección que figura en «TV por WiFi» (termina en «?tv»). Aparece un código.</li>
+      <li>Escribí el código y un nombre (por ejemplo «TV puente») y tocá «Vincular TV». Repetilo con cada TV.</li>
+      <li>Cada TV tiene su tarjeta en «Pantallas»: configurala y tocá «Guardar». La TV cambia en hasta 15 segundos.</li></ol></div>
+    <div><h3 style="margin:0 0 4px">3 · Varias PC: una principal y otras secundarias</h3><ol class="guia">
+      <li>En la PC que manda: hacela principal y dejá tildado «Permitir que otras PC se unan a la sala».</li>
+      <li>En cada PC secundaria: abrí la app, entrá con un usuario de la misma empresa (puede ser el mismo), andá a Herramientas → Centro de control, poné un nombre al equipo (por ejemplo «PC sala de máquinas») y tildá «Unir este equipo a la sala de control». Si tiene monitores extra, tocá «Detectar pantallas».</li>
+      <li>En la PC principal aparecen las pantallas de cada PC secundaria: configuralas y tocá «Guardar».</li>
+      <li>En cada PC secundaria tocá «Abrir todas» (o «Abrir pantalla en …»). Desde ahí cambian solas con lo que decida la principal.</li></ol>
+      <p class="note" style="margin:4px 0 0">No hace falta que estén en la misma red: las PC se conectan a través de la app, así que pueden estar en otro edificio o a bordo.</p></div>
+    </div></details>
   <div class="panel stack" id="ccEq"><span class="muted">Cargando…</span></div>
   <div class="panel stack" id="ccSala" hidden></div>
   <div class="stack" id="ccPant" hidden></div>
@@ -1170,7 +1193,7 @@ try{
 const SES={tok:null,dirty:false,last:null,eph:false,demo:null,pantalla:false};
 // ---- modos especiales por dirección: ?k=1 (un panel en una pantalla), ?pantalla=… (ventana de pantalla), ?tv (TV) ----
 const QS=new URLSearchParams(location.search);
-const KIO=QS.get("k")==="1"?{p:QS.get("p")||"",op:QS.get("op")||"",lugar:QS.get("lugar")||"",tv:QS.get("tv")==="1",z:Math.min(250,Math.max(60,+QS.get("z")||100))}:null;
+const KIO=QS.get("k")==="1"?{p:QS.get("p")||"",op:QS.get("op")||"",lugar:QS.get("lugar")||"",tv:QS.get("tv")==="1",z:Math.min(250,Math.max(60,+QS.get("z")||100)),aj:["auto","achicar","no"].includes(QS.get("aj"))?QS.get("aj"):"auto"}:null;
 const HOST=!KIO&&QS.has("pantalla")?{key:QS.get("pantalla")||"",sala:QS.get("sala")||""}:null;
 const TVQ=!KIO&&!HOST&&QS.has("tv");
 if(KIO||HOST||TVQ)SES.pantalla=true;let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
@@ -2439,7 +2462,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.6.4",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.6.5",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3803,7 +3826,26 @@ function panelCat(){return [
 const panelInfo=k=>panelCat().find(x=>x[0]===k)||null;
 
 // ---- una pantalla muestra un solo panel (cada celda del mosaico es una de estas) ----
-function kioListo(){if(!KIO||KIO.ok||window.parent===window)return;KIO.ok=true;try{parent.postMessage({pm:"listo"},location.origin);}catch(e){}}
+function kioListo(){if(!KIO||KIO.ok)return;KIO.ok=true;setTimeout(kioAjustar,1500);if(window.parent===window)return;try{parent.postMessage({pm:"listo"},location.origin);}catch(e){}}
+// ---- panel que no entra en su lugar: se achica, se desplaza solo o queda la barra para moverlo a mano ----
+const KAJ={on:false,pausa:0,st:new Map()};
+function kioScrollers(){const out=[],se=document.scrollingElement||document.documentElement;if(se.scrollHeight>se.clientHeight+4)out.push(se);
+  (KIO.solo||[]).forEach(id=>{const r=$(id);if(!r)return;[r,...r.querySelectorAll("*")].forEach(e=>{if(e.offsetParent===null||e.scrollHeight<=e.clientHeight+4)return;const o=getComputedStyle(e).overflowY;if(o==="auto"||o==="scroll")out.push(e);});});
+  return out;}
+function kioAchicar(){const se=document.scrollingElement||document.documentElement;let z=parseFloat(document.body.style.zoom)||1;
+  for(let i=0;i<4&&se.scrollHeight>se.clientHeight+4;i++){z=Math.max(.65,z*se.clientHeight/se.scrollHeight*.98);document.body.style.zoom=String(z);}
+  try{map.invalidateSize();}catch(e){}}
+function kioAjustar(){if(!KIO||KIO.aj==="no"||KAJ.on)return;KAJ.on=true;
+  if(KIO.aj==="achicar"){kioAchicar();let rt=null;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{document.body.style.zoom=String(KIO.z/100);kioAchicar();},600);});}
+  // lo que todavía no entra baja despacio, espera abajo, vuelve arriba y empieza otra vez; si alguien lo mueve a mano, se detiene 20 s
+  ["wheel","keydown","pointerdown","touchstart"].forEach(ev=>addEventListener(ev,()=>{KAJ.pausa=Date.now()+20e3;},{passive:true}));
+  setInterval(()=>{const now=Date.now();if(now<KAJ.pausa||document.hidden)return;
+    kioScrollers().forEach(s=>{let t=KAJ.st.get(s);if(!t){t={f:"arriba",h:now+5e3};KAJ.st.set(s,t);}
+      if(t.f==="arriba"){if(now>t.h)t.f="baja";return;}
+      if(t.f==="baja"){const a=s.scrollTop;s.scrollTop=a+2;if(s.scrollTop<=a||s.scrollTop+s.clientHeight>=s.scrollHeight-1){t.f="abajo";t.h=now+5e3;}return;}
+      if(now>t.h){s.scrollTop=0;t.f="arriba";t.h=now+5e3;}});},70);}
+if(KIO)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.pm!=="mover")return;KAJ.pausa=Date.now()+20e3;
+  const s=kioScrollers().sort((a,b)=>(b.scrollHeight-b.clientHeight)-(a.scrollHeight-a.clientHeight))[0];if(s)s.scrollBy({top:e.data.d*s.clientHeight*.7,behavior:"smooth"});});
 function kioMsg(t){let d=document.getElementById("kioMsg");if(!d){d=document.createElement("div");d.id="kioMsg";d.className="kiomsg";document.body.appendChild(d);}d.textContent=t;kioListo();}
 function kioOnly(){if(!KIO||!KIO.solo)return;document.querySelectorAll(".khide").forEach(e=>e.classList.remove("khide"));
   const keep=new Set();KIO.solo.forEach(id=>{let e=$(id);while(e&&e!==document.body){keep.add(e);e=e.parentElement;}});
@@ -3837,7 +3879,7 @@ async function kioTvStart(){if(!SB.c||!TVSEC){kioMsg("Esta TV no está vinculada
 
 // ======================= Ventana de pantalla (mosaico con rotación) y TV =======================
 const CCH={key:"",state:null,sig:"",frames:{},grupo:0,rotT:null,opName:{},tv:null};
-const PCFG_DEF={nombre:"",op:"foco",lugar:"",paneles:["veredicto","carta","bitacora","combustible"],mosaico:4,rot:0,letra:100};
+const PCFG_DEF={nombre:"",op:"foco",lugar:"",paneles:["veredicto","carta","bitacora","combustible"],mosaico:4,rot:0,letra:100,ajuste:"auto"};
 function hostMsg(t){$("hGrid").innerHTML=`<div class="tvpair"><p style="font-size:1.2rem;max-width:640px">${esc(t)}</p></div>`;}
 function hostBuild(){const H=document.createElement("div");H.id="ccHost";
   H.innerHTML=`<div id="hBar"><b id="hName">Pantalla</b><span class="muted" id="hInfo"></span><span class="sp"></span><span id="hClock"></span><button type="button" class="ghost small" id="hFull">Pantalla completa</button></div><div id="hGrid"></div>`;
@@ -3845,7 +3887,16 @@ function hostBuild(){const H=document.createElement("div");H.id="ccHost";
   const clock=()=>{$("hClock").textContent=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});};clock();setInterval(clock,15e3);
   let t=null;const show=()=>{$("hBar").classList.remove("oculto");clearTimeout(t);t=setTimeout(()=>$("hBar").classList.add("oculto"),5000);};
   document.addEventListener("mousemove",show);document.addEventListener("keydown",show);show();
-  $("hFull").addEventListener("click",()=>{try{document.documentElement.requestFullscreen();}catch(e){}});}
+  $("hFull").addEventListener("click",()=>{try{document.documentElement.requestFullscreen();}catch(e){}});
+  // control remoto o teclado: ← → eligen un panel; ↑ ↓ (o canal + −) lo desplazan
+  let selT=null;const vis=()=>[...document.querySelectorAll("#hGrid .hcell:not(.hoff)")];
+  document.addEventListener("keydown",e=>{const k=e.key,c=e.keyCode;const cs=vis();if(!cs.length)return;
+    let i=cs.findIndex(x=>x.classList.contains("hsel"));
+    if(k==="ArrowLeft"||k==="ArrowRight"||c===37||c===39){i=i<0?0:(i+(k==="ArrowRight"||c===39?1:cs.length-1))%cs.length;}
+    else if(["ArrowUp","ArrowDown","PageUp","PageDown"].includes(k)||[33,34,38,40].includes(c)){if(i<0)i=0;const d=(k==="ArrowUp"||k==="PageUp"||c===38||c===33)?-1:1;
+      const f=cs[i].querySelector("iframe");try{f.contentWindow.postMessage({pm:"mover",d},location.origin);}catch(_){}}
+    else return;
+    e.preventDefault();cs.forEach((x,j)=>x.classList.toggle("hsel",j===i));clearTimeout(selT);selT=setTimeout(()=>cs.forEach(x=>x.classList.remove("hsel")),5000);});}
 function hostRender(){const st=CCH.state||{},key=CCH.key||"",cfg=Object.assign({},PCFG_DEF,(st.pantallas||{})[key]||{});
   const op=cfg.op==="foco"?(st.foco||""):cfg.op==="consulta"?"":cfg.op;
   const pan=(cfg.paneles||[]).filter(k=>panelInfo(k)&&(cfg.op!=="consulta"||k==="consulta"||k==="ops"));
@@ -3857,7 +3908,7 @@ function hostRender(){const st=CCH.state||{},key=CCH.key||"",cfg=Object.assign({
   if(!pan.length){CCH.frames={};hostMsg("Esta pantalla no tiene paneles elegidos. Configurala en la app: Herramientas → Centro de control.");return;}
   if(cfg.op==="foco"&&!op){CCH.frames={};hostMsg(st.principal?"El equipo principal no tiene ninguna operación abierta. Abrí una operación en la PC principal o elegí una operación fija para esta pantalla en Herramientas → Centro de control.":"La sala no tiene equipo principal. En la app: Herramientas → Centro de control → «Unir y hacer principal a este equipo».");return;}
   const cols=n===1?1:n===2?2:n===4?2:3,rows=n<=2?1:2;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
-  const src=k=>`${location.pathname}?k=1&p=${encodeURIComponent(k)}&op=${encodeURIComponent(op)}&lugar=${encodeURIComponent(cfg.lugar||"")}&z=${+cfg.letra||100}${CCH.tv?"&tv=1":""}`;
+  const src=k=>`${location.pathname}?k=1&p=${encodeURIComponent(k)}&op=${encodeURIComponent(op)}&lugar=${encodeURIComponent(cfg.lugar||"")}&z=${+cfg.letra||100}&aj=${encodeURIComponent(cfg.ajuste||"auto")}${CCH.tv?"&tv=1":""}`;
   // Los marcos que no cambian se conservan (no se recargan); los que sobran se quitan.
   const viejos=CCH.frames||{},nuevos={};
   if(g.querySelector(".tvpair"))g.innerHTML="";
@@ -3977,7 +4028,8 @@ function ccCard(x,edit){const c=x.cfg,dis=edit?"":" disabled",ops=S.ops.filter(o
     <label class="lbl"${c.op==="consulta"?"":" hidden"} data-plug>Lugar<select data-pf="lugar"${dis}>${S.fav.map(p=>`<option value="${p.id}"${c.lugar===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
     <label class="lbl">Mosaico<select data-pf="mosaico"${dis}>${[1,2,4,6].map(n=>`<option value="${n}"${+c.mosaico===n?" selected":""}>${n} panel${n>1?"es":""} a la vez</option>`).join("")}</select></label>
     <label class="lbl">Rotación<select data-pf="rot"${dis}>${[[0,"Sin rotación"],[15,"Cada 15 s"],[30,"Cada 30 s"],[60,"Cada minuto"],[120,"Cada 2 minutos"]].map(([v,t])=>`<option value="${v}"${+c.rot===v?" selected":""}>${t}</option>`).join("")}</select></label>
-    <label class="lbl">Tamaño de letra<select data-pf="letra"${dis}>${[80,100,125,150,175,200].map(v=>`<option value="${v}"${+c.letra===v?" selected":""}>${v} %</option>`).join("")}</select></label></div>
+    <label class="lbl">Tamaño de letra<select data-pf="letra"${dis}>${[80,100,125,150,175,200].map(v=>`<option value="${v}"${+c.letra===v?" selected":""}>${v} %</option>`).join("")}</select></label>
+    <label class="lbl">Si un panel no entra<select data-pf="ajuste"${dis}>${[["auto","Se desplaza solo"],["achicar","Se achica para que entre"],["no","Queda la barra para moverlo a mano"]].map(([v,t])=>`<option value="${v}"${(c.ajuste||"auto")===v?" selected":""}>${t}</option>`).join("")}</select></label></div>
   ${Object.keys(grupos).map(g=>`<div class="fg"><span class="lbl">${g}</span>${grupos[g].map(p=>`<label class="chk"><input type="checkbox" data-pp="${p[0]}"${(c.paneles||[]).includes(p[0])?" checked":""}${dis}> ${esc(p[1])}</label>`).join("")}</div>`).join("")}
   <p class="note" style="margin:0">Si hay más paneles tildados que lugares en el mosaico, se muestran por grupos según la rotación (sin rotación, solo el primer grupo).</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${edit?'<button type="button" class="small" data-pg="1">Guardar</button>':""}${x.dev&&CC.dev&&x.dev.id===CC.dev.id?`<button type="button" class="ghost small" data-pab="${x.i}">Abrir en esta PC</button>`:""}${x.tv&&ccEsPlan()?`<button type="button" class="ghost small" data-tvq="${x.tv.id}">Desvincular TV</button>`:""}</div></div>`;}
@@ -4032,7 +4084,7 @@ $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.tvq){const r=await SB.c.rpc("tv_quitar",{p_id:b.dataset.tvq});$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):r.data.msg;await ccLoad();ccRender();return;}
   if(b.dataset.dqt){const r=await SB.c.from("room_devices").delete().eq("id",b.dataset.dqt);$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):"Equipo quitado de la sala.";await ccLoad();ccRender();return;}
   if(b.dataset.pg){const card=b.closest("[data-pk]"),k=card.dataset.pk,v=n=>card.querySelector(`[data-pf="${n}"]`).value;
-    const cfg={nombre:nmS(v("nombre")).slice(0,40),op:v("op"),lugar:v("lugar")||"",mosaico:+v("mosaico"),rot:+v("rot"),letra:+v("letra"),paneles:[...card.querySelectorAll("[data-pp]")].filter(x=>x.checked).map(x=>x.dataset.pp)};
+    const cfg={nombre:nmS(v("nombre")).slice(0,40),op:v("op"),lugar:v("lugar")||"",mosaico:+v("mosaico"),rot:+v("rot"),letra:+v("letra"),ajuste:["auto","achicar","no"].includes(v("ajuste"))?v("ajuste"):"auto",paneles:[...card.querySelectorAll("[data-pp]")].filter(x=>x.checked).map(x=>x.dataset.pp)};
     const st=Object.assign({},CC.room.state);st.pantallas=Object.assign({},st.pantallas||{},{[k]:cfg});await ccGuardarEstado(st,"Pantalla guardada: se actualiza en el momento.");return;}});
 
 // ======================= Versión y novedades =======================

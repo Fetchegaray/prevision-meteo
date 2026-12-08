@@ -1,0 +1,136 @@
+# Registro de cambios · Previsión meteorológica
+
+Cada versión indica qué cambió en la **app**, en la **base de datos** (archivos SQL del repositorio `prevision-datos`, que se ejecutan en orden en Supabase → SQL Editor) y en el **servidor** (carpeta `servidor/` del mismo repositorio).
+
+**Numeración `MAYOR.MENOR.CORRECCIÓN`:**
+- **MAYOR:** cambia la forma de trabajar o hay que migrar datos.
+- **MENOR:** funciones nuevas.
+- **CORRECCIÓN:** arreglos y ajustes chicos.
+
+Cada versión tiene su etiqueta en GitHub (`v2.6.1`, etc.).
+
+**Para publicar en el servidor:** `sudo bash /opt/prevision/datos/servidor/actualizar.sh`. Antes, ejecutá en Supabase los SQL que indique la versión. El script avisa si la base está atrasada.
+
+## Base de datos: orden de los SQL
+
+| SQL | Versión de la app | Qué agrega |
+|---|---|---|
+| 001_esquema | 2.0.0 | Empresas, usuarios, roles, módulos, datos de trabajo, doble factor obligatorio, auditoría |
+| 002_ajustes | 2.0.0 | Configuración de empresa, pronósticos externos, contexto de sesión |
+| 003_mis_datos | 2.0.0 | Pasaje de los datos de la versión 1 (una sola vez) |
+| 004_permisos | 2.0.0 | Permisos de tablas para usuarios con sesión |
+| 005_boton_windguru | 2.1.0 | «Descargar ahora» de Windguru |
+| 006_usuarios_empresas_camaras | 2.2.0 | Alta y baja de usuarios y empresas, contraseña inicial obligatoria, grupos de cámaras |
+| 007_limites_bajo_el_agua | 2.3.0 | Límites de corriente y visibilidad bajo el agua en los perfiles |
+| 008_modos_y_ayuda | 2.4.0 | Modos solo lectura y demo, ayuda con asistente que aprende |
+| 009_seguridad | 2.5.0 | Aislamiento entre empresas, monitor de ciberseguridad, respuesta a incidentes |
+| 010_centro_control | 2.6.0 | Salas, equipos, TV con código, posición en vivo |
+| 011_version_esquema | 2.6.1 | Número de versión de la base (la app y el servidor avisan si falta un SQL) |
+
+---
+
+## [2.6.1] · 2026-12-08
+### Agregado
+- Número de versión visible en la app (Ayuda y Cuenta) y **Novedades** en la Ayuda, con este registro.
+- Aviso al administrador de la plataforma cuando a la base le falta ejecutar un SQL.
+- Etiquetas de versión en GitHub para todo el historial.
+### Servidor
+- `actualizar.sh` también vuelve a aplicar la configuración (nginx, cabeceras de seguridad, fail2ban y servicios). Así cada cambio de configuración llega al servidor con la actualización, sin reinstalar.
+- `actualizar.sh` frena si la base está atrasada respecto de la app (se puede forzar).
+- La compilación verifica que la versión de la app, el archivo `VERSION` y este registro coincidan. La versión queda en `/version.json` y el monitor la informa.
+### Base de datos
+- **011_version_esquema** (ejecutar).
+
+## [2.6.0] · 2026-12-08
+### Agregado
+- **Centro de control** (Herramientas → Centro de control):
+  - Pantallas adicionales en otros monitores o en una TV por HDMI.
+  - Sala con varias PC y un equipo principal que asigna a cada pantalla operación, paneles, mosaico (1, 2, 4 o 6), rotación y tamaño de letra.
+  - TV por WiFi: vinculación con código (24 h, solo lectura) o transmisión a Chromecast / Google TV.
+- **Posición en vivo**: el equipo de a bordo la comparte desde Seguimiento cada 30 s, y la sala ve el buque real, su estela y el desvío.
+- **Combustible en vivo**: a bordo a la zarpada, consumido hasta ahora según lo navegado, a bordo ahora, estimado al arribo y perfil de consumo.
+### Servidor
+- Ingreso de TV por código a través del portero. Las pantallas usan marcos de la propia app (cabeceras ajustadas).
+### Base de datos
+- **010_centro_control** (ejecutar).
+
+## [2.5.2] · 2026-12-08
+### Cambiado
+- Bitácora prevista: los títulos de las columnas quedan fijos al desplazarse.
+
+## [2.5.1] · 2026-12-08
+### Corregido
+- La partida aceptaba solo fechas futuras: la app reemplazaba sin avisar una salida pasada por la hora actual. Ahora respeta la fecha cargada.
+### Cambiado
+- Velocidad y salida se cargan solo en la planilla de derrota (se quitaron los campos repetidos debajo de los waypoints).
+
+## [2.5.0] · 2026-12-08
+### Seguridad
+- Se corrigió una falla grave: un titular o administrador podía apropiarse de cuentas de otra empresa (sumar un correo existente y cambiarle la contraseña y el segundo factor).
+- Roles solo por funciones validadas. Las referencias entre tablas tienen que ser de la misma empresa. Los nombres no aceptan `<` ni `>`, y se escapan textos en pantalla.
+- Panel **Herramientas → Seguridad** (administrador de la plataforma): estado del servidor, incidentes con análisis de IA, cierre de sesiones y bloqueo de usuarios.
+### Servidor (nuevo)
+- Paquete para VPS Linux:
+  - Código protegido, que solo se entrega con sesión iniciada y va ofuscado y atado al dominio.
+  - Bibliotecas propias y política de seguridad estricta.
+  - Portero de sesiones, firewall, SSH solo con clave, fail2ban y actualizaciones automáticas.
+  - Monitor de ciberseguridad con IA y avisos por Telegram, correo y la app.
+### Base de datos
+- **009_seguridad** (ejecutar).
+
+## [2.4.0] · 2026-12-07
+### Agregado
+- Modos de acceso por usuario: **solo lectura** (usa todo, no guarda nada) y **demo** (elegís qué menús y funciones ve).
+- Manual de usuario descargable y **Ayuda** en línea con asistente de IA que aprende con votos y correcciones.
+### Base de datos
+- **008_modos_y_ayuda** (ejecutar). En Supabase se agrega la función «ayuda».
+
+## [2.3.0] · 2026-12-07
+### Agregado
+- Meteorología por pestañas, ventanas con nombre y cruce a criterio, guardados en la operación.
+- Motivo del no apto o marginal en franjas, tablas e informe. Límites de corriente y visibilidad bajo el agua en el perfil.
+- Rutas guardadas: guardar con el nombre de la operación, renombrar y eliminar.
+- Asistente para cámaras EZVIZ.
+- Informes PDF más claros (leyendas, títulos, días).
+### Corregido
+- La ruta en edición queda atada a la operación abierta.
+- Batimetría con servidor de respaldo.
+### Base de datos
+- **007_limites_bajo_el_agua**.
+
+## [2.2.0] · 2026-12-07
+### Agregado
+- Alta, baja y cambios de usuarios y empresas desde la app, con contraseña inicial de cambio obligatorio.
+- Archivos de la operación (GPX, KML, Excel, PDF, operación completa) y perfiles de cámaras.
+- Windguru en coordenadas exactas con todo el horizonte.
+### Base de datos
+- **006_usuarios_empresas_camaras**.
+
+## [2.1.0] · 2026-12-04
+### Agregado
+- Pronóstico de Windguru en coordenadas exactas, «Descargar ahora», lugares guardados automáticos e interruptores visibles.
+### Base de datos
+- **005_boton_windguru**.
+
+## [2.0.0] · 2026-12-04
+### Cambiado
+- Versión 2: ingreso con contraseña y doble factor, base de datos (Supabase) con empresas, roles y módulos, y organización por operaciones (Inicio, Operaciones, Consulta rápida, Biblioteca, Herramientas).
+- Windguru (API PRO) integrado en el ponderado.
+### Base de datos
+- **001 a 004** y pasaje de datos de la versión 1.
+
+## [1.2.0] · 2026-12-01
+### Agregado
+- Buques, sondajes y combustible de la operación, detenciones y modo por tramo.
+- Zarpada y ventana meteorológica sobre la derrota.
+- Cinco servicios de pronóstico independientes y menos consultas a Open-Meteo.
+
+## [1.1.0] · 2026-11-25
+### Agregado
+- Planilla de derrota tipo OpenCPN, GPX, exportación PDF/Excel, chart plotter con GPS y regla.
+- Batimetría NOAA solo sobre el agua.
+### Quitado
+- AIS en vivo (el servicio de AISStream no respondía).
+
+## [1.0.0] · 2026-11-25
+- Primera versión: pronóstico de un punto con varios modelos, ventanas y comparación de fuentes.

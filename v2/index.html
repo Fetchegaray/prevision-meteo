@@ -344,6 +344,7 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
 </header>
 
 <div class="modeban noprint" id="modeBan" role="status" hidden></div>
+<div class="modeban noprint" id="esqBan" role="alert" hidden></div>
 <nav class="appnav noprint" id="appNav" aria-label="Secciones">
   <button type="button" data-view="inicio">Inicio</button><button type="button" data-view="ops">Operaciones</button><button type="button" data-view="consulta">Consulta rápida</button><button type="button" data-view="lib">Biblioteca</button><button type="button" data-view="tool">Herramientas</button><button type="button" class="ghost" id="navHelp">Ayuda</button>
 </nav>
@@ -1002,8 +1003,8 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
 <button type="button" class="helpfab noprint" id="helpFab" aria-label="Ayuda y manual" title="Ayuda y manual">?</button>
 <aside class="helpdlg noprint" id="helpDlg" aria-label="Ayuda" hidden>
   <div class="hdhead"><b>Ayuda</b>
-    <div class="seg" role="group" aria-label="Partes de la ayuda"><button type="button" data-ht="ia" aria-pressed="true">Asistente</button><button type="button" data-ht="man" aria-pressed="false">Manual</button><button type="button" data-ht="apr" aria-pressed="false" hidden>Aprendizaje</button></div>
-    <span class="sp"></span><a id="manDl" href="manual.md" download="Manual Prevision meteorologica.md">Descargar manual</a>
+    <div class="seg" role="group" aria-label="Partes de la ayuda"><button type="button" data-ht="ia" aria-pressed="true">Asistente</button><button type="button" data-ht="man" aria-pressed="false">Manual</button><button type="button" data-ht="nov" aria-pressed="false">Novedades</button><button type="button" data-ht="apr" aria-pressed="false" hidden>Aprendizaje</button></div>
+    <span class="sp"></span><span class="muted" id="appVer" style="font-size:.8rem"></span><a id="manDl" href="manual.md" download="Manual Prevision meteorologica.md">Descargar manual</a>
     <button type="button" class="ghost small" id="helpClose" aria-label="Cerrar la ayuda">✕</button></div>
   <div class="hdbody" id="hpIa">
     <div class="chatlog" id="chatLog" aria-live="polite"></div>
@@ -1015,6 +1016,7 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
     <div class="mancols"><nav class="mantoc" id="manToc" aria-label="Índice del manual"></nav><article class="manbody" id="manBody"><p class="muted">Cargando el manual…</p></article></div>
   </div>
   <div class="hdbody" id="hpApr" hidden></div>
+  <div class="hdbody" id="hpNov" hidden><article class="manbody" id="novBody"><p class="muted">Cargando…</p></article></div>
 </aside>
 <dialog id="opDlg" aria-labelledby="opDlgH">
   <h2 id="opDlgH">Nueva operación</h2>
@@ -2424,7 +2426,8 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 // «Mantener la sesión en este equipo».
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
-const PMC=window.PM_CONF||{};   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const PMC=window.PM_CONF||{};
+const APP_VERSION="2.6.1",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -2590,7 +2593,7 @@ async function sbStart(){
   SES.tok=true;$("login").hidden=true;$("auOutTop").hidden=false;$("auOutTop").textContent="Salir";
   if(SES.eph)syncStatus(SES.demo?"Demo: no se guarda nada":"Solo lectura: no se guarda nada","warn");else syncStatus(SES.dirty?"Guardando…":"Conectado","go");
   renderAll();applyView();reload();wgStart();if(SES.dirty)syncNow();
-  if(KIO)kioApply();else ccInit();
+  if(KIO)kioApply();else{ccInit();esqCheck();}
 }
 async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termine de guardar…","warn");await syncNow();if(SES.dirty)return;}
   try{if(SB.c)await SB.c.auth.signOut();}catch(e){}try{localStorage.removeItem(REMKEY);sessionStorage.clear();}catch(e){}
@@ -2747,7 +2750,7 @@ const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",captai
 async function renderCuenta(){
   if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuOrgs").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
   $("cuPwForm").hidden=SES.eph;
-  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.</span>${SES.eph?`<br><b>${SES.demo?"Modo demo":"Modo solo lectura"}:</b> podés usar la app, pero no se guarda ningún cambio.`:""}`;
+  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.<br>Versión de la app ${APP_VERSION}${ESQ.v!=null?" · base de datos versión "+ESQ.v:""}.</span>${SES.eph?`<br><b>${SES.demo?"Modo demo":"Modo solo lectura"}:</b> podés usar la app, pero no se guarda ningún cambio.`:""}`;
   const plat=!SES.eph&&!!SB.ctx.platform_admin,adm=!SES.eph&&(plat||SB.role==="owner"||SB.role==="admin");$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat;if(!adm)return;
   if(!CU.plans){const {data}=await SB.c.from("plans").select("id,name,modules").order("id");CU.plans=data||[];}
   if(plat)await cuLoadOrgs();
@@ -3627,7 +3630,7 @@ $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("
 $("chatQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
 // ---- abrir, cerrar y pestañas ----
 function helpTab(t){HELP.tab=t;document.querySelectorAll("[data-ht]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ht===t)));
-  $("hpIa").hidden=t!=="ia";$("hpMan").hidden=t!=="man";$("hpApr").hidden=t!=="apr";
+  $("hpIa").hidden=t!=="ia";$("hpMan").hidden=t!=="man";$("hpApr").hidden=t!=="apr";$("hpNov").hidden=t!=="nov";if(t==="nov")novLoad();
   if(t==="ia"){chatHello();setTimeout(()=>$("chatQ").focus(),30);}if(t==="man")manLoad().then(()=>{if(!$("manBody").querySelector("h2")&&!$("manQ").value)manRenderAll();});if(t==="apr")aprRender();}
 function helpOpen(t){helpVis();$("helpDlg").hidden=false;helpTab(t||(helpBot()?"ia":"man"));manLoad();}
 $("helpFab").addEventListener("click",()=>{if($("helpDlg").hidden)helpOpen();else $("helpDlg").hidden=true;});
@@ -4002,6 +4005,20 @@ $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.pg){const card=b.closest("[data-pk]"),k=card.dataset.pk,v=n=>card.querySelector(`[data-pf="${n}"]`).value;
     const cfg={nombre:nmS(v("nombre")).slice(0,40),op:v("op"),lugar:v("lugar")||"",mosaico:+v("mosaico"),rot:+v("rot"),letra:+v("letra"),paneles:[...card.querySelectorAll("[data-pp]")].filter(x=>x.checked).map(x=>x.dataset.pp)};
     const st=Object.assign({},CC.room.state);st.pantallas=Object.assign({},st.pantallas||{},{[k]:cfg});await ccGuardarEstado(st,"Pantalla guardada: se actualiza en el momento.");return;}});
+
+// ======================= Versión y novedades =======================
+$("appVer").textContent="Versión "+APP_VERSION;
+const ESQ={v:null};
+const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquema"};
+async function esqCheck(){if(!SES.tok||!SB.c)return;
+  const {data,error}=await SB.c.rpc("esquema_version");ESQ.v=error?0:data;
+  if(!(SB.ctx&&SB.ctx.platform_admin)||ESQ.v>=ESQUEMA_REQ){$("esqBan").hidden=true;return;}
+  const falta=[];for(let n=Math.max(ESQ.v+1,9);n<=ESQUEMA_REQ;n++)falta.push(ESQ_ARCH[n]||String(n).padStart(3,"0"));
+  $("esqBan").hidden=false;$("esqBan").innerHTML=`<b>Base de datos atrasada</b><span>${ESQ.v?`La base está en la versión ${ESQ.v} y`:"La"} app ${APP_VERSION} necesita la ${ESQUEMA_REQ}. Ejecutá en Supabase → SQL Editor, en orden: ${falta.map(x=>esc(x)+".sql").join(", ")}${ESQ.v?"":" (y los anteriores que falten)"}. Hasta entonces algunas funciones pueden fallar.</span>`;}
+let novOk=false;
+async function novLoad(){if(novOk)return;try{const r=await fetch(PMC.servidor?"CHANGELOG.md":"../CHANGELOG.md",{cache:"no-cache"});if(!r.ok)throw 0;
+  $("novBody").innerHTML=`<p class="muted">Versión instalada: <b>${APP_VERSION}</b></p>`+mdRender((await r.text()).replace(/^\|(.+)\|$/gm,(m,x)=>{const c=x.split("|").map(y=>y.trim());if(/^-+$/.test(c[0])||c[0]==="SQL")return "";return `- **${c[0]}** (app ${c[1]}): ${c[2]}`;}));novOk=true;}
+  catch(e){$("novBody").innerHTML='<p class="muted">No se pudo cargar el registro de cambios.</p>';}}
 
 if(HOST||TVQ)ccHostStart();else{renderAll();reload();initSession();}
 })();

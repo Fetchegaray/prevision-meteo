@@ -167,6 +167,8 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 
 **Equipo principal:** solo el principal decide qué muestra cada pantalla de cada PC y de cada TV. «Hacer principal a este equipo» le pasa el rol (pueden hacerlo titulares, administradores y planificadores). El principal puede permitir o no que otras PC se unan. Si una pantalla muestra «La operación abierta en el equipo principal», cambia sola cuando el principal abre otra operación.
 
+**Si las opciones de las pantallas aparecen en gris:** este equipo no es el principal. Tocá «Unir y hacer principal a este equipo» en el aviso de «Pantallas» (o «Hacer principal a este equipo» si ya está unido) y se habilitan.
+
 **Configurar una pantalla** (en «Pantallas», solo desde el principal):
 - Contenido: la operación abierta en el principal, una operación fija o la consulta rápida de un lugar.
 - Paneles: se tildan de la lista. Operaciones activas; clima (veredicto, condiciones actuales, gráfico, pronóstico hora por hora, ventanas y mejor salida, fuentes, Windy, bajo el agua, cruce a criterio); navegación (carta con la ruta y el buque, seguimiento en vivo, bitácora prevista, planificación); flota (combustible en vivo, combustible por tramo, cámaras) y consulta rápida.

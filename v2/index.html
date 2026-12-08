@@ -2427,7 +2427,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.6.1",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.6.2",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3917,9 +3917,9 @@ async function ccDetectar(){const d=CC.dev;
   if("getScreenDetails" in window){try{const sd=await window.getScreenDetails();
       d.screens=sd.screens.map((x,i)=>({i,label:x.label||("Pantalla "+(i+1)),w:x.width,h:x.height,principal:!!x.isPrimary,interna:!!x.isInternal,left:x.availLeft,top:x.availTop,aw:x.availWidth,ah:x.availHeight}));
       sd.addEventListener("screenschange",()=>{ccDetectar();});
-      ccDevPut(d);ccLatido();$("ccMsg").textContent=`Se detectaron ${d.screens.length} pantalla(s).`;}
+      ccDevPut(d);await ccLatido();await ccLoad();$("ccMsg").textContent=`Se detectaron ${d.screens.length} pantalla(s).`;}
     catch(e){$("ccMsg").textContent="El navegador no dio permiso para ver las pantallas. Permitilo en el candado de la barra de direcciones (Administración de ventanas) y volvé a probar.";}}
-  else{d.screens=[{i:0,label:"Ventana 1",w:screen.width,h:screen.height},{i:1,label:"Ventana 2"}];ccDevPut(d);ccLatido();
+  else{d.screens=[{i:0,label:"Ventana 1",w:screen.width,h:screen.height},{i:1,label:"Ventana 2"}];ccDevPut(d);await ccLatido();await ccLoad();
     $("ccMsg").textContent="Este navegador no permite detectar pantallas (usá Chrome o Edge). Igual podés abrir ventanas y moverlas a mano.";}
   ccRender();}
 function ccAbrir(i){const s=(CC.dev.screens||[])[i];const key=CC.dev.id+":"+i;
@@ -3972,7 +3972,7 @@ async function ccRender(soloLista){const eq=$("ccEq"),sa=$("ccSala"),pa=$("ccPan
   sa.hidden=false;
   sa.innerHTML=`<h3 style="margin:0">Sala: ${esc(CC.room.name)}</h3>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Equipo principal: <b>${pr?esc(pr.name):"ninguno"}</b>${pr&&!ccOnline(pr)?' <span class="muted">(sin conexión)</span>':""}</span>
-      ${d.joined&&!soyP&&ccEsPlan()?'<button type="button" class="ghost small" id="ccTomar">Hacer principal a este equipo</button>':""}
+      ${!soyP&&ccEsPlan()?`<button type="button" class="${st.principal?"ghost ":""}small" data-tomar="1">${d.joined?"Hacer principal a este equipo":"Unir y hacer principal a este equipo"}</button>`:""}
       ${soyP?`<label class="chk"><input type="checkbox" id="ccMulti"${st.multi!==false?" checked":""}> Permitir que otras PC se unan a la sala</label>`:""}</div>
     <div>${(CC.devs||[]).map(x=>`<div class="ccdev"><span class="dot${ccOnline(x)?" on":""}"></span><b>${esc(x.name)}</b>${x.id===st.principal?' <span class="badge go">Principal</span>':""}${x.id===(d&&d.id)?' <span class="muted">(este equipo)</span>':""}
       <span class="muted">${(x.screens||[]).length} pantalla(s) · ${ccOnline(x)?"en línea":"visto "+dayName(Date.parse(x.last_seen))+" "+hhmm(Date.parse(x.last_seen))}</span>${ccEsPlan()&&x.id!==(d&&d.id)?` <button type="button" class="ghost small" data-dqt="${x.id}">Quitar</button>`:""}</div>`).join("")||'<p class="muted">Todavía no hay equipos en la sala.</p>'}</div>
@@ -3981,7 +3981,7 @@ async function ccRender(soloLista){const eq=$("ccEq"),sa=$("ccSala"),pa=$("ccPan
     ${ccEsPlan()?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="lbl">Código de la TV<input id="ccTvCod" inputmode="numeric" maxlength="7" style="width:9em"></label><label class="lbl">Nombre<input id="ccTvNom" maxlength="40" placeholder="TV sala"></label><button type="button" class="small" id="ccTvGo">Vincular TV</button>
       <button type="button" class="ghost small" id="ccCast">Transmitir a Chromecast / Google TV</button></div>`:'<p class="muted">Solo titulares, administradores y planificadores vinculan TVs.</p>'}`;
   pa.hidden=false;const L=ccPantallas();
-  pa.innerHTML=`<h3 style="margin:0">Pantallas</h3>${soyP?"":'<p class="note" style="margin:0">Solo el equipo principal cambia lo que muestra cada pantalla.'+(ccEsPlan()&&d.joined?" Para editarlas, hacé principal a este equipo.":"")+"</p>"}
+  pa.innerHTML=`<h3 style="margin:0">Pantallas</h3>${soyP?"":`<div class="modeban" style="margin:0"><b>Para configurar</b><span>Solo el equipo principal cambia lo que muestra cada pantalla${pr?` (hoy es «${esc(pr.name)}»)`:" y todavía no hay ninguno"}.</span>${ccEsPlan()?`<button type="button" class="small" data-tomar="1">${d.joined?"Hacer principal a este equipo":"Unir y hacer principal a este equipo"}</button>`:'<span class="muted">Pedíselo a un titular, administrador o planificador.</span>'}</div>`}
     <div class="cccards">${L.map(x=>ccCard(x,soyP)).join("")||'<p class="muted">Uní equipos a la sala o vinculá una TV para configurar sus pantallas.</p>'}</div>`;}
 // eventos del centro de control
 $("secCC").addEventListener("change",async e=>{const t=e.target;
@@ -3995,9 +3995,10 @@ $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.id==="ccDet"){ccDetectar();return;}
   if(b.dataset.pab!=null){ccAbrir(+b.dataset.pab);return;}
   if(b.id==="ccAbrirTodas"){(CC.dev.screens||[]).forEach((s,i)=>ccAbrir(i));return;}
-  if(b.id==="ccTomar"){const pr=(CC.devs||[]).find(x=>x.id===CC.room.state.principal);
+  if(b.dataset.tomar){const pr=(CC.devs||[]).find(x=>x.id===CC.room.state.principal);
+    if(!CC.dev.joined){CC.dev.joined=true;ccDevPut(CC.dev);await ccLatido();ccLatidoStart();}
     if(pr&&ccOnline(pr)&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=`«${pr.name}» está en línea: tocá de nuevo para confirmar`;return;}
-    const st=Object.assign({},CC.room.state,{principal:CC.dev.id});if(await ccGuardarEstado(st,"Este equipo es ahora el principal."))ccRender(true);return;}
+    const st=Object.assign({},CC.room.state,{principal:CC.dev.id});if(await ccGuardarEstado(st,"Este equipo es ahora el principal: ya podés configurar las pantallas.")){await ccLoad();ccRender();}return;}
   if(b.id==="ccTvGo"){ccVincularTV();return;}
   if(b.id==="ccCast"){ccTransmitir();return;}
   if(b.dataset.tvq){const r=await SB.c.rpc("tv_quitar",{p_id:b.dataset.tvq});$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):r.data.msg;await ccLoad();ccRender();return;}

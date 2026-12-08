@@ -29,6 +29,10 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.2] · 2026-12-08
+### Corregido
+- Centro de control: con una TV recién vinculada y la PC sin unir a la sala, todas las opciones de las pantallas quedaban grises sin indicar cómo habilitarlas. Ahora, si no sos el equipo principal, aparece un aviso con el botón «Unir y hacer principal a este equipo», que resuelve las dos cosas con un toque.
+
 ## [2.6.1] · 2026-12-08
 ### Agregado
 - Número de versión visible en la app (Ayuda y Cuenta) y **Novedades** en la Ayuda, con este registro.

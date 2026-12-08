@@ -4013,7 +4013,7 @@ const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquem
 async function esqCheck(){if(!SES.tok||!SB.c)return;
   const {data,error}=await SB.c.rpc("esquema_version");ESQ.v=error?0:data;
   if(!(SB.ctx&&SB.ctx.platform_admin)||ESQ.v>=ESQUEMA_REQ){$("esqBan").hidden=true;return;}
-  const falta=[];for(let n=Math.max(ESQ.v+1,9);n<=ESQUEMA_REQ;n++)falta.push(ESQ_ARCH[n]||String(n).padStart(3,"0"));
+  const falta=[];if(!ESQ.v)falta.push(ESQ_ARCH[11]);else for(let n=ESQ.v+1;n<=ESQUEMA_REQ;n++)falta.push(ESQ_ARCH[n]||String(n).padStart(3,"0"));
   $("esqBan").hidden=false;$("esqBan").innerHTML=`<b>Base de datos atrasada</b><span>${ESQ.v?`La base está en la versión ${ESQ.v} y`:"La"} app ${APP_VERSION} necesita la ${ESQUEMA_REQ}. Ejecutá en Supabase → SQL Editor, en orden: ${falta.map(x=>esc(x)+".sql").join(", ")}${ESQ.v?"":" (y los anteriores que falten)"}. Hasta entonces algunas funciones pueden fallar.</span>`;}
 let novOk=false;
 async function novLoad(){if(novOk)return;try{const r=await fetch(PMC.servidor?"CHANGELOG.md":"../CHANGELOG.md",{cache:"no-cache"});if(!r.ok)throw 0;

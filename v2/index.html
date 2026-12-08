@@ -261,6 +261,29 @@ tr.req td{border-bottom:2px solid var(--ink)}
 .wgmeter{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}.wgmeter .bar{display:inline-block;width:80px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.wgmeter .bar i{display:block;height:100%;background:var(--accent)}
 .wgrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.wgsteps{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .badge.go{background:var(--go-bg);color:var(--go)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.stop{background:var(--stop-bg);color:var(--stop)}
+/* ---- centro de control: pantallas (kiosco), ventana de pantalla (host) y TV ---- */
+body.kiosco .khide,body.kiosco header,.kiosco #appNav,.kiosco .modeban,.kiosco .helpfab,.kiosco #helpDlg{display:none!important}
+.kiosco .wrap{max-width:none;padding:6px;gap:8px}
+.kiosco .plan{display:flex!important;gap:10px;align-items:stretch}.kiosco .plan>*{flex:1;min-width:0}
+.kiosco #map{height:calc(100vh - 16px)!important;min-height:260px}
+.kiosco .tblfix{max-height:calc(100vh - 80px)}
+.kiomsg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:1.1rem;background:var(--bg);z-index:10}
+body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
+#ccHost{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
+#hBar{display:flex;gap:12px;align-items:center;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);transition:opacity .4s;font-size:.9rem}
+#hBar.oculto{opacity:0;pointer-events:none;position:absolute;left:0;right:0;top:0;z-index:5}
+#hBar .sp{flex:1}#hBar #hClock{font:600 1.1rem var(--f-mono)}
+#hGrid{flex:1;display:grid;gap:6px;padding:6px;min-height:0}
+.hcell{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);min-height:0}
+.hcell iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hcell .hcap{position:absolute;right:6px;bottom:6px;z-index:2;font:600 .72rem var(--f-body);background:rgba(15,34,48,.72);color:#fff;padding:2px 8px;border-radius:10px;pointer-events:none}
+.tvpair{display:grid;place-items:center;height:100%;text-align:center;gap:16px;padding:24px}
+.tvpair .code{font:700 min(18vw,9rem) var(--f-mono);letter-spacing:.12em}
+.cccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.cccard{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;background:var(--panel)}
+.cccard .fg{display:flex;flex-wrap:wrap;gap:2px 10px}.cccard .fg .lbl{width:100%;margin-top:4px}.cccard label.chk{font-size:.85rem}
+.ccdev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--muted)}.dot.on{background:var(--go)}
 /* ---- ayuda ---- */
 .helpfab{position:fixed;right:16px;bottom:16px;z-index:1400;width:48px;height:48px;border-radius:50%;font:700 1.35rem var(--f-body);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .helpdlg{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:1600;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
@@ -468,6 +491,7 @@ tr.req td{border-bottom:2px solid var(--ink)}
       <div class="lbl">Chart plotter</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="nStart">Iniciar GPS</button><button type="button" class="ghost" id="nStop" disabled>Detener</button><button type="button" class="ghost" id="nFull">Pantalla completa</button></div>
       <div class="muted" id="nStatus" role="status">GPS detenido. En el celular o la tablet, permití el acceso a la ubicación.</div>
+      <label class="chk" for="nShare"><input type="checkbox" id="nShare"> Compartir mi posición con la sala de control (cada 30 s)</label><div class="muted" id="nShareSt" style="font-size:.82rem"></div>
       <div class="navgrid">
         <div><span class="lbl">SOG</span><b id="nSog">—<small>kn</small></b></div>
         <div><span class="lbl">COG</span><b id="nCog">—<small>°</small></b></div>
@@ -642,6 +666,10 @@ tr.req td{border-bottom:2px solid var(--ink)}
     <div class="tbl tblfix"><table><thead><tr><th>Hora</th><th>+h</th><th>Posición</th><th>Milla</th><th>Rumbo</th><th>Viento</th><th>Recibido</th><th>Ráfaga</th><th>Hs</th><th>Tp</th><th>Ola por</th><th>Lluvia</th><th>Visib.</th><th>Confianza</th><th>Estado</th></tr></thead><tbody id="vyBody"></tbody></table></div>
   </details>
 </section>
+<section aria-labelledby="h-fl" id="secFuelLive">
+  <h2 id="h-fl">Combustible en vivo</h2>
+  <div class="panel stack"><div class="inst" id="flStats"></div><p class="note" id="flNote" style="margin:0"></p></div>
+</section>
 <section aria-labelledby="h-fuel" id="secFuel">
   <h2 id="h-fuel">Combustible de la operación</h2>
   <div class="panel stack">
@@ -677,12 +705,12 @@ tr.req td{border-bottom:2px solid var(--ink)}
 </section>
 <div class="tabs noprint" role="group" aria-label="Vista de ruta" id="rvTabs"><button type="button" id="rvPass" aria-pressed="true">Por hora de paso</button><button type="button" id="rvPts" aria-pressed="false">Por punto de la ruta</button></div>
 <div id="rvPassView" class="stack" style="gap:18px">
-  <section aria-labelledby="h-rch">
+  <section aria-labelledby="h-rch" id="rvChartSec">
     <h2 id="h-rch">Condiciones a lo largo de la ruta</h2>
     <div class="panel"><canvas id="rChart" aria-label="Viento y ola a lo largo de la ruta"></canvas>
       <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Viento (kn)</span><span><i style="background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 7px)"></i>Ráfagas (kn)</span><span><i style="background:var(--wave)"></i>Hs (m, eje derecho)</span><span><i style="background:var(--night)"></i>Tramo de noche</span></div></div>
   </section>
-  <section aria-labelledby="h-rtb">
+  <section aria-labelledby="h-rtb" id="rvTblSec">
     <h2 id="h-rtb">Tramos</h2>
     <div class="panel tbl"><table><thead><tr><th>Punto</th><th>Millas</th><th>Paso</th><th>Rumbo</th><th>Viento</th><th>Recibido</th><th>Ráfaga</th><th>Hs</th><th>Tp</th><th>Ola por</th><th>Lluvia</th><th>Visib.</th><th>Coincid.</th><th>Estado</th></tr></thead><tbody id="rBody"></tbody></table></div>
     <p class="note">Paso: hora estimada en que el buque pasa por ese punto con la velocidad y salida indicadas. Recibido / Ola por: de dónde llega respecto de la proa (proa, amura, través, aleta, popa). Coincid.: cuánto coinciden los modelos en ese punto y hora.</p>
@@ -919,6 +947,13 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="lbl" for="cgPrev">Perfil<select id="cgPrev"></select></label></div>
   <div class="camgrid" id="cgGrid"></div>
 </section>
+<section aria-labelledby="h-cc" id="secCC" class="vh stack">
+  <h2 id="h-cc">Centro de control</h2>
+  <div class="panel stack" id="ccEq"><span class="muted">Cargando…</span></div>
+  <div class="panel stack" id="ccSala" hidden></div>
+  <div class="stack" id="ccPant" hidden></div>
+  <p class="note" id="ccMsg" role="status" style="margin:0"></p>
+</section>
 <section aria-labelledby="h-seg" id="secSeg" class="vh">
   <h2 id="h-seg">Seguridad</h2>
   <div class="panel stack" id="segEstado"><span class="muted">Cargando…</span></div>
@@ -1129,8 +1164,14 @@ try{
   }
 }catch(e){}
 {const o=(S.ops||[]).find(x=>x.id===S.curOp);if(o&&o.route)S.route=o.route;}
-const SES={tok:null,dirty:false,last:null,eph:false,demo:null};let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
-const save=()=>{wgSyncPts();if(SES.eph){SES.dirty=false;return;}if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
+const SES={tok:null,dirty:false,last:null,eph:false,demo:null,pantalla:false};
+// ---- modos especiales por dirección: ?k=1 (un panel en una pantalla), ?pantalla=… (ventana de pantalla), ?tv (TV) ----
+const QS=new URLSearchParams(location.search);
+const KIO=QS.get("k")==="1"?{p:QS.get("p")||"",op:QS.get("op")||"",lugar:QS.get("lugar")||"",tv:QS.get("tv")==="1",z:Math.min(250,Math.max(60,+QS.get("z")||100))}:null;
+const HOST=!KIO&&QS.has("pantalla")?{key:QS.get("pantalla")||"",sala:QS.get("sala")||""}:null;
+const TVQ=!KIO&&!HOST&&QS.has("tv");
+if(KIO||HOST||TVQ)SES.pantalla=true;let LOCAL=false; // LOCAL: el usuario eligió usar la app sin sesión (se guarda en este equipo)
+const save=()=>{wgSyncPts();if(SES.eph||SES.pantalla){SES.dirty=false;return;}if(SES.tok){SES.dirty=true;if(typeof syncSoon==="function")syncSoon();}else if(LOCAL){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}};
 const P=()=>S.prof[S.profKey]||S.prof.buceo;
 const subLim=()=>{const p=P();return {cur:p.cur!=null?p.cur:S.cfg.sub.cur,uvis:p.uvis!=null?p.uvis:S.cfg.sub.uvis};};
 
@@ -2231,13 +2272,14 @@ function navStart(){
   NV.watch=navigator.geolocation.watchPosition(onFix,err=>{$("nStatus").textContent=err.code===1?"Permiso de ubicación denegado. Habilitalo en el navegador para esta página.":"Sin señal de GPS ("+err.message+").";},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
 }
 function navStop(){if(NV.watch!=null)navigator.geolocation.clearWatch(NV.watch);NV.watch=null;try{NV.wake&&NV.wake.release();}catch(e){}NV.wake=null;$("nStart").disabled=false;$("nStop").disabled=true;$("nStatus").textContent="GPS detenido.";}
-function onFix(pos){
+function onFix(pos,remoto){
   const c=pos.coords,p={lat:c.latitude,lon:c.longitude,t:pos.timestamp,acc:c.accuracy};
   if(c.speed!=null&&!isNaN(c.speed))NV.sog=c.speed*1.94384;if(c.heading!=null&&!isNaN(c.heading)&&NV.sog>0.5)NV.cog=c.heading;
   const q=NV.prev;if(q&&(p.t-q.t)>4000){const d=distNm(q,p);if(d*1852>5){if(c.speed==null||isNaN(c.speed))NV.sog=d/((p.t-q.t)/36e5);if(c.heading==null||isNaN(c.heading))NV.cog=brg(q,p);NV.prev=p;}}else if(!q)NV.prev=p;
   NV.fix=p;NV.track.push([p.lat,p.lon]);if(NV.track.length>5000)NV.track.shift();
   $("nStatus").textContent="GPS activo · "+new Date(p.t).toLocaleTimeString("es-AR");
   navAdvance();navRender();
+  if(!remoto)liveShare(p);
 }
 function navAdvance(){const w=S.route.wps,p=NV.fix;if(!p||w.length<2)return;S.nav.active=clamp(S.nav.active||1,1,w.length-1);
   const a=S.nav.active;if(distNm(p,w[a])<=(S.nav.arr||0.1)&&a<w.length-1){S.nav.active=a+1;save();drawMap(false);return;}
@@ -2354,6 +2396,7 @@ function fuelCalc(){
   return {items,total,fac,cal,reserve,robL,arrive:robL!=null?robL-total:null,price:num(F.price),cur:F.cur,F,v,hN:hrs("nav"),hT:hrs("tow"),hD:hrs("stop"),mp:sum("mp")*fac,gen:sum("gen")*fac,met:sum("met")*fac,metOff:F.met&&!rowsV};
 }
 function renderFuel(){
+  renderFuelLive();
   const F=fuelCfg();
   $("fuVessel").innerHTML='<option value="">Elegí el buque…</option>'+(S.vessels||[]).filter(v=>v.active!==false||v.id===S.route.vessel).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");$("fuVessel").value=S.route.vessel||"";
   $("fuRob").value=F.rob??"";$("fuRobU").value=F.robU;$("fuRes").value=F.res??"";$("fuCur").value=F.cur;$("fuPrice").value=F.price??"";$("fuPrice").previousSibling&&($("fuPrice").parentElement.firstChild.textContent=`Precio por litro (${F.cur==="USD"?"US$":"$"})`);
@@ -2442,7 +2485,7 @@ function fixIds(){
 function syncStatus(t,cls){$("syncSt").textContent=t;$("syncSt").style.color=cls?`var(--${cls})`:"";}
 function syncSoon(){clearTimeout(SB.timer);syncStatus("Cambios sin guardar…","warn");SB.timer=setTimeout(syncNow,1500);}
 async function syncNow(){
-  if(!SES.tok||!SES.dirty||SES.eph)return;if(SB.busy){SB.timer=setTimeout(syncNow,1200);return;}
+  if(!SES.tok||!SES.dirty||SES.eph||SES.pantalla)return;if(SB.busy){SB.timer=setTimeout(syncNow,1200);return;}
   if(!canWrite()){SES.dirty=false;syncStatus("Solo lectura","warn");return;}
   SB.busy=true;SES.dirty=false;syncStatus("Guardando…");
   try{
@@ -2500,7 +2543,7 @@ const auErr=e=>{const m=String((e&&e.message)||e||"");
   if(/rate limit|too many/i.test(m))return "Demasiados intentos: esperá unos minutos.";
   if(/fetch|network/i.test(m))return "No hay conexión con el servidor.";
   return m;};
-function auOpen(){if(PMC.servidor){location.replace(PMC.login||"/login.html");return;}if(!SB.c){$("login").hidden=true;syncStatus("Sin conexión con la base","stop");return;}$("login").hidden=false;$("auRem").checked=REM;auShow("auCred");}
+function auOpen(){if(KIO){kioMsg("Iniciá sesión en la ventana principal de la app y volvé a abrir esta pantalla.");return;}if(PMC.servidor){location.replace(PMC.login||"/login.html");return;}if(!SB.c){$("login").hidden=true;syncStatus("Sin conexión con la base","stop");return;}$("login").hidden=false;$("auRem").checked=REM;auShow("auCred");}
 $("auCred").addEventListener("submit",async e=>{e.preventDefault();const b=$("auGo");b.disabled=true;$("auMsg").textContent="Verificando…";
   REM=$("auRem").checked;try{if(REM)localStorage.setItem(REMKEY,"1");else localStorage.removeItem(REMKEY);}catch(_){}
   try{const {error}=await SB.c.auth.signInWithPassword({email:$("auEmail").value.trim(),password:$("auPw").value});if(error)throw error;$("auPw").value="";SB.email=$("auEmail").value.trim();await auNext();}
@@ -2547,6 +2590,7 @@ async function sbStart(){
   SES.tok=true;$("login").hidden=true;$("auOutTop").hidden=false;$("auOutTop").textContent="Salir";
   if(SES.eph)syncStatus(SES.demo?"Demo: no se guarda nada":"Solo lectura: no se guarda nada","warn");else syncStatus(SES.dirty?"Guardando…":"Conectado","go");
   renderAll();applyView();reload();wgStart();if(SES.dirty)syncNow();
+  if(KIO)kioApply();else ccInit();
 }
 async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termine de guardar…","warn");await syncNow();if(SES.dirty)return;}
   try{if(SB.c)await SB.c.auth.signOut();}catch(e){}try{localStorage.removeItem(REMKEY);sessionStorage.clear();}catch(e){}
@@ -2555,10 +2599,11 @@ async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termi
 $("auOutTop").addEventListener("click",()=>{if(SES.tok)sbLogout();else auOpen();});
 $("authOut").addEventListener("click",sbLogout);
 // cierre por inactividad: 8 horas sin usar la app
-let idleT=null;const idleReset=()=>{clearTimeout(idleT);if(SES.tok)idleT=setTimeout(sbLogout,8*36e5);};
+let idleT=null;const idleReset=()=>{clearTimeout(idleT);if(SES.tok&&!SES.pantalla)idleT=setTimeout(sbLogout,8*36e5);};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}));
 async function initSession(){
   if(PMC.servidor)$("auSkip").hidden=true;
+  if(KIO&&KIO.tv){await kioTvStart();return;}
   if(!SB.c){LOCAL=true;syncStatus("Sin conexión con la base: datos en este equipo","warn");applyView();return;}
   try{const {data}=await SB.c.auth.getSession();
     if(data&&data.session){const {data:a}=await SB.c.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -2570,7 +2615,7 @@ async function initSession(){
 // ======================= Vistas: inicio, operaciones, consulta, biblioteca, herramientas =======================
 const STEPS=[["plan","Planificar",null],["ventana","Meteorología",null],["comb","Combustible","combustible"],["seg","Seguimiento","carta"],["cierre","Cierre",null]];
 const LIBS=[["buques","Buques","flota"],["lugares","Lugares",null],["perfiles","Perfiles de trabajo",null],["rutas","Rutas guardadas","derrota"]];
-const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null],["seguridad","Seguridad",null]];
+const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null],["centro","Centro de control","centro_control"],["seguridad","Seguridad",null]];
 const KINDS={remolque:"Remolque",navegacion:"Navegación",inspeccion:"Inspección subacuática",fondeo:"Fondeo / maniobra",otra:"Otra"};
 const KIND_PROF={remolque:"remolque",navegacion:"remolque",inspeccion:"buceo",fondeo:"fondeo",otra:null};
 const STAT={planificada:["Planificada","warn"],activa:["Activa","go"],cerrada:["Cerrada",""],cancelada:["Cancelada","stop"]};
@@ -2580,7 +2625,7 @@ const VIS={ctrlBar:["consulta","op:plan","op:ventana:*","op:comb"],planBlock:["c
   viewRoute:["op:plan","op:ventana:*","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana:resumen"],secDep:["op:ventana:ventanas"],
   rvTabs:["op:ventana:detalle"],rvPassView:["op:ventana:detalle"],rvPtsView:["op:ventana:detalle"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles","op:ventana:ventanas"],secWindy:["consulta","tool:windguru","op:ventana:fuentes"],
   cvmod:["consulta","op:ventana:subacuatico"],secVes:["lib:buques","op:cierre"],
-  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secSeg:["tool:seguridad"],secCierre:["op:cierre"],
+  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secSeg:["tool:seguridad"],secCC:["tool:centro"],secFuelLive:["op:comb"],secCierre:["op:cierre"],
   opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"],mtTop:["op:ventana:*"],mtWins:["op:ventana:ventanas"],mtCross:["op:ventana:cruce"],mtWpBox:["op:ventana:fuentes"],mtSubBox:["op:ventana:subacuatico"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
 // La ruta que se edita (S.route) es la de la operación abierta; fuera de una operación es una ruta suelta.
@@ -2592,7 +2637,7 @@ function bindRoute(){const inOp=S.ui&&S.ui.view==="op",o=inOp?curOp():null;
   return o;}
 function viewKey(){const u=S.ui;return u.view==="op"?(u.step==="ventana"?"op:ventana:"+mtCur():"op:"+u.step):u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view;}
 function applyVis(){const k=viewKey();document.body.classList.toggle("inop",k.startsWith("op:"));for(const id in VIS){const el=$(id);if(!el)continue;const on=VIS[id].some(v=>v===k||(v.endsWith(":*")&&k.startsWith(v.slice(0,-1))));el.classList.remove("vh");el.toggleAttribute("data-vh",!on);}
-  featApplyEls();helpVis();document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico"))||(v!=="inicio"&&!featOn("v."+v)));
+  featApplyEls();helpVis();if(KIO)kioOnly();document.querySelectorAll("#appNav [data-view]").forEach(b=>{const v=b.dataset.view;b.toggleAttribute("hidden",(v==="ops"&&!modOn("operaciones"))||(v==="consulta"&&!modOn("pronostico"))||(v!=="inicio"&&!featOn("v."+v)));
     if((S.ui.view===v)||(v==="ops"&&S.ui.view==="op"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
 function applyView(){
   S.ui=Object.assign({view:"inicio",step:"plan",lib:"buques",tool:"windguru"},S.ui||{});
@@ -2614,7 +2659,7 @@ function applyView(){
   window.scrollTo({top:0});}
 function go(view,extra){S.ui=Object.assign({},S.ui,{view},extra||{});if(view==="tool"&&S.ui.tool==="export"){S.ui.tool="windguru";}save();applyView();}
 document.querySelectorAll("#appNav [data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
-function openOp(id,step){const o=S.ops.find(x=>x.id===id);if(!o)return;S.curOp=id;o.route=o.route||{};const df={wps:[],speed:null,dep:nowHour()+864e5,name:o.name};for(const k in df)if(o.route[k]===undefined)o.route[k]=df[k];S.route=o.route;
+function openOp(id,step){const o=S.ops.find(x=>x.id===id);if(!o)return;S.curOp=id;liveStart(id);ccFoco(id);o.route=o.route||{};const df={wps:[],speed:null,dep:nowHour()+864e5,name:o.name};for(const k in df)if(o.route[k]===undefined)o.route[k]=df[k];S.route=o.route;
   if(o.profKey&&S.prof[o.profKey])S.profKey=o.profKey;S.nav.active=1;const m0=S.mode;go("op",{step:step||(o.route.wps.length>=2?"ventana":"plan")});
   if(S.mode===m0){renderCtrl();renderRouteEd();drawMap(true);if(S.mode==="nav")navRender();else reload();}}
 const opDist=o=>{const w=(o.route&&o.route.wps)||[];let d=0;for(let i=1;i<w.length;i++)d+=rhumb(w[i-1],w[i]).d;return d;};
@@ -2640,7 +2685,7 @@ function renderViews(){
     $("ohSteps").innerHTML=STEPS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("s."+s[0])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
   if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("l."+s[0])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
   if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>(!s[2]||modOn(s[2]))&&featOn(s[0]==="export"?"f.export":"t."+s[0])&&(s[0]!=="seguridad"||segOk())).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="tool:seguridad")segRender();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
+  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="tool:seguridad")segRender();if(k==="tool:centro")ccRender();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
 $("ohSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go("op",{step:b.dataset.step});});
 $("libTabs").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(b)go("lib",{lib:b.dataset.lib});});
 $("toolTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;if(b.dataset.tool==="export"){$("expOpen").click();return;}go("tool",{tool:b.dataset.tool});});
@@ -2717,7 +2762,7 @@ async function renderCuenta(){
   const names={};(CU.users||[]).forEach(u=>names[u.user_id]=u.full_name||u.email);
   $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,24))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
 const CU={org:null,users:null,orgs:null,plans:null};
-const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/seg_/i.test(m)?"Falta ejecutar 009_seguridad.sql en Supabase (SQL Editor).":/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
+const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/room_devices|tv_|vessel_positions/i.test(m)?"Falta ejecutar 010_centro_control.sql en Supabase (SQL Editor).":/seg_/i.test(m)?"Falta ejecutar 009_seguridad.sql en Supabase (SQL Editor).":/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
 function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",N="23456789",all=A+N,r=new Uint32Array(14);crypto.getRandomValues(r);
   let p=[...r].map(x=>all[x%all.length]);p[3]=N[r[3]%N.length];p[9]=A[r[9]%A.length];return p.join("");}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-genpw]");if(!b)return;const i=$(b.dataset.genpw);if(i){i.value=genPw();i.select();}});
@@ -3437,12 +3482,12 @@ function withLegend(cv,key){const items=LEG[key]?LEG[key]():[];const col=v=>v.st
 function featCatalog(){return [
   ["Menús",[["v.ops","Operaciones"],["s.plan","· Planificar"],["s.ventana","· Meteorología"],["s.comb","· Combustible"],["s.seg","· Seguimiento (GPS)"],["s.cierre","· Cierre"],
     ["v.consulta","Consulta rápida"],["v.lib","Biblioteca"],["l.buques","· Buques"],["l.lugares","· Lugares"],["l.perfiles","· Perfiles de trabajo"],["l.rutas","· Rutas guardadas"],
-    ["v.tool","Herramientas"],["t.windguru","· Windguru y Windy"],["t.camaras","· Cámaras"],["t.config","· Datos y configuración"],["t.cuenta","· Cuenta y usuarios"]]],
+    ["v.tool","Herramientas"],["t.windguru","· Windguru y Windy"],["t.camaras","· Cámaras"],["t.centro","· Centro de control"],["t.config","· Datos y configuración"],["t.cuenta","· Cuenta y usuarios"]]],
   ["Pestañas de Meteorología",[["mt.ventanas","Ventanas de tiempo"],["mt.resumen","Resumen"],["mt.detalle","Pronóstico detallado"],["mt.fuentes","Fuentes · Windguru y Windy"],["mt.subacuatico","Bajo el agua"],["mt.cruce","Cruce a criterio"]]],
   ["Funciones",[["f.opedit","Crear y editar operaciones"],["f.import","Importar rutas, operaciones y configuración"],["f.export","Exportar PDF / Excel e imprimir"],["f.files","Exportar GPX, KML, operación y configuración"],["f.share","Copiar enlace"],["f.cams","Ver cámaras en las operaciones"]]],
   ["Ayuda",[["ayuda.manual","Manual en línea"],["ayuda.ia","Asistente con IA"]]]];}
 // lo que trae tildado una demo nueva: todo menos administración, configuración y descargas de archivos
-function featDefault(){return featCatalog().flatMap(g=>g[1].map(x=>x[0])).filter(k=>!["t.cuenta","t.config","f.import","f.files"].includes(k));}
+function featDefault(){return featCatalog().flatMap(g=>g[1].map(x=>x[0])).filter(k=>!["t.cuenta","t.config","t.centro","f.import","f.files"].includes(k));}
 // botones y paneles que dependen de una función
 function featEls(){return {"f.opedit":["inNewOp","opsNew","ohEdit"],"f.import":["ofImpWp","ofOpImp","wpImp","impFile"],"f.export":["expOpen","ofExp","printBtn","ofPrint","ciExport"],
   "f.files":["ofGpx","ofKml","ofOpExp","wpGpx","expBtn"],"f.share":["shareBtn","ofShare"],"f.cams":["opCams"]};}
@@ -3670,7 +3715,295 @@ $("segAcc").addEventListener("click",async e=>{const b=e.target.closest("[data-s
   const r=a==="cerrar"?await SB.c.rpc("seg_cerrar_sesiones",{p_email:em}):await SB.c.rpc("seg_bloquear_usuario",{p_email:em,p_bloquear:a==="bloquear"});
   b.dataset.sure="";$("segMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):r.data.msg;if(!r.error&&a!=="desbloquear")b.textContent=a==="cerrar"?"Cerrar sus sesiones":"Bloquear";});
 $("segAcc").addEventListener("submit",e=>e.preventDefault());
-renderAll();reload();initSession();
+
+// ======================= Posición en vivo (Seguimiento → sala de control) =======================
+const LIVE={op:null,pos:[],last:0,ch:null,sent:0,poll:null};
+function liveFeed(rows){if(NV.watch!=null)return;   // si este equipo tiene su propio GPS activo, manda el GPS
+  (rows||[]).slice().sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).forEach(r=>{const t=Date.parse(r.at);if(!(t>LIVE.last))return;LIVE.last=t;LIVE.pos.push(r);if(LIVE.pos.length>3000)LIVE.pos.shift();
+    onFix({coords:{latitude:+r.lat,longitude:+r.lon,speed:r.sog!=null?r.sog/1.94384:null,heading:r.cog!=null?+r.cog:null,accuracy:r.acc!=null?+r.acc:null},timestamp:t},true);});
+  if(LIVE.last){const m=Math.round((Date.now()-LIVE.last)/6e4);$("nStatus").textContent=`Posición recibida de a bordo: ${dayName(LIVE.last)} ${hhmm(LIVE.last)}${m>=2?` (hace ${m} min)`:""}.`;}
+  if(S.ui&&S.ui.view==="op"&&S.ui.step==="comb")renderFuelLive();}
+async function liveStart(opId){try{$("nShare").checked=!!(S.nav&&S.nav.share);}catch(e){}if(LIVE.op===opId)return;liveStop();LIVE.op=opId;LIVE.pos=[];LIVE.last=0;
+  if(NV.watch==null){NV.track=[];NV.fix=null;NV.prev=null;}
+  if(KIO&&KIO.tv)return;                                   // la TV recibe las posiciones con sus datos
+  if(!SES.tok||!SB.c||!modOn("carta"))return;
+  try{const {data,error}=await SB.c.from("vessel_positions").select("lat,lon,sog,cog,acc,at").eq("operation_id",opId).gte("at",new Date(Date.now()-48*36e5).toISOString()).order("at",{ascending:false}).limit(1500);
+    if(!error&&LIVE.op===opId)liveFeed(data);}catch(e){}
+  try{LIVE.ch=SB.c.channel("pos-"+opId).on("postgres_changes",{event:"INSERT",schema:"public",table:"vessel_positions",filter:"operation_id=eq."+opId},p=>{if(LIVE.op===opId)liveFeed([p.new]);}).subscribe();}catch(e){}}
+function liveStop(){try{if(LIVE.ch)SB.c.removeChannel(LIVE.ch);}catch(e){}LIVE.ch=null;LIVE.op=null;}
+async function liveShare(p){const o=curOp(),on=$("nShare").checked;S.nav.share=on;
+  if(!on||!o||!SES.tok||SES.eph||SES.pantalla||!modOn("carta"))return;
+  if(Date.now()-LIVE.sent<30e3)return;LIVE.sent=Date.now();
+  const {error}=await SB.c.from("vessel_positions").insert({org_id:SB.org.org_id,operation_id:o.id,vessel_id:isUuid(o.route&&o.route.vessel)?o.route.vessel:null,lat:p.lat,lon:p.lon,
+    sog:NV.sog!=null?Math.min(79,Math.round(NV.sog*10)/10):null,cog:NV.cog!=null?Math.round(NV.cog)%360:null,acc:p.acc!=null?Math.round(p.acc):null});
+  $("nShareSt").textContent=error?"No se pudo compartir la posición: "+rpcErr(error):`Posición compartida con la sala: ${hhmm(Date.now())}.`;}
+$("nShare").addEventListener("change",()=>{S.nav.share=$("nShare").checked;save();$("nShareSt").textContent=S.nav.share?"Se comparte mientras el GPS esté activo y la operación abierta.":"";if(S.nav.share&&NV.fix)liveShare(NV.fix);});
+
+// ======================= Combustible en vivo =======================
+function fuelLiveCalc(){const C=fuelCalc();if(C.err)return {err:C.err};const o=curOp(),dep=S.route.dep,now=Date.now(),v=C.v;
+  const g=rateL(v,"gen")||0,mN=rateL(v,"mpNav"),mT=rateL(v,"mpTow"),LI=legsInfo();
+  const modeAt=h=>{const st=LI.stops.find(x=>h>=x.h0&&h<x.h1);if(st)return "stop";const L=LI.legs.find(x=>h>=x.t0&&h<x.t0+x.dt);return L?L.mode:"nav";};
+  let used=0,how="",hN=0,hT=0,hD=0;
+  const pos=o&&LIVE.op===o.id?LIVE.pos.filter(p=>Date.parse(p.at)>=dep):[];
+  if(!dep||now<dep){how="Todavía no zarpó: el consumo empieza a contar desde la partida.";}
+  else if(pos.length>=2){
+    for(let i=0;i<pos.length;i++){const a=pos[i],ta=Date.parse(a.at),tb=i<pos.length-1?Date.parse(pos[i+1].at):Math.min(now,ta+10*60e3);
+      const dt=Math.min(Math.max(0,(tb-ta)/36e5),1),sog=a.sog!=null?+a.sog:(i<pos.length-1?distNm(a,pos[i+1])/Math.max(dt,1e-6):0);
+      const m=sog>=1?(modeAt((ta-dep)/36e5)==="tow"?"tow":"nav"):"stop";
+      if(m==="tow"){used+=dt*((mT||0)+g);hT+=dt;}else if(m==="nav"){used+=dt*((mN||0)+g);hN+=dt;}else{used+=dt*g;hD+=dt;}}
+    used*=C.fac;how=`Según la posición de a bordo (${pos.length} posiciones): ${f(hN,1)} h navegando, ${f(hT,1)} h remolcando, ${f(hD,1)} h detenido.`;}
+  else{const eh=(now-dep)/36e5;C.items.forEach(x=>{const k=x.h>0?Math.min(1,Math.max(0,(eh-x.t)/x.h)):(eh>=x.t?1:0);used+=x.tot*k;});
+    how="Según la planilla y la hora (todavía no llegan posiciones de a bordo).";}
+  return {C,used,how,ahora:C.robL!=null?C.robL-used:null,g,mN,mT};}
+function renderFuelLive(){const el=$("flStats");if(!el)return;const R=fuelLiveCalc();
+  if(R.err){el.innerHTML="";$("flNote").textContent=R.err;return;}
+  const C=R.C,u=x=>x==null?"—":fmtL(x)+" L",m3=x=>x==null?"":fmtM3(x)+" m³",un=C.v.unit==="m3"?"m³/h":"L/h",rate=k=>C.v[k]!=null&&C.v[k]!==""?f(num(C.v[k]),C.v.unit==="m3"?2:0)+" "+un:"—";
+  el.innerHTML=[["A bordo a la zarpada",u(C.robL),C.robL!=null?m3(C.robL):"Cargalo en Combustible"],["Consumido hasta ahora",u(R.used),m3(R.used)],
+    ["A bordo ahora (estimado)",u(R.ahora),R.ahora!=null?m3(R.ahora):""],["Estimado al arribo",u(C.arrive),C.arrive!=null?(C.arrive<C.reserve?"por debajo de la reserva":"sobre la reserva"):"consumo total "+u(C.total)],
+    ["Perfil del buque · "+esc(C.v.name),`gen ${rate("gen")}`,`navegando ${rate("mpNav")} · remolcando ${rate("mpTow")}${C.fac!==1?" · ajuste ×"+f(C.fac,2):""}`]]
+    .map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b class="mono" style="font-size:1.2rem">${x[1]}</b><span class="muted">${x[2]}</span></div>`).join("");
+  $("flNote").textContent=R.how+" Es una estimación: la flota no tiene caudalímetros; se corrige con los sondajes.";}
+setInterval(()=>{if(S.ui&&S.ui.view==="op"&&S.ui.step==="comb")renderFuelLive();},60e3);
+
+// ======================= Paneles para las pantallas =======================
+function panelCat(){return [
+  ["ops","Operaciones activas","Operaciones",{v:"inicio",solo:["inOps"]}],
+  ["veredicto","Veredicto (apto / marginal / no apto)","Clima",{v:"op:ventana:resumen",solo:["verdict"]}],
+  ["actual","Condiciones actuales","Clima",{v:"op:ventana:resumen",solo:["pCur"]}],
+  ["grafico","Gráfico de viento, ráfagas y ola","Clima",{v:"op:ventana:resumen",solo:["pChart"],ruta:{v:"op:ventana:detalle",solo:["rvChartSec"]}}],
+  ["tabla","Pronóstico hora por hora","Clima",{v:"op:ventana:detalle",solo:["pTbl"],ruta:{v:"op:ventana:detalle",solo:["rvTblSec"]}}],
+  ["ventanas","Ventanas de tiempo y mejor salida","Clima",{v:"op:ventana:ventanas",solo:["pWin","secDep","mtWins"]}],
+  ["fuentes","Comparación de fuentes","Clima",{v:"op:ventana:fuentes",solo:["pCmp"]}],
+  ["windy","Windy","Clima",{v:"op:ventana:fuentes",solo:["secWindy"]}],
+  ["subacuatico","Bajo el agua","Clima",{v:"op:ventana:subacuatico",solo:["cvmod"]}],
+  ["cruce","Cruce a criterio","Clima",{v:"op:ventana:cruce",solo:["mtCross"]}],
+  ["carta","Carta con la ruta y el buque","Navegación",{v:"op:plan",solo:["map"]}],
+  ["seguimiento","Seguimiento en vivo (carta e instrumentos)","Navegación",{v:"op:seg",solo:["map","navPanel"]}],
+  ["bitacora","Bitácora prevista","Navegación",{v:"op:ventana:resumen",solo:["secVoy"]}],
+  ["planilla","Planificación (planilla de derrota)","Navegación",{v:"op:plan",solo:["secWpt"]}],
+  ["combustible","Combustible en vivo","Flota",{v:"op:comb",solo:["secFuelLive"]}],
+  ["combdet","Combustible por tramo","Flota",{v:"op:comb",solo:["secFuel"]}],
+  ["camaras","Cámaras de la operación","Flota",{v:"op:plan",solo:["opCams"]}],
+  ["consulta","Consulta rápida de un lugar (veredicto, actual y gráfico)","Consulta",{v:"consulta",solo:["verdict","pCur","pChart"]}]];}
+const panelInfo=k=>panelCat().find(x=>x[0]===k)||null;
+
+// ---- una pantalla muestra un solo panel (cada celda del mosaico es una de estas) ----
+function kioMsg(t){let d=document.getElementById("kioMsg");if(!d){d=document.createElement("div");d.id="kioMsg";d.className="kiomsg";document.body.appendChild(d);}d.textContent=t;}
+function kioOnly(){if(!KIO||!KIO.solo)return;document.querySelectorAll(".khide").forEach(e=>e.classList.remove("khide"));
+  const keep=new Set();KIO.solo.forEach(id=>{let e=$(id);while(e&&e!==document.body){keep.add(e);e=e.parentElement;}});
+  keep.forEach(e=>{if(KIO.solo.includes(e.id))return;[...e.children].forEach(c=>{if(!keep.has(c))c.classList.add("khide");});});
+  [...document.body.children].forEach(c=>{if(!keep.has(c)&&c.id!=="kioMsg"&&c.tagName!=="SCRIPT")c.classList.add("khide");});}
+function kioApply(){const P=panelInfo(KIO.p);if(!P){kioMsg("Panel desconocido.");return;}let def=P[3];
+  document.body.classList.add("kiosco");document.body.style.zoom=String(KIO.z/100);
+  if(def.v==="inicio"){KIO.solo=def.solo;go("inicio");}
+  else if(def.v==="consulta"){const x=S.fav.find(y=>y.id===KIO.lugar)||S.fav[0];if(!x){kioMsg("No hay lugares guardados para la consulta rápida.");return;}
+    KIO.solo=def.solo;S.place=Object.assign({favId:x.id},x);go("consulta");renderPlace();drawMap(true);reload();}
+  else{const o=S.ops.find(y=>y.id===KIO.op);if(!o){kioMsg(KIO.op?"La operación de esta pantalla no está disponible (¿se cerró?).":"Elegí una operación para esta pantalla en el centro de control.");return;}
+    if(!opPoint(o)&&def.ruta)def=def.ruta;const [,step,mt]=def.v.split(":");KIO.solo=def.solo;if(mt)S.ui.mt=mt;openOp(o.id,step);}
+  kioOnly();setTimeout(()=>{try{map.invalidateSize();if(def.v!=="inicio")drawMap(true);}catch(e){}window.dispatchEvent(new Event("resize"));},500);
+  setTimeout(()=>{if(!KIO.solo.some(id=>{const e=$(id);return e&&e.offsetParent!==null;}))kioMsg("Este panel no se aplica a esta operación (por ejemplo, la operación es de un punto o no tiene ruta).");},6000);}
+// ---- TV: datos de la sala con el código vinculado (sin usuario, solo lectura) ----
+let TVSEC=null;try{TVSEC=localStorage.getItem("pm-tv-secreto");}catch(e){}
+function tvFill(d){const T=d.tablas||{};
+  COLLS.forEach(c=>{const rows=T[c.t]||[];if(rows.length||c.t!=="work_profiles")c.set(rows.map(c.from));else S.prof=JSON.parse(JSON.stringify(PROF_DEF));});
+  for(const k in PROF_DEF)S.prof[k]=Object.assign({},PROF_DEF[k],S.prof[k]||{});
+  S.wg=Object.assign({fixed:[],pts:[],pct:50},(d.org_settings&&d.org_settings.wg)||{});
+  if(d.windguru){WG.doc=d.windguru.doc||null;WG.spots=d.windguru.spots||null;WG.at=Date.now();}
+  SB.org={org_id:d.org.org_id,name:d.org.name,role:"viewer"};SB.role="viewer";SB.mods=new Set(d.org.modules||[]);SB.ctx=SB.ctx||{user_id:null,platform_admin:false,full_name:null,orgs:[SB.org]};}
+async function kioTvStart(){if(!SB.c||!TVSEC){kioMsg("Esta TV no está vinculada.");return;}
+  const {data,error}=await SB.c.rpc("tv_datos",{p_secreto:TVSEC});if(error||!data){kioMsg("La vinculación de esta TV venció: volvé a vincularla con un código nuevo.");return;}
+  tvFill(data);syncStatus("TV · solo lectura");renderAll();applyView();kioApply();
+  const pos=()=>{const r=(data.posiciones||[]).filter(p=>p.operation_id===KIO.op);liveFeed(r);};pos();
+  setInterval(async()=>{const r=await SB.c.rpc("tv_datos",{p_secreto:TVSEC});if(r.error||!r.data)return;
+    liveFeed((r.data.posiciones||[]).filter(p=>p.operation_id===KIO.op));
+    if(r.data.windguru&&r.data.windguru.doc&&(!WG.doc||r.data.windguru.doc.updated!==WG.doc.updated)){WG.doc=r.data.windguru.doc;if(D&&D.raw){const o=D;D=build(o.raw,o.locs);Object.assign(D,{fd:o.fd,mode:o.mode,stale:o.stale,at:o.at});render();}}},60e3);}
+
+// ======================= Ventana de pantalla (mosaico con rotación) y TV =======================
+const CCH={key:"",state:null,sig:"",frames:{},grupo:0,rotT:null,opName:{},tv:null};
+const PCFG_DEF={nombre:"",op:"foco",lugar:"",paneles:["veredicto","carta","bitacora","combustible"],mosaico:4,rot:0,letra:100};
+function hostMsg(t){$("hGrid").innerHTML=`<div class="tvpair"><p style="font-size:1.2rem;max-width:640px">${esc(t)}</p></div>`;}
+function hostBuild(){const H=document.createElement("div");H.id="ccHost";
+  H.innerHTML=`<div id="hBar"><b id="hName">Pantalla</b><span class="muted" id="hInfo"></span><span class="sp"></span><span id="hClock"></span><button type="button" class="ghost small" id="hFull">Pantalla completa</button></div><div id="hGrid"></div>`;
+  document.body.appendChild(H);document.body.classList.add("host");
+  const clock=()=>{$("hClock").textContent=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});};clock();setInterval(clock,15e3);
+  let t=null;const show=()=>{$("hBar").classList.remove("oculto");clearTimeout(t);t=setTimeout(()=>$("hBar").classList.add("oculto"),5000);};
+  document.addEventListener("mousemove",show);document.addEventListener("keydown",show);show();
+  $("hFull").addEventListener("click",()=>{try{document.documentElement.requestFullscreen();}catch(e){}});}
+function hostRender(){const st=CCH.state||{},key=CCH.key||"",cfg=Object.assign({},PCFG_DEF,(st.pantallas||{})[key]||{});
+  const op=cfg.op==="foco"?(st.foco||""):cfg.op==="consulta"?"":cfg.op;
+  const pan=(cfg.paneles||[]).filter(k=>panelInfo(k)&&(cfg.op!=="consulta"||k==="consulta"||k==="ops"));
+  const sig=JSON.stringify([cfg,op]);if(sig===CCH.sig)return;CCH.sig=sig;
+  $("hName").textContent=cfg.nombre||(CCH.tv?CCH.tv.nombre:"Pantalla");
+  $("hInfo").textContent=cfg.op==="consulta"?"Consulta rápida":op?(CCH.opName[op]||"Operación"):cfg.op==="foco"?"Sin operación en foco en el equipo principal":"";
+  clearInterval(CCH.rotT);const n=[1,2,4,6].includes(+cfg.mosaico)?+cfg.mosaico:4;
+  const g=$("hGrid");g.innerHTML="";CCH.frames={};
+  if(!pan.length){hostMsg("Esta pantalla no tiene paneles elegidos. Configurala en la app: Herramientas → Centro de control.");return;}
+  const cols=n===1?1:n===2?2:n===4?2:3,rows=n<=2?1:2;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
+  const grupos=[];for(let i=0;i<pan.length;i+=n)grupos.push(pan.slice(i,i+n));
+  const src=k=>`${location.pathname}?k=1&p=${encodeURIComponent(k)}&op=${encodeURIComponent(op)}&lugar=${encodeURIComponent(cfg.lugar||"")}&z=${+cfg.letra||100}${CCH.tv?"&tv=1":""}`;
+  const mostrar=gi=>{CCH.grupo=gi;g.innerHTML="";grupos[gi].forEach(k=>{let c=CCH.frames[k];
+      if(!c){c=document.createElement("div");c.className="hcell";c.innerHTML=`<iframe title="${esc(panelInfo(k)[1])}" src="${esc(src(k))}"></iframe><span class="hcap">${esc(panelInfo(k)[1])}</span>`;CCH.frames[k]=c;}
+      g.appendChild(c);});};
+  mostrar(0);
+  if(grupos.length>1&&+cfg.rot>0)CCH.rotT=setInterval(()=>mostrar((CCH.grupo+1)%grupos.length),Math.max(10,+cfg.rot)*1000);}
+async function hostOpNames(){if(!SES.tok&&!CCH.tv)return;try{if(CCH.tv)return;const {data}=await SB.c.from("operations").select("id,name").in("status",["planificada","activa"]);(data||[]).forEach(o=>CCH.opName[o.id]=o.name);}catch(e){}}
+async function ccHostStart(){hostBuild();CCH.key=HOST?HOST.key:"";
+  if(TVQ){await tvEntrar();return;}
+  if(!SB.c){hostMsg("Sin conexión con la base.");return;}
+  const {data}=await SB.c.auth.getSession();if(!data||!data.session){hostMsg("Iniciá sesión en la ventana principal de la app y volvé a abrir esta pantalla.");return;}
+  SES.tok=true;await hostOpNames();
+  const carga=async()=>{const r=await SB.c.from("control_rooms").select("state").eq("id",HOST.sala).maybeSingle();if(r.error||!r.data){hostMsg("No se pudo leer la sala de control: "+(r.error?rpcErr(r.error):"no existe."));return;}CCH.state=r.data.state||{};hostRender();};
+  await carga();setInterval(carga,60e3);
+  try{SB.c.channel("sala-"+HOST.sala).on("postgres_changes",{event:"UPDATE",schema:"public",table:"control_rooms",filter:"id=eq."+HOST.sala},p=>{CCH.state=(p.new&&p.new.state)||{};if(CCH.state.foco&&!CCH.opName[CCH.state.foco])hostOpNames().then(()=>{CCH.sig="";hostRender();});else hostRender();}).subscribe();}catch(e){}
+  try{new BroadcastChannel("pm-cc").onmessage=e=>{if(e.data&&e.data.sala===HOST.sala&&e.data.state){CCH.state=e.data.state;hostRender();}};}catch(e){}}
+// ---- TV: vinculación con código y luego mosaico ----
+async function tvEntrar(){if(!SB.c){hostMsg("Sin conexión.");return;}
+  const h=new URLSearchParams(location.hash.slice(1));if(h.get("s")&&/^[0-9a-f]{64}$/.test(h.get("s"))){TVSEC=h.get("s");try{localStorage.setItem("pm-tv-secreto",TVSEC);}catch(e){}history.replaceState(null,"",location.pathname+"?tv");}
+  $("hName").textContent="TV de la sala";
+  const pedir=async()=>{const {data,error}=await SB.c.rpc("tv_solicitar");if(error||!data){hostMsg("No se pudo pedir un código: "+(error?error.message:""));return false;}
+    TVSEC=data.secreto;try{localStorage.setItem("pm-tv-secreto",TVSEC);}catch(e){}codigo(data.codigo);return true;};
+  const codigo=c=>{$("hGrid").innerHTML=`<div class="tvpair"><div class="muted" style="font-size:1.3rem">Para mostrar la sala de control en esta TV, en la app andá a<br><b>Herramientas → Centro de control → Vincular TV</b><br>y escribí este código:</div><div class="code">${esc(c.slice(0,3))} ${esc(c.slice(3))}</div><div class="muted">El código vence en 15 minutos. La TV queda vinculada 24 horas, solo para ver.</div></div>`;};
+  const mirar=async()=>{if(!TVSEC){await pedir();return;}const {data}=await SB.c.rpc("tv_estado",{p_secreto:TVSEC});const e=data&&data.estado;
+    if(e==="vinculada"){clearInterval(t);CCH.tv={id:data.id,nombre:data.nombre,vence:Date.parse(data.vence)};HOST_TV(data);return;}
+    if(e==="esperando"){codigo(data.codigo);return;}
+    TVSEC=null;try{localStorage.removeItem("pm-tv-secreto");}catch(_){}await pedir();};
+  const t=setInterval(mirar,4000);await mirar();}
+async function HOST_TV(est){CCH.key="tv:"+est.id;
+  const carga=async()=>{const {data,error}=await SB.c.rpc("tv_datos",{p_secreto:TVSEC});
+    if(error||!data){try{localStorage.removeItem("pm-tv-secreto");}catch(e){}location.reload();return;}
+    (data.tablas.operations||[]).forEach(o=>CCH.opName[o.id]=o.name);CCH.state=(data.sala&&data.sala.state)||{};hostRender();};
+  await carga();setInterval(carga,30e3);
+  setTimeout(()=>location.reload(),Math.max(60e3,Date.parse(est.vence)-Date.now()+5e3));}
+
+// ======================= Herramientas → Centro de control =======================
+const CC={room:null,devs:[],tvs:[],dev:null,ch:null,hb:null,bc:null,loaded:false};
+const ccEsPlan=()=>SES.tok&&!SES.eph&&["owner","admin","planner"].includes(SB.role);
+function ccDevKey(){return "pm-equipo-"+((SB.ctx&&SB.ctx.user_id)||"x");}
+function ccDevGet(){let d=null;try{d=JSON.parse(localStorage.getItem(ccDevKey())||"null");}catch(e){}
+  if(!d||!isUuid(d.id)){d={id:uid(),name:"PC "+(Math.floor(Math.random()*900)+100),joined:false,screens:[]};ccDevPut(d);}return d;}
+function ccDevPut(d){try{localStorage.setItem(ccDevKey(),JSON.stringify(d));}catch(e){}}
+const ccSoyPrincipal=()=>!!(CC.room&&CC.dev&&CC.dev.joined&&(CC.room.state||{}).principal===CC.dev.id);
+const ccOnline=d=>Date.now()-Date.parse(d.last_seen)<90e3;
+async function ccInit(){if(SES.pantalla||SES.eph||!SES.tok||!modOn("centro_control"))return;CC.dev=ccDevGet();
+  try{CC.bc=new BroadcastChannel("pm-cc");}catch(e){}
+  await ccLoad();if(CC.dev.joined&&CC.room)ccLatidoStart();}
+async function ccLoad(){const org=SB.org.org_id;
+  let r=await SB.c.from("control_rooms").select("*").eq("org_id",org).order("created_at").limit(1);
+  if(r.error){CC.err=rpcErr(r.error);return;}
+  CC.room=(r.data||[])[0]||null;
+  if(!CC.room&&ccEsPlan()){const ins=await SB.c.from("control_rooms").insert({org_id:org,name:"Sala de control",state:{principal:null,foco:null,multi:true,pantallas:{}}}).select().single();if(!ins.error)CC.room=ins.data;}
+  if(!CC.room)return;CC.room.state=Object.assign({principal:null,foco:null,multi:true,pantallas:{}},CC.room.state||{});
+  const d=await SB.c.from("room_devices").select("*").eq("room_id",CC.room.id).order("created_at");CC.devs=d.error?[]:d.data;
+  const t=await SB.c.rpc("tv_lista",{p_room:CC.room.id});CC.tvs=t.error?[]:t.data||[];CC.err=d.error?rpcErr(d.error):t.error?rpcErr(t.error):null;
+  if(!CC.ch){try{CC.ch=SB.c.channel("cc-"+CC.room.id)
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"control_rooms",filter:"id=eq."+CC.room.id},p=>{CC.room.state=Object.assign({pantallas:{}},(p.new&&p.new.state)||{});if(S.ui.view==="tool"&&S.ui.tool==="centro")ccRender(true);})
+      .on("postgres_changes",{event:"*",schema:"public",table:"room_devices",filter:"room_id=eq."+CC.room.id},async()=>{const d2=await SB.c.from("room_devices").select("*").eq("room_id",CC.room.id).order("created_at");if(!d2.error)CC.devs=d2.data;if(S.ui.view==="tool"&&S.ui.tool==="centro")ccRender(true);})
+      .subscribe();}catch(e){}}
+  CC.loaded=true;}
+async function ccLatido(){if(!CC.room||!CC.dev||!CC.dev.joined)return;
+  const {error}=await SB.c.from("room_devices").upsert({id:CC.dev.id,org_id:SB.org.org_id,room_id:CC.room.id,name:nmS(CC.dev.name).slice(0,60)||"PC",kind:"pc",screens:CC.dev.screens||[],last_seen:new Date().toISOString()});
+  if(error){$("ccMsg").textContent="No se pudo registrar este equipo en la sala: "+rpcErr(error);}}
+function ccLatidoStart(){clearInterval(CC.hb);ccLatido();CC.hb=setInterval(ccLatido,30e3);}
+async function ccGuardarEstado(st,msg){if(!CC.room)return;CC.room.state=st;
+  try{CC.bc&&CC.bc.postMessage({sala:CC.room.id,state:st});}catch(e){}
+  const {error}=await SB.c.from("control_rooms").update({state:st}).eq("id",CC.room.id);
+  $("ccMsg").textContent=error?"No se pudo guardar: "+rpcErr(error):(msg||"Guardado.");return !error;}
+let ccFocoT=null;
+function ccFoco(id){if(SES.pantalla||!ccSoyPrincipal())return;clearTimeout(ccFocoT);ccFocoT=setTimeout(()=>{const st=Object.assign({},CC.room.state);if(st.foco===id)return;st.foco=id;ccGuardarEstado(st,"");},800);}
+async function ccDetectar(){const d=CC.dev;
+  if("getScreenDetails" in window){try{const sd=await window.getScreenDetails();
+      d.screens=sd.screens.map((x,i)=>({i,label:x.label||("Pantalla "+(i+1)),w:x.width,h:x.height,principal:!!x.isPrimary,interna:!!x.isInternal,left:x.availLeft,top:x.availTop,aw:x.availWidth,ah:x.availHeight}));
+      sd.addEventListener("screenschange",()=>{ccDetectar();});
+      ccDevPut(d);ccLatido();$("ccMsg").textContent=`Se detectaron ${d.screens.length} pantalla(s).`;}
+    catch(e){$("ccMsg").textContent="El navegador no dio permiso para ver las pantallas. Permitilo en el candado de la barra de direcciones (Administración de ventanas) y volvé a probar.";}}
+  else{d.screens=[{i:0,label:"Ventana 1",w:screen.width,h:screen.height},{i:1,label:"Ventana 2"}];ccDevPut(d);ccLatido();
+    $("ccMsg").textContent="Este navegador no permite detectar pantallas (usá Chrome o Edge). Igual podés abrir ventanas y moverlas a mano.";}
+  ccRender();}
+function ccAbrir(i){const s=(CC.dev.screens||[])[i];const key=CC.dev.id+":"+i;
+  const url=location.pathname+"?pantalla="+encodeURIComponent(key)+"&sala="+CC.room.id;
+  const ft=s&&s.aw?`popup,left=${s.left},top=${s.top},width=${s.aw},height=${s.ah}`:"popup,width=1280,height=800";
+  const w=window.open(url,"pm-pantalla-"+i,ft);if(!w)$("ccMsg").textContent="El navegador bloqueó la ventana: permití ventanas emergentes para este sitio.";}
+async function ccVincularTV(){const c=$("ccTvCod").value.replace(/\D/g,""),n=$("ccTvNom").value.trim()||"TV";if(c.length!==6){$("ccMsg").textContent="El código tiene 6 números.";return;}
+  const {data,error}=await SB.c.rpc("tv_vincular",{p_codigo:c,p_room:CC.room.id,p_nombre:n});$("ccMsg").textContent=error?"No se pudo: "+rpcErr(error):data.msg+" Ahora elegí qué muestra, abajo.";
+  if(!error){$("ccTvCod").value="";await ccLoad();ccRender();}}
+async function ccTransmitir(){if(!("PresentationRequest" in window)){$("ccMsg").textContent="Este navegador no puede transmitir desde la app. En Chrome: abrí una pantalla y usá el menú ⋮ → Transmitir… → Transmitir pestaña.";return;}
+  const s=await SB.c.rpc("tv_solicitar");if(s.error){$("ccMsg").textContent="No se pudo: "+rpcErr(s.error);return;}
+  const v=await SB.c.rpc("tv_vincular",{p_codigo:s.data.codigo,p_room:CC.room.id,p_nombre:"Chromecast"});if(v.error){$("ccMsg").textContent="No se pudo: "+rpcErr(v.error);return;}
+  const url=location.origin+(PMC.servidor?"/login.html?tv":location.pathname+"?tv")+"#s="+s.data.secreto;
+  try{const req=new PresentationRequest([url]);await req.start();$("ccMsg").textContent="Transmitiendo. Configurá abajo qué muestra «Chromecast».";}
+  catch(e){$("ccMsg").textContent="No se inició la transmisión ("+(e.name==="NotAllowedError"?"cancelada":e.message)+"). La TV quedó vinculada: también podés usar Chrome → ⋮ → Transmitir… con una pantalla abierta.";}
+  await ccLoad();ccRender();}
+function ccPantallas(){const L=[];const st=CC.room.state||{};
+  (CC.devs||[]).forEach(d=>(d.screens&&d.screens.length?d.screens:[{i:0,label:"Ventana 1"}]).forEach(s=>L.push({key:d.id+":"+s.i,titulo:`${d.name} · ${s.label}${s.w?` (${s.w}×${s.h})`:""}`,dev:d,i:s.i,online:ccOnline(d)})));
+  (CC.tvs||[]).forEach(t=>L.push({key:"tv:"+t.id,titulo:`TV · ${t.nombre} (vence ${hhmm(Date.parse(t.vence))} del ${dayName(Date.parse(t.vence))})`,tv:t,online:true}));
+  return L.map(x=>Object.assign(x,{cfg:Object.assign({},PCFG_DEF,(st.pantallas||{})[x.key]||{})}));}
+function ccCard(x,edit){const c=x.cfg,dis=edit?"":" disabled",ops=S.ops.filter(o=>o.status==="activa"||o.status==="planificada");
+  const grupos={};panelCat().forEach(p=>(grupos[p[2]]=grupos[p[2]]||[]).push(p));
+  return `<div class="cccard" data-pk="${esc(x.key)}"><div style="display:flex;gap:8px;align-items:center"><span class="dot${x.online?" on":""}" title="${x.online?"En línea":"Sin conexión"}"></span><b>${esc(x.titulo)}</b></div>
+  <div class="grid2"><label class="lbl">Nombre de la pantalla<input data-pf="nombre" value="${esc(c.nombre)}" maxlength="40"${dis}></label>
+    <label class="lbl">Contenido<select data-pf="op"${dis}><option value="foco"${c.op==="foco"?" selected":""}>La operación abierta en el equipo principal</option>
+      ${ops.map(o=>`<option value="${o.id}"${c.op===o.id?" selected":""}>${esc(o.name)}</option>`).join("")}<option value="consulta"${c.op==="consulta"?" selected":""}>Consulta rápida de un lugar</option></select></label>
+    <label class="lbl"${c.op==="consulta"?"":" hidden"} data-plug>Lugar<select data-pf="lugar"${dis}>${S.fav.map(p=>`<option value="${p.id}"${c.lugar===p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label class="lbl">Mosaico<select data-pf="mosaico"${dis}>${[1,2,4,6].map(n=>`<option value="${n}"${+c.mosaico===n?" selected":""}>${n} panel${n>1?"es":""} a la vez</option>`).join("")}</select></label>
+    <label class="lbl">Rotación<select data-pf="rot"${dis}>${[[0,"Sin rotación"],[15,"Cada 15 s"],[30,"Cada 30 s"],[60,"Cada minuto"],[120,"Cada 2 minutos"]].map(([v,t])=>`<option value="${v}"${+c.rot===v?" selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="lbl">Tamaño de letra<select data-pf="letra"${dis}>${[80,100,125,150,175,200].map(v=>`<option value="${v}"${+c.letra===v?" selected":""}>${v} %</option>`).join("")}</select></label></div>
+  ${Object.keys(grupos).map(g=>`<div class="fg"><span class="lbl">${g}</span>${grupos[g].map(p=>`<label class="chk"><input type="checkbox" data-pp="${p[0]}"${(c.paneles||[]).includes(p[0])?" checked":""}${dis}> ${esc(p[1])}</label>`).join("")}</div>`).join("")}
+  <p class="note" style="margin:0">Si hay más paneles tildados que lugares en el mosaico, se muestran por grupos según la rotación (sin rotación, solo el primer grupo).</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${edit?'<button type="button" class="small" data-pg="1">Guardar</button>':""}${x.dev&&CC.dev&&x.dev.id===CC.dev.id?`<button type="button" class="ghost small" data-pab="${x.i}">Abrir en esta PC</button>`:""}${x.tv&&ccEsPlan()?`<button type="button" class="ghost small" data-tvq="${x.tv.id}">Desvincular TV</button>`:""}</div></div>`;}
+async function ccRender(soloLista){const eq=$("ccEq"),sa=$("ccSala"),pa=$("ccPant");
+  if(!modOn("centro_control")){eq.innerHTML='<span class="muted">El plan de tu empresa no incluye el centro de control.</span>';sa.hidden=pa.hidden=true;return;}
+  if(!SES.tok){eq.innerHTML='<span class="muted">Iniciá sesión para usar el centro de control.</span>';sa.hidden=pa.hidden=true;return;}
+  if(SES.eph){eq.innerHTML='<span class="muted">En modo solo lectura o demo el centro de control no está disponible.</span>';sa.hidden=pa.hidden=true;return;}
+  if(!CC.loaded&&!soloLista){eq.innerHTML='<span class="muted">Cargando…</span>';CC.dev=CC.dev||ccDevGet();await ccLoad();}
+  if(!CC.room){eq.innerHTML=`<span class="muted">${CC.err?esc(CC.err):"Todavía no hay sala de control: la crea un titular, administrador o planificador al entrar acá."}</span>`;sa.hidden=pa.hidden=true;return;}
+  const st=CC.room.state,d=CC.dev,soyP=ccSoyPrincipal(),pr=(CC.devs||[]).find(x=>x.id===st.principal);
+  const multiOk=st.multi!==false||soyP||!st.principal;
+  eq.innerHTML=`<h3 style="margin:0">Este equipo</h3>
+    <div class="grid2"><label class="lbl">Nombre de este equipo<input id="ccName" value="${esc(d.name)}" maxlength="60"></label>
+      <div style="align-self:end"><label class="chk"><input type="checkbox" id="ccJoin"${d.joined?" checked":""}${multiOk?"":" disabled"}> Unir este equipo a la sala de control</label></div></div>
+    ${multiOk?"":'<p class="note" style="margin:0">La sala no admite otras PC en este momento (lo decide el equipo principal).</p>'}
+    ${d.joined?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="ghost small" id="ccDet">Detectar pantallas</button>
+      <span class="muted">${(d.screens||[]).length?(d.screens||[]).map((s,i)=>`${esc(s.label)}${s.principal?" (principal)":""}`).join(" · "):"Sin pantallas detectadas: tocá «Detectar pantallas» (Chrome o Edge)."}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${(d.screens||[]).map((s,i)=>`<button type="button" class="small" data-pab="${i}">Abrir pantalla en ${esc(s.label)}</button>`).join("")}${(d.screens||[]).length>1?'<button type="button" class="ghost small" id="ccAbrirTodas">Abrir todas</button>':""}</div>
+      <p class="note" style="margin:0">Una TV conectada por HDMI aparece como una pantalla más. En la ventana que se abre, tocá «Pantalla completa» (o F11).</p>`:""}`;
+  sa.hidden=false;
+  sa.innerHTML=`<h3 style="margin:0">Sala: ${esc(CC.room.name)}</h3>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Equipo principal: <b>${pr?esc(pr.name):"ninguno"}</b>${pr&&!ccOnline(pr)?' <span class="muted">(sin conexión)</span>':""}</span>
+      ${d.joined&&!soyP&&ccEsPlan()?'<button type="button" class="ghost small" id="ccTomar">Hacer principal a este equipo</button>':""}
+      ${soyP?`<label class="chk"><input type="checkbox" id="ccMulti"${st.multi!==false?" checked":""}> Permitir que otras PC se unan a la sala</label>`:""}</div>
+    <div>${(CC.devs||[]).map(x=>`<div class="ccdev"><span class="dot${ccOnline(x)?" on":""}"></span><b>${esc(x.name)}</b>${x.id===st.principal?' <span class="badge go">Principal</span>':""}${x.id===(d&&d.id)?' <span class="muted">(este equipo)</span>':""}
+      <span class="muted">${(x.screens||[]).length} pantalla(s) · ${ccOnline(x)?"en línea":"visto "+dayName(Date.parse(x.last_seen))+" "+hhmm(Date.parse(x.last_seen))}</span>${ccEsPlan()&&x.id!==(d&&d.id)?` <button type="button" class="ghost small" data-dqt="${x.id}">Quitar</button>`:""}</div>`).join("")||'<p class="muted">Todavía no hay equipos en la sala.</p>'}</div>
+    <h3 style="margin:6px 0 0">TV por WiFi</h3>
+    <p class="note" style="margin:0">En el navegador de la TV abrí <b>${esc(location.origin+(PMC.servidor?"/login.html?tv":location.pathname+"?tv"))}</b>: aparece un código de 6 números. Escribilo acá. La TV queda vinculada 24 horas y solo puede ver.</p>
+    ${ccEsPlan()?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="lbl">Código de la TV<input id="ccTvCod" inputmode="numeric" maxlength="7" style="width:9em"></label><label class="lbl">Nombre<input id="ccTvNom" maxlength="40" placeholder="TV sala"></label><button type="button" class="small" id="ccTvGo">Vincular TV</button>
+      <button type="button" class="ghost small" id="ccCast">Transmitir a Chromecast / Google TV</button></div>`:'<p class="muted">Solo titulares, administradores y planificadores vinculan TVs.</p>'}`;
+  pa.hidden=false;const L=ccPantallas();
+  pa.innerHTML=`<h3 style="margin:0">Pantallas</h3>${soyP?"":'<p class="note" style="margin:0">Solo el equipo principal cambia lo que muestra cada pantalla.'+(ccEsPlan()&&d.joined?" Para editarlas, hacé principal a este equipo.":"")+"</p>"}
+    <div class="cccards">${L.map(x=>ccCard(x,soyP)).join("")||'<p class="muted">Uní equipos a la sala o vinculá una TV para configurar sus pantallas.</p>'}</div>`;}
+// eventos del centro de control
+$("secCC").addEventListener("change",async e=>{const t=e.target;
+  if(t.id==="ccJoin"){CC.dev.joined=t.checked;ccDevPut(CC.dev);if(t.checked){ccLatidoStart();if(!(CC.dev.screens||[]).length)await ccDetectar();}
+    else{clearInterval(CC.hb);await SB.c.from("room_devices").delete().eq("id",CC.dev.id);if(ccSoyPrincipal()){const st=Object.assign({},CC.room.state,{principal:null});await ccGuardarEstado(st,"");}}
+    await ccLoad();ccRender();return;}
+  if(t.id==="ccName"){CC.dev.name=nmS(t.value).slice(0,60)||"PC";ccDevPut(CC.dev);ccLatido();return;}
+  if(t.id==="ccMulti"){const st=Object.assign({},CC.room.state,{multi:t.checked});await ccGuardarEstado(st);return;}
+  if(t.dataset.pf==="op"){const card=t.closest("[data-pk]");card.querySelector("[data-plug]").hidden=t.value!=="consulta";}});
+$("secCC").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="ccDet"){ccDetectar();return;}
+  if(b.dataset.pab!=null){ccAbrir(+b.dataset.pab);return;}
+  if(b.id==="ccAbrirTodas"){(CC.dev.screens||[]).forEach((s,i)=>ccAbrir(i));return;}
+  if(b.id==="ccTomar"){const pr=(CC.devs||[]).find(x=>x.id===CC.room.state.principal);
+    if(pr&&ccOnline(pr)&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=`«${pr.name}» está en línea: tocá de nuevo para confirmar`;return;}
+    const st=Object.assign({},CC.room.state,{principal:CC.dev.id});if(await ccGuardarEstado(st,"Este equipo es ahora el principal."))ccRender(true);return;}
+  if(b.id==="ccTvGo"){ccVincularTV();return;}
+  if(b.id==="ccCast"){ccTransmitir();return;}
+  if(b.dataset.tvq){const r=await SB.c.rpc("tv_quitar",{p_id:b.dataset.tvq});$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):r.data.msg;await ccLoad();ccRender();return;}
+  if(b.dataset.dqt){const r=await SB.c.from("room_devices").delete().eq("id",b.dataset.dqt);$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):"Equipo quitado de la sala.";await ccLoad();ccRender();return;}
+  if(b.dataset.pg){const card=b.closest("[data-pk]"),k=card.dataset.pk,v=n=>card.querySelector(`[data-pf="${n}"]`).value;
+    const cfg={nombre:nmS(v("nombre")).slice(0,40),op:v("op"),lugar:v("lugar")||"",mosaico:+v("mosaico"),rot:+v("rot"),letra:+v("letra"),paneles:[...card.querySelectorAll("[data-pp]")].filter(x=>x.checked).map(x=>x.dataset.pp)};
+    const st=Object.assign({},CC.room.state);st.pantallas=Object.assign({},st.pantallas||{},{[k]:cfg});await ccGuardarEstado(st,"Pantalla guardada: se actualiza en el momento.");return;}});
+
+if(HOST||TVQ)ccHostStart();else{renderAll();reload();initSession();}
 })();
 </script>
 </body>

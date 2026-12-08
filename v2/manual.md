@@ -157,6 +157,32 @@ Elegí qué secciones incluir y la meteorología a exportar. El Excel lleva una 
 ### Datos y configuración
 Exportar o importar toda la configuración en un archivo, y cerrar sesión. Con sesión, todo vive en la base de tu empresa.
 
+### Centro de control
+Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una TV por HDMI o una TV por WiFi. Hace falta el módulo «Centro de control» (plan Empresa). Funciona mejor en Chrome o Edge.
+
+**En cada PC:**
+1. Herramientas → Centro de control → «Unir este equipo a la sala de control». Poné un nombre al equipo, por ejemplo «PC puente».
+2. «Detectar pantallas»: el navegador pide permiso para ver las pantallas. Una TV conectada por HDMI aparece como una pantalla más.
+3. «Abrir pantalla en …» abre una ventana en esa pantalla. Adentro tocá «Pantalla completa» (o F11). «Abrir todas» abre una por pantalla.
+
+**Equipo principal:** solo el principal decide qué muestra cada pantalla de cada PC y de cada TV. «Hacer principal a este equipo» le pasa el rol (pueden hacerlo titulares, administradores y planificadores). El principal puede permitir o no que otras PC se unan. Si una pantalla muestra «La operación abierta en el equipo principal», cambia sola cuando el principal abre otra operación.
+
+**Configurar una pantalla** (en «Pantallas», solo desde el principal):
+- Contenido: la operación abierta en el principal, una operación fija o la consulta rápida de un lugar.
+- Paneles: se tildan de la lista. Operaciones activas; clima (veredicto, condiciones actuales, gráfico, pronóstico hora por hora, ventanas y mejor salida, fuentes, Windy, bajo el agua, cruce a criterio); navegación (carta con la ruta y el buque, seguimiento en vivo, bitácora prevista, planificación); flota (combustible en vivo, combustible por tramo, cámaras) y consulta rápida.
+- Mosaico: 1, 2, 4 o 6 paneles a la vez.
+- Rotación: si hay más paneles que lugares, los muestra por grupos cada 15 s, 30 s, 1 o 2 minutos.
+- Tamaño de letra: de 80 % a 200 %, para leer de lejos.
+Al tocar «Guardar», la pantalla se actualiza en el momento. Las pantallas solo muestran: no guardan cambios.
+
+**TV por WiFi:**
+- Cualquier TV con navegador: abrí en la TV la dirección que muestra el centro de control (termina en «?tv»). Aparece un código de 6 números; escribilo en «Vincular TV». La TV queda vinculada 24 horas, solo para ver, sin usuario. Después hay que vincularla de nuevo. «Desvincular TV» la corta antes.
+- Chromecast, Google TV o Android TV: «Transmitir a Chromecast / Google TV» elige la TV desde Chrome y la vincula sola. Otra forma: abrí una pantalla y usá el menú de Chrome ⋮ → Transmitir… → Transmitir pestaña.
+
+**Posición en vivo:** en el paso Seguimiento, el equipo de a bordo (tablet o celular con GPS) tilda «Compartir mi posición con la sala de control». Mientras el GPS esté activo y la operación abierta, manda posición, velocidad y rumbo cada 30 s; con Starlink a bordo alcanza. En tierra, la carta y el seguimiento de esa operación muestran el buque real, su estela y el desvío. Las posiciones se guardan 14 días.
+
+**Combustible en vivo** (paso Combustible y panel de pantalla): a bordo a la zarpada, consumido hasta ahora, a bordo ahora (estimado), estimado al arribo y el perfil de consumo del buque. Lo consumido se calcula con la posición de a bordo: horas navegando, remolcando (según el modo del tramo) y detenido, por el consumo del buque y el ajuste por sondajes. Si todavía no llegan posiciones, se calcula con la planilla y la hora.
+
 ### Seguridad
 Solo para el administrador de la plataforma. Muestra el estado del servidor que informa el monitor de ciberseguridad (disco, memoria, certificado, actualizaciones, IPs bloqueadas, integridad de los archivos) y los incidentes, con su gravedad, el análisis de la IA y lo que el monitor ya hizo solo, por ejemplo bloquear una IP. Cada incidente se marca como resuelto o como falsa alarma. En «Respuesta a incidentes» se pueden cerrar las sesiones de un usuario o bloquearlo. Si una cuenta parece robada: cerrale las sesiones o bloqueala, y después ponele una contraseña inicial nueva y reiniciale el segundo factor desde Cuenta y usuarios.
 

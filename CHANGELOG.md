@@ -29,6 +29,15 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.4] · 2026-12-08
+### Corregido
+- Pantallas y TV con rotación: al pasar de un grupo de paneles a otro se volvían a cargar todos desde cero, así que el gráfico, la batimetría y el pronóstico no llegaban a verse antes de la siguiente rotación. Ahora cada panel se carga una sola vez y queda listo en segundo plano.
+- La rotación espera a que el grupo siguiente termine de cargar (como máximo 90 segundos) antes de mostrarlo.
+- Al cambiar la configuración de una pantalla solo se recargan los paneles que cambiaron.
+- Los paneles de una misma pantalla comparten una sola descarga del pronóstico y de la batimetría, en lugar de bajar cada uno lo mismo. Además ya no bajan el pronóstico del lugar de consulta al arrancar.
+- La TV revisa la configuración cada 15 segundos (antes, 30).
+- Bitácora prevista: error al calcular una ruta sin tramos todavía.
+
 ## [2.6.3] · 2026-12-08
 ### Corregido
 - Centro de control: si la PC ya tenía una operación abierta al pasar a ser principal, las pantallas con «La operación abierta en el equipo principal» quedaban sin operación hasta abrir otra. Ahora la operación abierta pasa a las pantallas en el momento y también al volver a entrar a la app.

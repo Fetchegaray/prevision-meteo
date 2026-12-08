@@ -173,9 +173,10 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 - Contenido: la operación abierta en el principal, una operación fija o la consulta rápida de un lugar.
 - Paneles: se tildan de la lista. Operaciones activas; clima (veredicto, condiciones actuales, gráfico, pronóstico hora por hora, ventanas y mejor salida, fuentes, Windy, bajo el agua, cruce a criterio); navegación (carta con la ruta y el buque, seguimiento en vivo, bitácora prevista, planificación); flota (combustible en vivo, combustible por tramo, cámaras) y consulta rápida.
 - Mosaico: 1, 2, 4 o 6 paneles a la vez.
-- Rotación: si hay más paneles que lugares, los muestra por grupos cada 15 s, 30 s, 1 o 2 minutos.
+- Rotación: si hay más paneles que lugares, los muestra por grupos cada 15 s, 30 s, 1 o 2 minutos. Todos los paneles se cargan al abrir la pantalla y la rotación espera a que el grupo siguiente esté listo, así que la primera vuelta puede tardar un poco más.
+- En TV con poca memoria conviene usar 1 o 2 paneles a la vez.
 - Tamaño de letra: de 80 % a 200 %, para leer de lejos.
-Al tocar «Guardar», la pantalla se actualiza en el momento. Las pantallas solo muestran: no guardan cambios.
+Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Las pantallas solo muestran: no guardan cambios.
 
 **TV por WiFi:**
 - Cualquier TV con navegador: abrí en la TV la dirección que muestra el centro de control (termina en «?tv»). Aparece un código de 6 números; escribilo en «Vincular TV». La TV queda vinculada 24 horas, solo para ver, sin usuario. Después hay que vincularla de nuevo. «Desvincular TV» la corta antes.

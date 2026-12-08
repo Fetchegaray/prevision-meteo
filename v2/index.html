@@ -276,6 +276,7 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
 #hGrid{flex:1;display:grid;gap:6px;padding:6px;min-height:0}
 .hcell{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);min-height:0}
 .hcell iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hcell.hoff{visibility:hidden;pointer-events:none}
 .hcell .hcap{position:absolute;right:6px;bottom:6px;z-index:2;font:600 .72rem var(--f-body);background:rgba(15,34,48,.72);color:#fff;padding:2px 8px;border-radius:10px;pointer-events:none}
 .tvpair{display:grid;place-items:center;height:100%;text-align:center;gap:16px;padding:24px}
 .tvpair .code{font:700 min(18vw,9rem) var(--f-mono);letter-spacing:.12em}
@@ -1341,9 +1342,19 @@ function gridPick(tbl,locs,vars,ok){const c=tbl.columnNames,ti=c.indexOf("time")
   const list=Object.values(cells).filter(cl=>ok?cl.v[0].some(v=>v!=null&&!isNaN(v)):true);
   return locs.map(l=>{let best=null,bd=1e9;list.forEach(cl=>{const d=distNm(l,{lat:cl.lat,lon:cl.lon>180?cl.lon-360:cl.lon});if(d<bd){bd=d;best=cl;}});return best&&bd<120?best:null;});}
 // ---- descarga ----
+// Los paneles de una pantalla (cada uno en su marco) comparten la descarga: el primero la hace y los demás usan el resultado.
+const TOPW=(()=>{try{return window.top!==window&&window.top.location.origin===location.origin?window.top:null;}catch(e){return null;}})();
+const topShare=(nombre,key,ttl,fn)=>{if(!TOPW)return fn();let sh;try{sh=TOPW["__pm_"+nombre]=TOPW["__pm_"+nombre]||{};}catch(e){return fn();}
+  const cl=v=>{try{return typeof structuredClone==="function"?structuredClone(v):JSON.parse(JSON.stringify(v));}catch(e){return null;}};
+  const e=sh[key];if(e&&Date.now()-e.at<ttl)return e.p.then(v=>cl(v)||fn());
+  const p=fn();sh[key]={at:Date.now(),p};p.catch(()=>{if(sh[key]&&sh[key].p===p)delete sh[key];});return p;};
 async function fetchAll(locs){
-  const fd=daysNeeded(),la=locs.map(l=>l.lat.toFixed(4)).join(","),lo=locs.map(l=>l.lon.toFixed(4)).join(",");
+  // en una pantalla con varios paneles se pide siempre el máximo de días, para que todos usen la misma descarga
+  const fd=TOPW&&KIO?16:daysNeeded(),la=locs.map(l=>l.lat.toFixed(4)).join(","),lo=locs.map(l=>l.lon.toFixed(4)).join(",");
   const key=la+"|"+lo+"|"+fd;const mc=memCache[key];if(mc&&Date.now()-mc.at<20*60e3){srcState=mc.src;return mc.raw;}
+  if(TOPW){try{const v=await topShare("fc",key,15*60e3,()=>fetchAllNet(locs,fd,key).then(raw=>({raw,src:srcState})));srcState=v.src;memCache[key]={at:Date.now(),raw:v.raw,src:v.src};return v.raw;}catch(e){throw e;}}
+  return fetchAllNet(locs,fd,key);}
+async function fetchAllNet(locs,fd,key){const la=locs.map(l=>l.lat.toFixed(4)).join(","),lo=locs.map(l=>l.lon.toFixed(4)).join(",");
   const t0=nowHour()-72*36e5,t0iso=new Date(t0).toISOString().slice(0,19)+"Z";
   const base=`latitude=${la}&longitude=${lo}&timezone=GMT&past_days=3&forecast_days=${fd}`;
   const W="https://api.open-meteo.com/v1/forecast?",M="https://marine-api.open-meteo.com/v1/marine?";
@@ -1500,7 +1511,8 @@ const ISO=[5,10,20,50,100,200,500,1000,2000];
 const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const BATHRGB=BATH.map(b=>hex2rgb(b[1]));
 const bathGroup=L.layerGroup();let bathOv=null,bathGrid=null,bathReq=0,bathOn=false;
-async function fetchBath(b){
+async function fetchBath(b){const k=[b.s,b.n,b.w,b.e].map(v=>v.toFixed(2)).join(",");return topShare("bath",k,30*60e3,()=>fetchBathNet(b));}
+async function fetchBathNet(b){
   const span=Math.max(b.n-b.s,b.e-b.w);
   const {r,src}=await bathQuery((sr,rev)=>{const st=Math.max(1,Math.ceil(span/sr.res/230)),a=(rev?b.n:b.s).toFixed(4),c=(rev?b.s:b.n).toFixed(4);
     return `${sr.v}[(${a}):${st}:(${c})][(${b.w.toFixed(4)}):${st}:(${b.e.toFixed(4)})]`;});
@@ -1761,7 +1773,7 @@ async function reload(){
       if(c&&c.key.startsWith(la+"|"+lo+"|")&&Date.now()-c.at<36*36e5){srcState=c.src||{};D=build(c.raw,locs);D.at=c.at;D.fd=c.raw._fd;D.mode=S.mode;used=true;}}catch(_){}}
     else used=true;
     if(used&&D){D.stale=w2.t;render();}
-    else{$("verdict").className="verdict stop";$("verdict").innerHTML=`<b>Sin datos</b><span>${esc(w2.t)}</span>`;}
+    else{$("verdict").className="verdict stop";$("verdict").innerHTML=`<b>Sin datos</b><span>${esc(w2.t)}</span>`;kioListo();}
     $("errs").textContent="No se pudo actualizar: "+w2.t+" (detalle: "+e.message+")";}
   finally{if(my===reqId){loading=false;$("refresh").disabled=false;$("refresh").textContent="Actualizar ahora";schedule();if(retry){clearTimeout(nextTimer);nextAt=new Date(Date.now()+retry);$("nextAt").textContent=hhmm(nextAt.getTime());nextTimer=setTimeout(reload,retry);}}}
 }
@@ -1784,7 +1796,7 @@ function renderSrc(){
   if(!D||!D.stale)$("errs").textContent=badS.length?`Servicios sin respuesta en esta actualización: ${badS.map(x=>x.name+" ("+why((srcState[x.k]||{}).msg).t+")").join(" · ")}. El pronóstico se pondera con los que respondieron.`:"";
 }
 function render(){
-  if(!D)return;
+  if(!D)return;if(KIO)setTimeout(kioListo,1200);
   if(!loading&&!D.stale&&D.fd&&daysNeeded()>D.fd){reload();return;}
   $("updAt").textContent=new Date(D.at).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
   $("staleWarn").hidden=!D.stale;if(D.stale)$("staleTxt").textContent=`Mostrando los datos de las ${hhmm(D.at)} del ${dayName(D.at)}. ${D.stale}`;
@@ -1889,7 +1901,7 @@ function depScore(rows){if(rows.some(r=>r.na))return null;const L0=P();const s=M
   const sev=Math.max(...rows.map(r=>Math.max((r.wind||0)/L0.wind,(r.gust||0)/L0.gust,(r.hs||0)/L0.wave)));return {s:night&&s<2?2:s,sev,night:night&&s<2};}
 // ---------- Travesía desde una zarpada ----------
 function voyageRows(dep,H){
-  const {legs,stops,tt,tEnd}=legsInfo();if(tt==null||!D)return null;const smp=D.L.map(x=>x.loc);const hours=Math.ceil(Math.max(tEnd,H||0));const rows=[];const w=S.route.wps;
+  const {legs,stops,tt,tEnd}=legsInfo();if(tt==null||!D||!legs.length)return null;const smp=D.L.map(x=>x.loc);const hours=Math.ceil(Math.max(tEnd,H||0));const rows=[];const w=S.route.wps;
   for(let h=0;h<=hours;h++){const t=dep+h*36e5;let pos,dist,course,dest=false,stop=null,mode=null;
     const sp=stops.find(x=>h>=x.h0&&h<x.h1);
     if(sp){pos=w[sp.i];dist=sp.s;course=null;stop=sp.type;dest=!!sp.final;}
@@ -2427,7 +2439,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.6.3",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.6.4",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -2592,7 +2604,7 @@ async function sbStart(){
   try{localStorage.removeItem(KEY);localStorage.removeItem(CACHE_KEY);}catch(e){}
   SES.tok=true;$("login").hidden=true;$("auOutTop").hidden=false;$("auOutTop").textContent="Salir";
   if(SES.eph)syncStatus(SES.demo?"Demo: no se guarda nada":"Solo lectura: no se guarda nada","warn");else syncStatus(SES.dirty?"Guardando…":"Conectado","go");
-  renderAll();applyView();reload();wgStart();if(SES.dirty)syncNow();
+  renderAll();applyView();if(!KIO)reload();wgStart();if(SES.dirty)syncNow();
   if(KIO)kioApply();else{ccInit();esqCheck();}
 }
 async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termine de guardar…","warn");await syncNow();if(SES.dirty)return;}
@@ -3791,7 +3803,8 @@ function panelCat(){return [
 const panelInfo=k=>panelCat().find(x=>x[0]===k)||null;
 
 // ---- una pantalla muestra un solo panel (cada celda del mosaico es una de estas) ----
-function kioMsg(t){let d=document.getElementById("kioMsg");if(!d){d=document.createElement("div");d.id="kioMsg";d.className="kiomsg";document.body.appendChild(d);}d.textContent=t;}
+function kioListo(){if(!KIO||KIO.ok||window.parent===window)return;KIO.ok=true;try{parent.postMessage({pm:"listo"},location.origin);}catch(e){}}
+function kioMsg(t){let d=document.getElementById("kioMsg");if(!d){d=document.createElement("div");d.id="kioMsg";d.className="kiomsg";document.body.appendChild(d);}d.textContent=t;kioListo();}
 function kioOnly(){if(!KIO||!KIO.solo)return;document.querySelectorAll(".khide").forEach(e=>e.classList.remove("khide"));
   const keep=new Set();KIO.solo.forEach(id=>{let e=$(id);while(e&&e!==document.body){keep.add(e);e=e.parentElement;}});
   keep.forEach(e=>{if(KIO.solo.includes(e.id))return;[...e.children].forEach(c=>{if(!keep.has(c))c.classList.add("khide");});});
@@ -3804,6 +3817,7 @@ function kioApply(){const P=panelInfo(KIO.p);if(!P){kioMsg("Panel desconocido.")
   else{const o=S.ops.find(y=>y.id===KIO.op);if(!o){kioMsg(KIO.op?"La operación de esta pantalla no está disponible (¿se cerró?).":"Elegí una operación para esta pantalla en el centro de control.");return;}
     if(!opPoint(o)&&def.ruta)def=def.ruta;const [,step,mt]=def.v.split(":");KIO.solo=def.solo;if(mt)S.ui.mt=mt;openOp(o.id,step);}
   kioOnly();setTimeout(()=>{try{map.invalidateSize();if(def.v!=="inicio")drawMap(true);}catch(e){}window.dispatchEvent(new Event("resize"));},500);
+  if(!/^(op:ventana|consulta)/.test(def.v))setTimeout(kioListo,2500);
   setTimeout(()=>{if(!KIO.solo.some(id=>{const e=$(id);return e&&e.offsetParent!==null;}))kioMsg("Este panel no se aplica a esta operación (por ejemplo, la operación es de un punto o no tiene ruta).");},6000);}
 // ---- TV: datos de la sala con el código vinculado (sin usuario, solo lectura) ----
 let TVSEC=null;try{TVSEC=localStorage.getItem("pm-tv-secreto");}catch(e){}
@@ -3838,18 +3852,31 @@ function hostRender(){const st=CCH.state||{},key=CCH.key||"",cfg=Object.assign({
   const sig=JSON.stringify([cfg,op]);if(sig===CCH.sig)return;CCH.sig=sig;
   $("hName").textContent=cfg.nombre||(CCH.tv?CCH.tv.nombre:"Pantalla");
   $("hInfo").textContent=cfg.op==="consulta"?"Consulta rápida":op?(CCH.opName[op]||"Operación"):cfg.op==="foco"?"Sin operación en foco en el equipo principal":"";
-  clearInterval(CCH.rotT);const n=[1,2,4,6].includes(+cfg.mosaico)?+cfg.mosaico:4;
-  const g=$("hGrid");g.innerHTML="";CCH.frames={};
-  if(!pan.length){hostMsg("Esta pantalla no tiene paneles elegidos. Configurala en la app: Herramientas → Centro de control.");return;}
-  if(cfg.op==="foco"&&!op){hostMsg(st.principal?"El equipo principal no tiene ninguna operación abierta. Abrí una operación en la PC principal o elegí una operación fija para esta pantalla en Herramientas → Centro de control.":"La sala no tiene equipo principal. En la app: Herramientas → Centro de control → «Unir y hacer principal a este equipo».");return;}
+  clearTimeout(CCH.rotT);const n=[1,2,4,6].includes(+cfg.mosaico)?+cfg.mosaico:4;
+  const g=$("hGrid");
+  if(!pan.length){CCH.frames={};hostMsg("Esta pantalla no tiene paneles elegidos. Configurala en la app: Herramientas → Centro de control.");return;}
+  if(cfg.op==="foco"&&!op){CCH.frames={};hostMsg(st.principal?"El equipo principal no tiene ninguna operación abierta. Abrí una operación en la PC principal o elegí una operación fija para esta pantalla en Herramientas → Centro de control.":"La sala no tiene equipo principal. En la app: Herramientas → Centro de control → «Unir y hacer principal a este equipo».");return;}
   const cols=n===1?1:n===2?2:n===4?2:3,rows=n<=2?1:2;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
-  const grupos=[];for(let i=0;i<pan.length;i+=n)grupos.push(pan.slice(i,i+n));
   const src=k=>`${location.pathname}?k=1&p=${encodeURIComponent(k)}&op=${encodeURIComponent(op)}&lugar=${encodeURIComponent(cfg.lugar||"")}&z=${+cfg.letra||100}${CCH.tv?"&tv=1":""}`;
-  const mostrar=gi=>{CCH.grupo=gi;g.innerHTML="";grupos[gi].forEach(k=>{let c=CCH.frames[k];
-      if(!c){c=document.createElement("div");c.className="hcell";c.innerHTML=`<iframe title="${esc(panelInfo(k)[1])}" src="${esc(src(k))}"></iframe><span class="hcap">${esc(panelInfo(k)[1])}</span>`;CCH.frames[k]=c;}
-      g.appendChild(c);});};
-  mostrar(0);
-  if(grupos.length>1&&+cfg.rot>0)CCH.rotT=setInterval(()=>mostrar((CCH.grupo+1)%grupos.length),Math.max(10,+cfg.rot)*1000);}
+  // Los marcos que no cambian se conservan (no se recargan); los que sobran se quitan.
+  const viejos=CCH.frames||{},nuevos={};
+  if(g.querySelector(".tvpair"))g.innerHTML="";
+  pan.forEach((k,i)=>{const u=src(k);let c=viejos[u];
+    if(!c){c=document.createElement("div");c.className="hcell";c.dataset.listo="";c.innerHTML=`<iframe title="${esc(panelInfo(k)[1])}" src="${esc(u)}"></iframe><span class="hcap">${esc(panelInfo(k)[1])}</span>`;}
+    c.dataset.grupo=String(Math.floor(i/n));const sl=i%n;c.style.gridRow=String(Math.floor(sl/cols)+1);c.style.gridColumn=String(sl%cols+1);
+    nuevos[u]=c;if(c.parentNode!==g)g.appendChild(c);});
+  Object.keys(viejos).forEach(u=>{if(!nuevos[u])viejos[u].remove();});CCH.frames=nuevos;
+  const nG=Math.ceil(pan.length/n);
+  const mostrar=gi=>{CCH.grupo=gi;Object.values(CCH.frames).forEach(c=>c.classList.toggle("hoff",c.dataset.grupo!==String(gi)));};
+  mostrar(CCH.grupo<nG?CCH.grupo:0);
+  if(nG>1&&+cfg.rot>0){const paso=Math.max(10,+cfg.rot)*1000;
+    // Pasa al grupo siguiente cuando sus paneles terminaron de cargar (como máximo espera 90 s).
+    const sig=t0=>{const gi=(CCH.grupo+1)%nG,cs=Object.values(CCH.frames).filter(c=>c.dataset.grupo===String(gi));
+      if(cs.every(c=>c.dataset.listo)||Date.now()-t0>90e3){mostrar(gi);CCH.rotT=setTimeout(()=>sig(Date.now()),paso);}
+      else CCH.rotT=setTimeout(()=>sig(t0),2000);};
+    CCH.rotT=setTimeout(()=>sig(Date.now()),paso);}}
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.pm!=="listo")return;
+  Object.values(CCH.frames||{}).forEach(c=>{const f=c.querySelector("iframe");if(f&&f.contentWindow===e.source)c.dataset.listo="1";});});
 async function hostOpNames(){if(!SES.tok&&!CCH.tv)return;try{if(CCH.tv)return;const {data}=await SB.c.from("operations").select("id,name").in("status",["planificada","activa"]);(data||[]).forEach(o=>CCH.opName[o.id]=o.name);}catch(e){}}
 async function ccHostStart(){hostBuild();CCH.key=HOST?HOST.key:"";
   if(TVQ){await tvEntrar();return;}
@@ -3876,7 +3903,7 @@ async function HOST_TV(est){CCH.key="tv:"+est.id;
   const carga=async()=>{const {data,error}=await SB.c.rpc("tv_datos",{p_secreto:TVSEC});
     if(error||!data){try{localStorage.removeItem("pm-tv-secreto");}catch(e){}location.reload();return;}
     (data.tablas.operations||[]).forEach(o=>CCH.opName[o.id]=o.name);CCH.state=(data.sala&&data.sala.state)||{};hostRender();};
-  await carga();setInterval(carga,30e3);
+  await carga();setInterval(carga,15e3);
   setTimeout(()=>location.reload(),Math.max(60e3,Date.parse(est.vence)-Date.now()+5e3));}
 
 // ======================= Herramientas → Centro de control =======================
@@ -4022,7 +4049,7 @@ async function novLoad(){if(novOk)return;try{const r=await fetch(PMC.servidor?"C
   $("novBody").innerHTML=`<p class="muted">Versión instalada: <b>${APP_VERSION}</b></p>`+mdRender((await r.text()).replace(/^\|(.+)\|$/gm,(m,x)=>{const c=x.split("|").map(y=>y.trim());if(/^-+$/.test(c[0])||c[0]==="SQL"||c[0]==="Versión")return "";return `- **${c[0]}**: ${c.slice(1).join(" · ")}`;}));novOk=true;}
   catch(e){$("novBody").innerHTML='<p class="muted">No se pudo cargar el registro de cambios.</p>';}}
 
-if(HOST||TVQ)ccHostStart();else{renderAll();reload();initSession();}
+if(HOST||TVQ)ccHostStart();else{renderAll();if(!KIO)reload();initSession();}
 })();
 </script>
 </body>

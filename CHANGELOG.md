@@ -29,6 +29,11 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.3] · 2026-12-08
+### Corregido
+- Centro de control: si la PC ya tenía una operación abierta al pasar a ser principal, las pantallas con «La operación abierta en el equipo principal» quedaban sin operación hasta abrir otra. Ahora la operación abierta pasa a las pantallas en el momento y también al volver a entrar a la app.
+- La TV y las ventanas de pantalla explican qué falta cuando no hay operación para mostrar (no hay equipo principal o no tiene ninguna operación abierta), en lugar de mostrar paneles vacíos.
+
 ## [2.6.2] · 2026-12-08
 ### Corregido
 - Centro de control: con una TV recién vinculada y la PC sin unir a la sala, todas las opciones de las pantallas quedaban grises sin indicar cómo habilitarlas. Ahora, si no sos el equipo principal, aparece un aviso con el botón «Unir y hacer principal a este equipo», que resuelve las dos cosas con un toque.

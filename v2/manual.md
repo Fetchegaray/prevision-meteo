@@ -165,7 +165,7 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 2. «Detectar pantallas»: el navegador pide permiso para ver las pantallas. Una TV conectada por HDMI aparece como una pantalla más.
 3. «Abrir pantalla en …» abre una ventana en esa pantalla. Adentro tocá «Pantalla completa» (o F11). «Abrir todas» abre una por pantalla.
 
-**Equipo principal:** solo el principal decide qué muestra cada pantalla de cada PC y de cada TV. «Hacer principal a este equipo» le pasa el rol (pueden hacerlo titulares, administradores y planificadores). El principal puede permitir o no que otras PC se unan. Si una pantalla muestra «La operación abierta en el equipo principal», cambia sola cuando el principal abre otra operación.
+**Equipo principal:** solo el principal decide qué muestra cada pantalla de cada PC y de cada TV. «Hacer principal a este equipo» le pasa el rol (pueden hacerlo titulares, administradores y planificadores). El principal puede permitir o no que otras PC se unan. Si una pantalla muestra «La operación abierta en el equipo principal», cambia sola cuando el principal abre otra operación. Si el principal no tiene ninguna operación abierta, la pantalla lo avisa: abrí una en la PC principal o elegí una operación fija para esa pantalla.
 
 **Si las opciones de las pantallas aparecen en gris:** este equipo no es el principal. Tocá «Unir y hacer principal a este equipo» en el aviso de «Pantallas» (o «Hacer principal a este equipo» si ya está unido) y se habilitan.
 

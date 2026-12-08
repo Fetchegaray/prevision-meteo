@@ -7,7 +7,7 @@ Cada versión indica qué cambió en la **app**, en la **base de datos** (archiv
 - **MENOR:** funciones nuevas.
 - **CORRECCIÓN:** arreglos y ajustes chicos.
 
-Cada versión tiene su etiqueta en GitHub (`v2.6.1`, etc.).
+El commit de cada versión figura al final, en «Commits de cada versión».
 
 **Para publicar en el servidor:** `sudo bash /opt/prevision/datos/servidor/actualizar.sh`. Antes, ejecutá en Supabase los SQL que indique la versión. El script avisa si la base está atrasada.
 
@@ -33,7 +33,7 @@ Cada versión tiene su etiqueta en GitHub (`v2.6.1`, etc.).
 ### Agregado
 - Número de versión visible en la app (Ayuda y Cuenta) y **Novedades** en la Ayuda, con este registro.
 - Aviso al administrador de la plataforma cuando a la base le falta ejecutar un SQL.
-- Etiquetas de versión en GitHub para todo el historial.
+- Tabla con el commit de cada versión, para seguir el historial en GitHub.
 ### Servidor
 - `actualizar.sh` también vuelve a aplicar la configuración (nginx, cabeceras de seguridad, fail2ban y servicios). Así cada cambio de configuración llega al servidor con la actualización, sin reinstalar.
 - `actualizar.sh` frena si la base está atrasada respecto de la app (se puede forzar).
@@ -134,3 +134,25 @@ Cada versión tiene su etiqueta en GitHub (`v2.6.1`, etc.).
 
 ## [1.0.0] · 2026-11-25
 - Primera versión: pronóstico de un punto con varios modelos, ventanas y comparación de fuentes.
+
+---
+
+## Commits de cada versión
+
+En GitHub, cada commit se ve en `https://github.com/Fetchegaray/prevision-meteo/commit/<commit>`. Para etiquetarlas en GitHub: **Releases → Draft a new release → Choose a tag** (por ejemplo `v2.6.1`) **→ Target: el commit de la tabla**.
+
+| Versión | Commit | Fecha |
+|---|---|---|
+| 1.0.0 | a934b96 | 2026-11-25 |
+| 1.1.0 | 5d357fd | 2026-11-25 |
+| 1.2.0 | e6e0ba6 | 2026-12-01 |
+| 2.0.0 | 154f663 | 2026-12-04 |
+| 2.1.0 | 3a65faf | 2026-12-04 |
+| 2.2.0 | c194440 | 2026-12-07 |
+| 2.3.0 | d10f9ba | 2026-12-07 |
+| 2.4.0 | 26a1e4c | 2026-12-07 |
+| 2.5.0 | 652ebe3 | 2026-12-08 |
+| 2.5.1 | 68d48b4 | 2026-12-08 |
+| 2.5.2 | 8f279be | 2026-12-08 |
+| 2.6.0 | 473065a | 2026-12-08 |
+| 2.6.1 | 29bd4bc | 2026-12-08 |

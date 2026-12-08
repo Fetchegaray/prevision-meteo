@@ -38,7 +38,7 @@ App web de pronóstico marino y operaciones (remolque, navegación, inspección 
 7. **Publicar:**
    - Commit con la atribución.
    - Push a `main`.
-   - Etiqueta anotada `vX.Y.Z`, también en `prevision-datos` si cambió.
+   - Agregar la fila de la versión con su commit en «Commits de cada versión» del CHANGELOG. Las etiquetas de GitHub las crea Fernando, porque desde este entorno no se pueden subir.
    - Esperar el deploy de Pages y verificar en la pestaña de Fernando.
 8. **Manual:** actualizar `v2/manual.md` si cambia algo que el usuario ve. El asistente de ayuda lo usa.
 

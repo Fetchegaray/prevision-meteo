@@ -919,6 +919,21 @@ tr.req td{border-bottom:2px solid var(--ink)}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="lbl" for="cgPrev">Perfil<select id="cgPrev"></select></label></div>
   <div class="camgrid" id="cgGrid"></div>
 </section>
+<section aria-labelledby="h-seg" id="secSeg" class="vh">
+  <h2 id="h-seg">Seguridad</h2>
+  <div class="panel stack" id="segEstado"><span class="muted">Cargando…</span></div>
+  <div class="panel stack">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Incidentes</h3>
+      <div class="seg" role="group" aria-label="Filtro de incidentes"><button type="button" data-segf="abierto" aria-pressed="true">Abiertos</button><button type="button" data-segf="todos" aria-pressed="false">Todos</button></div>
+      <button type="button" class="ghost small" id="segRefresh">Actualizar</button></div>
+    <div id="segList" class="stack"></div>
+  </div>
+  <form class="panel stack" id="segAcc"><h3 style="margin:0">Respuesta a incidentes</h3>
+    <p class="note" style="margin:0">Si una cuenta parece comprometida: cerrá sus sesiones (tiene que volver a ingresar con contraseña y segundo factor) o bloqueala. Después, desde Cuenta y usuarios, poné una contraseña inicial nueva y reiniciá el segundo factor.</p>
+    <label class="lbl" for="segEmail">Correo del usuario<input id="segEmail" type="email" autocomplete="off" required></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" data-segacc="cerrar">Cerrar sus sesiones</button><button type="button" class="small" data-segacc="bloquear">Bloquear</button><button type="button" class="ghost small" data-segacc="desbloquear">Desbloquear</button></div>
+    <p class="note" id="segMsg" role="status" style="margin:0"></p></form>
+</section>
 <section aria-labelledby="h-cu" id="secCuenta" class="vh">
   <h2 id="h-cu">Cuenta y usuarios</h2>
   <div class="panel stack"><div id="cuInfo"></div>
@@ -1515,7 +1530,7 @@ function drawMap(fit){
       m.on("dragend",e=>{const q=e.target.getLatLng();w[i].lat=q.lat;w[i].lon=q.lng;save();routeChanged();});});
     if(fit&&w.length)map.fitBounds(L.latLngBounds(w.map(p=>[p.lat,p.lon])).pad(0.2));}
 }
-function colorSamples(st){sLayer.clearLayers();if(!st)return;st.forEach(x=>{L.circleMarker([x.lat,x.lon],{radius:6,weight:2,color:"#fff",fillOpacity:1,fillColor:cssv(x.cls==="na"?"--muted":"--"+x.cls)}).bindTooltip(x.tip).addTo(sLayer);});}
+function colorSamples(st){sLayer.clearLayers();if(!st)return;st.forEach(x=>{L.circleMarker([x.lat,x.lon],{radius:6,weight:2,color:"#fff",fillOpacity:1,fillColor:cssv(x.cls==="na"?"--muted":"--"+x.cls)}).bindTooltip(esc(x.tip)).addTo(sLayer);});}
 map.on("click",e=>{const p={lat:e.latlng.lat,lon:e.latlng.lng};
   if(ruler.on){rulerClick(e.latlng);return;}
   if(S.mode==="nav")return;
@@ -1604,7 +1619,7 @@ function renderWpTable(){
   $("wpBody").innerHTML=w.map((p,i)=>{const L=i?legs[i-1]:null,q=i?w[i-1]:null;const eta=!L?dep:(L.t0!=null&&L.dt!=null?dep+(L.t0+L.dt)*36e5:null);const cum=L?L.s+L.d:0;
     const sh=num(p.stopH)||0,etd=eta==null?null:eta+sh*36e5;
     const warn=L&&num(q.crsF)!=null&&Math.abs(((num(q.crsF)-L.cc+540)%360)-180)>5;
-    const ang=(k,ph,lab)=>`<input class="n3" data-f="${k}" data-leg="${i-1}" type="number" min="0" max="360" step="0.5" value="${q[k]??""}" placeholder="${String(Math.round(ph)).padStart(3,"0")}" aria-label="${lab}">`;
+    const ang=(k,ph,lab)=>`<input class="n3" data-f="${k}" data-leg="${i-1}" type="number" min="0" max="360" step="0.5" value="${esc(q[k]??"")}" placeholder="${String(Math.round(ph)).padStart(3,"0")}" aria-label="${lab}">`;
     return `<tr data-i="${i}" class="${i?"":"start"}"><td>${i?i:"---"}</td><td><input class="nm" data-f="name" value="${esc(p.name||"")}" placeholder="WP ${i+1}" aria-label="Nombre WP ${i+1}"></td>
       <td style="text-align:center"><input type="checkbox" data-f="wg"${p.wg?" checked":""}${SES.tok?"":" disabled title=\"Requiere iniciar sesión\""} aria-label="Pronóstico Windguru en WP ${i+1}"></td>
       <td>${L?`<select data-f="mode" data-leg="${i-1}" aria-label="Modo tramo ${i}"><option value="nav"${q.mode!=="tow"?" selected":""}>Navegando</option><option value="tow"${q.mode==="tow"?" selected":""}>Remolcando</option></select>`:"—"}</td>
@@ -1767,7 +1782,7 @@ function renderPoint(){
   const wins=windowsOf(R),r0=R[0],v=$("verdict");const w=win();const startsNow=Math.abs(r0.ms-nowHour())<36e5;
   const desc=r=>`viento ${f(r.wind)} kn, ráfaga ${f(r.gust)} kn, ola ${f(r.hs,1)} m`+(S.cfg.integ?`, corriente ${f(r.cv,1)} kn, visibilidad bajo el agua ${f(r.uvis,1)} m`:"");
   const first=wins[0];
-  if(startsNow&&r0.st.ok){v.className="verdict "+(r0.st.s===0?"go":"warn");v.innerHTML=`<b>${r0.st.s===0?"Apto ahora":"Marginal ahora"}</b><span>${P().name}: ${desc(r0)}.${first&&first.a===0?` Ventana hasta las ${hhmm(R[first.b].ms+36e5)} (${first.b-first.a+1} h).`:""}</span>`;}
+  if(startsNow&&r0.st.ok){v.className="verdict "+(r0.st.s===0?"go":"warn");v.innerHTML=`<b>${r0.st.s===0?"Apto ahora":"Marginal ahora"}</b><span>${esc(P().name)}: ${desc(r0)}.${first&&first.a===0?` Ventana hasta las ${hhmm(R[first.b].ms+36e5)} (${first.b-first.a+1} h).`:""}</span>`;}
   else if(startsNow){const nx=wins.find(x=>x.a>0);v.className="verdict stop";v.innerHTML=`<b>No apto ahora</b><span>${r0.st.night&&r0.st.s<2?"Fuera de horario de luz.":"Excede: "+whyTxt(r0.st)+"."} ${nx?`Próxima ventana: ${when(R[nx.a].ms)}–${hhmm(R[nx.b].ms+36e5)}.`:`Sin ventanas de 2 h o más en ${w.label}.`}</span>`;}
   else{v.className="verdict "+(first?"go":"stop");v.innerHTML=first?`<b>${wins.length} ventana${wins.length>1?"s":""}</b><span>Primera: ${when(R[first.a].ms)}–${hhmm(R[first.b].ms+36e5)} (${first.b-first.a+1} h) dentro de ${w.label}.</span>`:`<b>Sin ventanas</b><span>No hay ventanas de 2 h o más en ${w.label}.</span>`;}
   // franja y ventanas
@@ -1821,7 +1836,7 @@ function renderCmp(li,i){
   {const idx=idxRange();const by={};idx.forEach(k=>{const d=dayKey(D.ms[k]);(by[d]=by[d]||[]).push(k);});const cur=dayKey(D.ms[i]);
    $("cmpDay").innerHTML=Object.keys(by).map(d=>`<option value="${d}"${d===cur?" selected":""}>${dayName(D.ms[by[d][0]])}</option>`).join("")||`<option>${dayName(D.ms[i])}</option>`;
    $("cmpHour").innerHTML=(by[cur]||[i]).map(k=>`<option value="${k}"${k===i?" selected":""}>${hhmm(D.ms[k])}</option>`).join("");CMPBY=by;}
-  $("cmpBody").innerHTML=MODELS.map(m=>({id:m.id,name:m.name+" · Open-Meteo",org:m.org})).concat(EXTRA.filter(x=>x.id!=="wg"||Lc.per.wg).map(x=>x.id==="wg"&&Lc.wgInfo?Object.assign({},x,{org:x.org+" · "+Lc.wgInfo.name+(Lc.wgInfo.dist>=0.5?" a "+f(Lc.wgInfo.dist,1)+" MN":"")}):x)).map(m=>{const p=Lc.per[m.id];const ok=p&&p.w[i]!=null;return `<tr><td class="txt">${m.name}</td><td class="txt muted">${m.org}</td><td>${ok?f(p.w[i]):"—"}</td><td>${ok?card(p.d[i]):"—"}</td><td>${ok&&p.g[i]!=null?f(p.g[i]):"—"}</td><td>${ok&&p.r[i]!=null?f(p.r[i],1):"—"}</td><td>${ok?"×"+wOf(m.id,Lc.per).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+
+  $("cmpBody").innerHTML=MODELS.map(m=>({id:m.id,name:m.name+" · Open-Meteo",org:m.org})).concat(EXTRA.filter(x=>x.id!=="wg"||Lc.per.wg).map(x=>x.id==="wg"&&Lc.wgInfo?Object.assign({},x,{org:x.org+" · "+Lc.wgInfo.name+(Lc.wgInfo.dist>=0.5?" a "+f(Lc.wgInfo.dist,1)+" MN":"")}):x)).map(m=>{const p=Lc.per[m.id];const ok=p&&p.w[i]!=null;return `<tr><td class="txt">${m.name}</td><td class="txt muted">${esc(m.org)}</td><td>${ok?f(p.w[i]):"—"}</td><td>${ok?card(p.d[i]):"—"}</td><td>${ok&&p.g[i]!=null?f(p.g[i]):"—"}</td><td>${ok&&p.r[i]!=null?f(p.r[i],1):"—"}</td><td>${ok?"×"+wOf(m.id,Lc.per).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+
     `<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td class="txt">${e.nM} fuentes</td><td>${f(e.wind)}</td><td>${card(e.dir)}</td><td>${f(e.gust)}</td><td>${f(e.rain,1)}</td><td></td></tr>`;
   $("cmpWave").innerHTML=WAVESRC.filter(m=>m.id!=="wg"||Lc.wav.wg).map(m=>{const a=Lc.wav[m.id];const v=a?a[i]:null;return `<tr><td class="txt">${m.name}${m.id==="wg"&&Lc.wgInfo&&Lc.wgInfo.wave?" · "+esc(Lc.wgInfo.wave):""}</td><td>${f(v,1)}</td><td>${v!=null?"×"+waveW(m,Lc).toFixed(1)+(m.id==="wg"?` (${S.wg.pct??50} %)`:""):'<span class="muted">sin dato</span>'}</td></tr>`;}).join("")+`<tr class="ens"><td class="txt">${S.cfg.crit==="cons"?"Conservador (peor)":"Ponderado"}</td><td>${f(e.hs,1)}</td><td></td></tr>`;
 }
@@ -1904,7 +1919,7 @@ function renderRoute(){
   const v=$("verdict"),arr=S.route.dep+dur;
   if(!sc){v.className="verdict";v.innerHTML=`<b>Sin pronóstico completo</b><span>La llegada (${when(arr)}) queda fuera del pronóstico disponible. Elegí una salida más temprana.</span>`;}
   else{const worst=rows.reduce((p,q)=>q.st.s>p.st.s?q:p,rows[0]);
-    v.className="verdict "+CL[sc.s];v.innerHTML=`<b>${sc.s===0?"Ruta apta":sc.s===1?"Ruta marginal":"Ruta no apta"}</b><span>Salida ${when(S.route.dep)} · llegada ${when(arr)} · ${f(tot,1)} nm, ${hm(dur/36e5)}. ${sc.s===2?(sc.night?"Hay tramos de noche con el perfil «solo horas de luz».":`Peor tramo: ${worst.s.name||"milla "+f(worst.s.dist)} (${when(worst.eta)}) por ${whyTxt(worst.st)}.`):`Máximo en ruta: viento ${f(Math.max(...rows.map(r=>r.wind||0)))} kn, ráfaga ${f(Math.max(...rows.map(r=>r.gust||0)))} kn, ola ${f(Math.max(...rows.map(r=>r.hs||0)),1)} m.`}</span>`;}
+    v.className="verdict "+CL[sc.s];v.innerHTML=`<b>${sc.s===0?"Ruta apta":sc.s===1?"Ruta marginal":"Ruta no apta"}</b><span>Salida ${when(S.route.dep)} · llegada ${when(arr)} · ${f(tot,1)} nm, ${hm(dur/36e5)}. ${sc.s===2?(sc.night?"Hay tramos de noche con el perfil «solo horas de luz».":`Peor tramo: ${esc(worst.s.name||"milla "+f(worst.s.dist))} (${when(worst.eta)}) por ${whyTxt(worst.st)}.`):`Máximo en ruta: viento ${f(Math.max(...rows.map(r=>r.wind||0)))} kn, ráfaga ${f(Math.max(...rows.map(r=>r.gust||0)))} kn, ola ${f(Math.max(...rows.map(r=>r.hs||0)),1)} m.`}</span>`;}
   colorSamples(rows.map(r=>({lat:r.s.lat,lon:r.s.lon,cls:r.na?"na":CL[r.st.s],tip:r.na?"Sin pronóstico":`${r.s.name?r.s.name+" · ":""}${when(r.eta)} · ${f(r.wind)}/${f(r.gust)} kn · ${f(r.hs,1)} m · ${TX[r.st.s]}`})));
   // tabla de tramos
   const cls=(x,l)=>{const q=lvl(x,l);return q===2?"bad":q===1?"mid":"";};
@@ -2370,32 +2385,35 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 // «Mantener la sesión en este equipo».
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
+const PMC=window.PM_CONF||{};   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
   setItem:(k,v)=>{try{if(REM){localStorage.setItem(k,v);sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);localStorage.removeItem(k);}}catch(e){}},
   removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(e){}}};
 const SB={c:null,ctx:null,org:null,role:null,mods:null,factor:null,snap:{},timer:null,busy:false,email:""};
-try{if(window.supabase&&window.supabase.createClient)SB.c=window.supabase.createClient(window.SB_URL_OVERRIDE||SB_URL,SB_KEY,{auth:{storage:authStore,storageKey:"prevnaval-sesion",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){console.error(e);}
+try{if(window.supabase&&window.supabase.createClient)SB.c=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStore,storageKey:"prevnaval-sesion",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){console.error(e);}
 const isUuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const modOn=m=>!SB.mods||SB.mods.has(m);
 const canWrite=()=>!SES.tok||SES.eph||["owner","admin","planner","captain"].includes(SB.role);
 
 // ---- correspondencia entre el estado de la app y las tablas ----
 const obsTime=o=>{try{return new Date(`${o.d}T${pad(o.h1??12)}:00:00`).toISOString();}catch(e){return new Date().toISOString();}};
+// la base no acepta < ni > en los nombres
+const nmS=x=>String(x??"").replace(/[<>]/g,"").trim();
 const COLLS=[
   {t:"vessels",mod:"flota",get:()=>S.vessels,set:a=>{S.vessels=a;},
-    to:v=>({id:v.id,name:v.name||"Sin nombre",vessel_type:v.type||null,mmsi:v.mmsi||null,fuel_unit:v.unit==="m3"?"m3":"L",gen_rate:num(v.gen),nav_rate:num(v.mpNav),tow_rate:num(v.mpTow),nav_speed:num(v.vNav),tow_speed:num(v.vTow),notes:v.notes||null,active:v.active!==false}),
+    to:v=>({id:v.id,name:nmS(v.name)||"Sin nombre",vessel_type:v.type||null,mmsi:v.mmsi||null,fuel_unit:v.unit==="m3"?"m3":"L",gen_rate:num(v.gen),nav_rate:num(v.mpNav),tow_rate:num(v.mpTow),nav_speed:num(v.vNav),tow_speed:num(v.vTow),notes:v.notes||null,active:v.active!==false}),
     from:r=>({id:r.id,name:r.name,type:r.vessel_type||"",mmsi:r.mmsi||"",unit:r.fuel_unit,gen:r.gen_rate,mpNav:r.nav_rate,mpTow:r.tow_rate,vNav:r.nav_speed,vTow:r.tow_speed,notes:r.notes||"",active:r.active,ts:Date.parse(r.updated_at)||0})},
   {t:"places",get:()=>S.fav,set:a=>{S.fav=a;},
-    to:p=>({id:p.id,name:p.name||"Lugar",lat:+p.lat,lon:+p.lon,depth_m:num(p.depth),data:{wg:p.wg||null,turb:p.turb||null}}),
+    to:p=>({id:p.id,name:nmS(p.name)||"Lugar",lat:+p.lat,lon:+p.lon,depth_m:num(p.depth),data:{wg:p.wg||null,turb:p.turb||null}}),
     from:r=>Object.assign({id:r.id,name:r.name,lat:r.lat,lon:r.lon,depth:r.depth_m},r.data&&r.data.wg?{wg:r.data.wg}:{},r.data&&r.data.turb?{turb:r.data.turb}:{})},
   {t:"routes",mod:"derrota",get:()=>S.routes,set:a=>{S.routes=a;},
-    to:r=>({id:r.id,name:r.name||"Ruta",waypoints:r.wps||[],data:{speed:r.speed??null}}),
+    to:r=>({id:r.id,name:nmS(r.name)||"Ruta",waypoints:r.wps||[],data:{speed:r.speed??null}}),
     from:r=>({id:r.id,name:r.name,wps:r.waypoints||[],speed:(r.data||{}).speed??null})},
   {t:"work_profiles",get:()=>Object.keys(S.prof).map(k=>{const p=S.prof[k];if(!isUuid(p._id))p._id=uid();return Object.assign({code:k},p);}),
     set:a=>{const o={};a.forEach(p=>{const c=p.code;delete p.code;o[c]=p;});S.prof=o;},
-    to:p=>Object.assign({id:p._id,code:p.code,name:p.name||p.code,wind_kn:num(p.wind),gust_kn:num(p.gust),wave_m:num(p.wave),rain_mmh:num(p.rain),fog_nm:num(p.fog),daylight_only:!!p.day},SB.wpX?{current_kn:num(p.cur),uw_vis_m:num(p.uvis)}:{}),
+    to:p=>Object.assign({id:p._id,code:p.code,name:nmS(p.name)||p.code,wind_kn:num(p.wind),gust_kn:num(p.gust),wave_m:num(p.wave),rain_mmh:num(p.rain),fog_nm:num(p.fog),daylight_only:!!p.day},SB.wpX?{current_kn:num(p.cur),uw_vis_m:num(p.uvis)}:{}),
     from:r=>({_id:r.id,code:r.code,name:r.name,wind:r.wind_kn,gust:r.gust_kn,wave:r.wave_m,rain:r.rain_mmh,fog:r.fog_nm,day:r.daylight_only,cur:r.current_kn??(PROF_DEF[r.code]||{}).cur??null,uvis:r.uw_vis_m??(PROF_DEF[r.code]||{}).uvis??null})},
   {t:"fuel_logs",mod:"flota",get:()=>S.fuelLogs,set:a=>{S.fuelLogs=a;},
     to:x=>({id:x.id,vessel_id:x.vid,kind:x.kind==="parte"?"parte":"viaje",date_from:x.d,date_to:x.d2||null,unit:x.unit==="m3"?"m3":"L",rob_start:num(x.robA),rob_end:num(x.robB),loaded:num(x.load)||0,hours_nav:num(x.hN)||0,hours_tow:num(x.hT)||0,hours_stop:num(x.hD)||0,note:x.note||null}),
@@ -2405,14 +2423,14 @@ const COLLS=[
     to:o=>{const d=Object.assign({},o);delete d._k;return {id:o.id,kind:o._k,lat:num(o.lat),lon:num(o.lon),observed_at:obsTime(o),data:d};},
     from:r=>Object.assign({},r.data||{},{id:r.id,_k:r.kind})},
   {t:"operations",mod:"operaciones",get:()=>S.ops,set:a=>{S.ops=a;},
-    to:o=>({id:o.id,name:o.name||"Operación",kind:o.kind||"navegacion",status:o.status||"planificada",vessel_id:isUuid(o.route&&o.route.vessel)?o.route.vessel:null,
+    to:o=>({id:o.id,name:nmS(o.name)||"Operación",kind:o.kind||"navegacion",status:o.status||"planificada",vessel_id:isUuid(o.route&&o.route.vessel)?o.route.vessel:null,
       departure:o.route&&o.route.dep?new Date(o.route.dep).toISOString():null,required_window_h:num(o.route&&o.route.reqH),route:o.route||{wps:[]},data:{profKey:o.profKey||null,place:o.place||null,camGroup:o.camGroup||null,wins:o.wins||[],winAct:o.winAct||null,mtPoint:o.mtPoint??null,mtWp:o.mtWp??null,mtSubWp:o.mtSubWp??null,cross:o.cross||null}}),
     from:r=>({id:r.id,name:r.name,kind:r.kind,status:r.status,route:Object.assign({wps:[]},r.route||{}),profKey:(r.data||{}).profKey||null,place:(r.data||{}).place||null,camGroup:(r.data||{}).camGroup||null,wins:(r.data||{}).wins||[],winAct:(r.data||{}).winAct||null,mtPoint:(r.data||{}).mtPoint??null,mtWp:(r.data||{}).mtWp??null,mtSubWp:(r.data||{}).mtSubWp??null,cross:(r.data||{}).cross||null,created:Date.parse(r.created_at)||0})},
   {t:"cameras",mod:"video",opt:true,get:()=>S.cameras,set:a=>{S.cameras=a;},
-    to:c=>({id:c.id,name:c.name||"Cámara",vessel_id:isUuid(c.vid)?c.vid:null,source:c.src==="nube_fabricante"?"nube_fabricante":"rtsp_onvif",gateway_url:c.url||null,notes:c.notes||null,active:c.active!==false,data:{kind:c.kind||"pagina",exp:c.exp||null,serial:c.serial||null,ch:c.ch||null}}),
+    to:c=>({id:c.id,name:nmS(c.name)||"Cámara",vessel_id:isUuid(c.vid)?c.vid:null,source:c.src==="nube_fabricante"?"nube_fabricante":"rtsp_onvif",gateway_url:c.url||null,notes:c.notes||null,active:c.active!==false,data:{kind:c.kind||"pagina",exp:c.exp||null,serial:c.serial||null,ch:c.ch||null}}),
     from:r=>({id:r.id,name:r.name,vid:r.vessel_id||"",src:r.source,url:r.gateway_url||"",notes:r.notes||"",active:r.active,kind:(r.data||{}).kind||"pagina",exp:(r.data||{}).exp||null,serial:(r.data||{}).serial||null,ch:(r.data||{}).ch||null})},
   {t:"camera_groups",mod:"video",opt:true,get:()=>S.camGroups,set:a=>{S.camGroups=a;},
-    to:g=>({id:g.id,name:g.name||"Perfil",camera_ids:(g.cams||[]).filter(isUuid),data:{}}),
+    to:g=>({id:g.id,name:nmS(g.name)||"Perfil",camera_ids:(g.cams||[]).filter(isUuid),data:{}}),
     from:r=>({id:r.id,name:r.name,cams:r.camera_ids||[]})}];
 const ORDER_UP=["places","work_profiles","vessels","cameras","camera_groups","routes","operations","fuel_logs","observations"];
 const settingsDoc=()=>({cfg:S.cfg,profKey:S.profKey,place:S.place,nav:S.nav,mode:S.mode,ui:S.ui,curOp:S.curOp});
@@ -2486,7 +2504,7 @@ const auErr=e=>{const m=String((e&&e.message)||e||"");
   if(/rate limit|too many/i.test(m))return "Demasiados intentos: esperá unos minutos.";
   if(/fetch|network/i.test(m))return "No hay conexión con el servidor.";
   return m;};
-function auOpen(){if(!SB.c){$("login").hidden=true;syncStatus("Sin conexión con la base","stop");return;}$("login").hidden=false;$("auRem").checked=REM;auShow("auCred");}
+function auOpen(){if(PMC.servidor){location.replace(PMC.login||"/login.html");return;}if(!SB.c){$("login").hidden=true;syncStatus("Sin conexión con la base","stop");return;}$("login").hidden=false;$("auRem").checked=REM;auShow("auCred");}
 $("auCred").addEventListener("submit",async e=>{e.preventDefault();const b=$("auGo");b.disabled=true;$("auMsg").textContent="Verificando…";
   REM=$("auRem").checked;try{if(REM)localStorage.setItem(REMKEY,"1");else localStorage.removeItem(REMKEY);}catch(_){}
   try{const {error}=await SB.c.auth.signInWithPassword({email:$("auEmail").value.trim(),password:$("auPw").value});if(error)throw error;$("auPw").value="";SB.email=$("auEmail").value.trim();await auNext();}
@@ -2535,13 +2553,16 @@ async function sbStart(){
   renderAll();applyView();reload();wgStart();if(SES.dirty)syncNow();
 }
 async function sbLogout(){if(SES.tok&&SES.dirty){syncStatus("Esperá a que termine de guardar…","warn");await syncNow();if(SES.dirty)return;}
-  try{if(SB.c)await SB.c.auth.signOut();}catch(e){}try{localStorage.removeItem(REMKEY);sessionStorage.clear();}catch(e){}location.reload();}
+  try{if(SB.c)await SB.c.auth.signOut();}catch(e){}try{localStorage.removeItem(REMKEY);sessionStorage.clear();}catch(e){}
+  if(PMC.servidor){try{await fetch(PMC.salir||"/gate/salir",{method:"POST",credentials:"same-origin"});}catch(e){}location.replace(PMC.login||"/login.html");return;}
+  location.reload();}
 $("auOutTop").addEventListener("click",()=>{if(SES.tok)sbLogout();else auOpen();});
 $("authOut").addEventListener("click",sbLogout);
 // cierre por inactividad: 8 horas sin usar la app
 let idleT=null;const idleReset=()=>{clearTimeout(idleT);if(SES.tok)idleT=setTimeout(sbLogout,8*36e5);};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}));
 async function initSession(){
+  if(PMC.servidor)$("auSkip").hidden=true;
   if(!SB.c){LOCAL=true;syncStatus("Sin conexión con la base: datos en este equipo","warn");applyView();return;}
   try{const {data}=await SB.c.auth.getSession();
     if(data&&data.session){const {data:a}=await SB.c.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -2553,7 +2574,7 @@ async function initSession(){
 // ======================= Vistas: inicio, operaciones, consulta, biblioteca, herramientas =======================
 const STEPS=[["plan","Planificar",null],["ventana","Meteorología",null],["comb","Combustible","combustible"],["seg","Seguimiento","carta"],["cierre","Cierre",null]];
 const LIBS=[["buques","Buques","flota"],["lugares","Lugares",null],["perfiles","Perfiles de trabajo",null],["rutas","Rutas guardadas","derrota"]];
-const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null]];
+const TOOLS=[["windguru","Windguru y Windy","windguru"],["camaras","Cámaras","video"],["export","Exportar PDF / Excel","informes"],["config","Datos y configuración",null],["cuenta","Cuenta y usuarios",null],["seguridad","Seguridad",null]];
 const KINDS={remolque:"Remolque",navegacion:"Navegación",inspeccion:"Inspección subacuática",fondeo:"Fondeo / maniobra",otra:"Otra"};
 const KIND_PROF={remolque:"remolque",navegacion:"remolque",inspeccion:"buceo",fondeo:"fondeo",otra:null};
 const STAT={planificada:["Planificada","warn"],activa:["Activa","go"],cerrada:["Cerrada",""],cancelada:["Cancelada","stop"]};
@@ -2563,7 +2584,7 @@ const VIS={ctrlBar:["consulta","op:plan","op:ventana:*","op:comb"],planBlock:["c
   viewRoute:["op:plan","op:ventana:*","op:comb"],secWpt:["op:plan"],secVoy:["op:ventana:resumen"],secDep:["op:ventana:ventanas"],
   rvTabs:["op:ventana:detalle"],rvPassView:["op:ventana:detalle"],rvPtsView:["op:ventana:detalle"],secFuel:["op:comb"],secThr:["consulta","lib:perfiles","op:ventana:ventanas"],secWindy:["consulta","tool:windguru","op:ventana:fuentes"],
   cvmod:["consulta","op:ventana:subacuatico"],secVes:["lib:buques","op:cierre"],
-  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secCierre:["op:cierre"],
+  secCfg:["tool:config"],vInicio:["inicio"],vOps:["ops"],opHead:["op:*"],libTabs:["lib:*"],toolTabs:["tool:*"],secPlaces:["lib:lugares"],secRoutes:["lib:rutas"],secCuenta:["tool:cuenta"],secSeg:["tool:seguridad"],secCierre:["op:cierre"],
   opFiles:["op:*"],opCams:["op:*"],secCams:["tool:camaras"],mtTop:["op:ventana:*"],mtWins:["op:ventana:ventanas"],mtCross:["op:ventana:cruce"],mtWpBox:["op:ventana:fuentes"],mtSubBox:["op:ventana:subacuatico"]};
 const curOp=()=>S.ops.find(o=>o.id===S.curOp)||null;
 // La ruta que se edita (S.route) es la de la operación abierta; fuera de una operación es una ruta suelta.
@@ -2622,8 +2643,8 @@ function renderViews(){
     $("ohStatus").value=o.status||"planificada";
     $("ohSteps").innerHTML=STEPS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("s."+s[0])).map((s,i)=>`<button type="button" data-step="${s[0]}"${S.ui.step===s[0]?' aria-current="step"':""}><span class="num">${i+1}</span>${s[1]}</button>`).join("");}}
   if(k.startsWith("lib:"))$("libTabs").innerHTML=LIBS.filter(s=>(!s[2]||modOn(s[2]))&&featOn("l."+s[0])).map(s=>`<button type="button" data-lib="${s[0]}"${S.ui.lib===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>(!s[2]||modOn(s[2]))&&featOn(s[0]==="export"?"f.export":"t."+s[0])).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
-  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
+  if(k.startsWith("tool:"))$("toolTabs").innerHTML=TOOLS.filter(s=>(!s[2]||modOn(s[2]))&&featOn(s[0]==="export"?"f.export":"t."+s[0])&&(s[0]!=="seguridad"||segOk())).map(s=>`<button type="button" data-tool="${s[0]}"${S.ui.tool===s[0]?' aria-current="step"':""}>${s[1]}</button>`).join("");
+  if(k==="lib:lugares")renderPlaces();if(k==="lib:rutas")renderRoutesLib();if(k==="tool:cuenta")renderCuenta();if(k==="tool:seguridad")segRender();if(k==="op:cierre")renderCierre();if(k.startsWith("op:"))renderOpExtras();if(k==="tool:camaras")renderCamTool();if(k.startsWith("op:ventana"))renderMeteo();}
 $("ohSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go("op",{step:b.dataset.step});});
 $("libTabs").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(b)go("lib",{lib:b.dataset.lib});});
 $("toolTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;if(b.dataset.tool==="export"){$("expOpen").click();return;}go("tool",{tool:b.dataset.tool});});
@@ -2700,7 +2721,7 @@ async function renderCuenta(){
   const names={};(CU.users||[]).forEach(u=>names[u.user_id]=u.full_name||u.email);
   $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,24))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
 const CU={org:null,users:null,orgs:null,plans:null};
-const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
+const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/seg_/i.test(m)?"Falta ejecutar 009_seguridad.sql en Supabase (SQL Editor).":/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
 function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",N="23456789",all=A+N,r=new Uint32Array(14);crypto.getRandomValues(r);
   let p=[...r].map(x=>all[x%all.length]);p[3]=N[r[3]%N.length];p[9]=A[r[9]%A.length];return p.join("");}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-genpw]");if(!b)return;const i=$(b.dataset.genpw);if(i){i.value=genPw();i.select();}});
@@ -3618,6 +3639,41 @@ $("hpApr").addEventListener("click",async e=>{const b=e.target.closest("button")
     msg(error?"No se pudo: "+rpcErr(error):"Guardado.");HELP.kb=null;return;}
   if(b.dataset.kdel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocá de nuevo para borrar";setTimeout(()=>{b.dataset.sure="";b.textContent="Borrar";},4000);return;}
     const {error}=await SB.c.from("ayuda_conocimiento").delete().eq("id",id);if(error){msg("No se pudo: "+rpcErr(error));return;}kb.remove();HELP.kb=null;}});
+
+// ======================= Herramientas → Seguridad =======================
+function segOk(){return !!SES.tok&&!SES.eph&&!!(SB.ctx&&SB.ctx.platform_admin);}
+const SEG={f:"abierto"};
+const SEV={critica:["Crítica","stop"],alta:["Alta","stop"],media:["Media","warn"],info:["Info",""]};
+async function segRender(){if(!segOk()){$("segEstado").innerHTML='<span class="muted">Solo para el administrador de la plataforma.</span>';$("segList").innerHTML="";return;}
+  const [e,l]=await Promise.all([SB.c.from("seg_estado").select("at,estado").maybeSingle(),
+    (()=>{let q=SB.c.from("seg_incidentes").select("*").order("ultimo",{ascending:false}).limit(100);if(SEG.f==="abierto")q=q.eq("estado","abierto");return q;})()]);
+  if(e.error||l.error){$("segEstado").innerHTML=esc(rpcErr(e.error||l.error));$("segList").innerHTML="";return;}
+  const st=e.data,mins=st?Math.round((Date.now()-Date.parse(st.at))/6e4):null,x=(st&&st.estado)||{};
+  const alive=mins!=null&&mins<=10;
+  $("segEstado").innerHTML=!st?`<b>El monitor del servidor todavía no reportó.</b><span class="muted">Se activa cuando la app esté instalada en el servidor (ver servidor/LEEME.md).</span>`:
+    `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="badge ${alive?"go":"stop"}">${alive?"Monitor activo":"Monitor sin reportar"}</span>
+      <span class="muted">Último latido: hace ${mins} min${x.host?" · "+esc(x.host):""}</span></div>
+     <div class="muted" style="font-size:.88rem">${[x.disco!=null?`Disco ${esc(x.disco)} %`:"",x.memoria!=null?`Memoria ${esc(x.memoria)} %`:"",x.carga!=null?`Carga ${esc(x.carga)}`:"",
+       x.cert_dias!=null?`Certificado: vence en ${esc(x.cert_dias)} días`:"",x.actualizaciones!=null?`Actualizaciones de seguridad pendientes: ${esc(x.actualizaciones)}`:"",
+       x.ips_bloqueadas!=null?`IPs bloqueadas ahora: ${esc(x.ips_bloqueadas)}`:"",x.integridad?`Archivos de la app: ${esc(x.integridad)}`:""].filter(Boolean).join(" · ")}</div>`;
+  const R=l.data||[];
+  $("segList").innerHTML=R.length?R.map(i=>{const sv=SEV[i.severidad]||SEV.info;return `<div class="aprcard" data-segid="${i.id}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${sv[1]}">${sv[0]}</span><b>${esc(i.titulo)}</b>
+      <span class="muted" style="font-size:.8rem">${esc(i.origen)} · ${dayName(Date.parse(i.ultimo))} ${hhmm(Date.parse(i.ultimo))}${i.veces>1?` · ${i.veces} veces desde ${dayName(Date.parse(i.primero))}`:""}${i.estado!=="abierto"?" · "+esc(i.estado):""}</span></div>
+    ${i.analisis?`<div>${mdRender(i.analisis,3)}</div>`:""}${i.acciones?`<div class="note" style="margin:0"><b>Hecho automáticamente:</b> ${esc(i.acciones)}</div>`:""}
+    <details><summary class="muted">Detalle técnico</summary><pre style="white-space:pre-wrap;font-size:.75rem;max-height:240px;overflow:auto">${esc(JSON.stringify(i.detalle,null,1))}</pre></details>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${i.estado==="abierto"?'<button type="button" class="small" data-segest="resuelto">Marcar resuelto</button><button type="button" class="ghost small" data-segest="descartado">Descartar (falsa alarma)</button>':'<button type="button" class="ghost small" data-segest="abierto">Reabrir</button>'}</div></div>`;}).join(""):
+    `<p class="muted">${SEG.f==="abierto"?"No hay incidentes abiertos.":"Sin incidentes registrados."}</p>`;}
+$("segRefresh").addEventListener("click",segRender);
+document.querySelectorAll("[data-segf]").forEach(b=>b.addEventListener("click",()=>{SEG.f=b.dataset.segf;document.querySelectorAll("[data-segf]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));segRender();}));
+$("segList").addEventListener("click",async e=>{const b=e.target.closest("[data-segest]");if(!b)return;const id=b.closest("[data-segid]").dataset.segid,est=b.dataset.segest;
+  const {error}=await SB.c.from("seg_incidentes").update(est==="abierto"?{estado:"abierto",resuelto_por:null,resuelto_at:null}:{estado:est,resuelto_por:SB.ctx.user_id,resuelto_at:new Date().toISOString()}).eq("id",id);
+  if(error){$("segMsg").textContent=/duplicate|unique/i.test(error.message)?"Ya hay un incidente abierto igual: no se puede reabrir este.":"No se pudo: "+rpcErr(error);return;}segRender();});
+$("segAcc").addEventListener("click",async e=>{const b=e.target.closest("[data-segacc]");if(!b)return;const em=$("segEmail").value.trim();if(!em){$("segMsg").textContent="Escribí el correo.";return;}
+  const a=b.dataset.segacc;if(a!=="desbloquear"&&b.dataset.sure!=="1"){b.dataset.sure="1";const t=b.textContent;b.textContent="Tocá de nuevo para confirmar";setTimeout(()=>{b.dataset.sure="";b.textContent=t;},4000);return;}
+  const r=a==="cerrar"?await SB.c.rpc("seg_cerrar_sesiones",{p_email:em}):await SB.c.rpc("seg_bloquear_usuario",{p_email:em,p_bloquear:a==="bloquear"});
+  b.dataset.sure="";$("segMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):r.data.msg;if(!r.error&&a!=="desbloquear")b.textContent=a==="cerrar"?"Cerrar sus sesiones":"Bloquear";});
+$("segAcc").addEventListener("submit",e=>e.preventDefault());
 renderAll();reload();initSession();
 })();
 </script>

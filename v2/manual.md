@@ -157,6 +157,9 @@ Elegí qué secciones incluir y la meteorología a exportar. El Excel lleva una 
 ### Datos y configuración
 Exportar o importar toda la configuración en un archivo, y cerrar sesión. Con sesión, todo vive en la base de tu empresa.
 
+### Seguridad
+Solo para el administrador de la plataforma. Muestra el estado del servidor que informa el monitor de ciberseguridad (disco, memoria, certificado, actualizaciones, IPs bloqueadas, integridad de los archivos) y los incidentes, con su gravedad, el análisis de la IA y lo que el monitor ya hizo solo, por ejemplo bloquear una IP. Cada incidente se marca como resuelto o como falsa alarma. En «Respuesta a incidentes» se pueden cerrar las sesiones de un usuario o bloquearlo. Si una cuenta parece robada: cerrale las sesiones o bloqueala, y después ponele una contraseña inicial nueva y reiniciale el segundo factor desde Cuenta y usuarios.
+
 ### Cuenta y usuarios
 Tus datos, rol, plan y módulos; cambio de contraseña (12 caracteres o más). Para titulares y administradores, la administración de usuarios (ver «Usuarios, roles y modos»). Para el administrador de la plataforma, también las empresas. Al pie, los últimos movimientos (auditoría).
 
@@ -171,7 +174,7 @@ Tus datos, rol, plan y módulos; cambio de contraseña (12 caracteres o más). P
 - Administrador de la plataforma: además da de alta, edita, da de baja y borra empresas.
 
 ### Alta, cambios y baja de usuarios
-Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna, queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
+Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un correo que ya tiene cuenta en la plataforma (por ejemplo, en otra empresa) solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna, queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
 
 ### Módulos
 Cada plan (Personal, Profesional, Empresa) incluye módulos: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. En la columna Módulos se destilda lo que un usuario no debe ver.

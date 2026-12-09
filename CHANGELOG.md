@@ -29,6 +29,11 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.7] · 2026-12-08
+### Corregido
+- Pantallas y TV con «Se achica para que entre»: algunos paneles se seguían desplazando solos. Ahora en ese modo nada se desplaza. Las tablas con barra propia (por ejemplo la bitácora) se abren completas y el panel se achica hasta entrar. Se reajusta cada 3 segundos si el contenido crece o llegan datos nuevos.
+- Centro de control: al configurar una pantalla, cada vez que otra PC daba señales de vida la página se redibujaba y se perdía lo que no estaba guardado (casillas, listas, nombre). Ahora lo que estás cambiando se mantiene, y el botón avisa «Guardar (hay cambios sin guardar)».
+
 ## [2.6.6] · 2026-12-08
 ### Corregido
 - Pantallas y TV: los cambios en los datos (por ejemplo, la corrección del consumo de combustible de una operación, un buque o un perfil) no llegaban a los paneles hasta recargar la página. Ahora la pantalla revisa los datos (la TV cada 15 segundos, la PC cada 20) y, si algo cambió, los paneles se redibujan solos sin recargar.

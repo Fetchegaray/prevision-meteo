@@ -2462,7 +2462,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.6.6",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.6.7",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3832,12 +3832,21 @@ const KAJ={on:false,pausa:0,st:new Map()};
 function kioScrollers(){const out=[],se=document.scrollingElement||document.documentElement;if(se.scrollHeight>se.clientHeight+4)out.push(se);
   (KIO.solo||[]).forEach(id=>{const r=$(id);if(!r)return;[r,...r.querySelectorAll("*")].forEach(e=>{if(e.offsetParent===null||e.scrollHeight<=e.clientHeight+4)return;const o=getComputedStyle(e).overflowY;if(o==="auto"||o==="scroll")out.push(e);});});
   return out;}
-function kioAchicar(){const se=document.scrollingElement||document.documentElement;let z=parseFloat(document.body.style.zoom)||1;
-  for(let i=0;i<4&&se.scrollHeight>se.clientHeight+4;i++){z=Math.max(.65,z*se.clientHeight/se.scrollHeight*.98);document.body.style.zoom=String(z);}
-  try{map.invalidateSize();}catch(e){}}
-function kioAjustar(){if(!KIO||KIO.aj==="no"||KAJ.on)return;KAJ.on=true;
-  if(KIO.aj==="achicar"){kioAchicar();let rt=null;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{document.body.style.zoom=String(KIO.z/100);kioAchicar();},600);});}
-  // lo que todavía no entra baja despacio, espera abajo, vuelve arriba y empieza otra vez; si alguien lo mueve a mano, se detiene 20 s
+function kioAchicar(){const se=document.scrollingElement||document.documentElement,base=KIO.z/100;
+  // las cajas con barra propia (por ejemplo la bitácora) se abren completas para que entren achicando
+  kioScrollers().forEach(e=>{if(e!==se){e.style.maxHeight="none";e.style.overflow="visible";}});
+  let z=parseFloat(document.body.style.zoom)||base;
+  for(let i=0;i<6;i++){const r=se.clientHeight/se.scrollHeight;
+    if(se.scrollHeight>se.clientHeight+2)z=Math.max(.2,z*r*.985);
+    else if(z<base&&r>1.04)z=Math.min(base,z*Math.min(r,1.5)*.985);else break;
+    document.body.style.zoom=String(z);}
+  se.scrollTop=0;try{map.invalidateSize();}catch(e){}}
+function kioAjustar(){if(!KIO||KIO.aj==="no")return;
+  if(KIO.aj==="achicar"){kioAchicar();if(KAJ.on)return;KAJ.on=true;
+    // el contenido puede crecer después (pronóstico, gráficos, datos nuevos): se revisa cada 3 s
+    setInterval(()=>{if(!document.hidden)kioAchicar();},3000);return;}
+  if(KAJ.on)return;KAJ.on=true;
+  // lo que no entra baja despacio, espera abajo, vuelve arriba y empieza otra vez; si alguien lo mueve a mano, se detiene 20 s
   ["wheel","keydown","pointerdown","touchstart"].forEach(ev=>addEventListener(ev,()=>{KAJ.pausa=Date.now()+20e3;},{passive:true}));
   setInterval(()=>{const now=Date.now();if(now<KAJ.pausa||document.hidden)return;
     kioScrollers().forEach(s=>{let t=KAJ.st.get(s);if(!t){t={f:"arriba",h:now+5e3};KAJ.st.set(s,t);}
@@ -3851,7 +3860,7 @@ function kioDatos(m){if(!KIO||!m.tablas)return;const T=m.tablas;
   if(m.org_settings&&m.org_settings.wg)S.wg=Object.assign({fixed:[],pts:[],pct:50},m.org_settings.wg);
   if(m.windguru){WG.doc=m.windguru.doc||WG.doc;WG.spots=m.windguru.spots||WG.spots;}
   const y=(document.scrollingElement||document.documentElement).scrollTop;
-  renderAll();kioApply();setTimeout(()=>{try{(document.scrollingElement||document.documentElement).scrollTop=y;}catch(e){}},900);}
+  renderAll();kioApply();setTimeout(()=>{if(KIO.aj==="achicar"){kioAchicar();return;}try{(document.scrollingElement||document.documentElement).scrollTop=y;}catch(e){}},900);}
 if(KIO)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;
   if(e.data.pm==="datos"){kioDatos(e.data);return;}
   if(e.data.pm==="pos"){liveFeed((e.data.p||[]).filter(p=>p.operation_id===KIO.op));return;}
@@ -4056,7 +4065,23 @@ function ccCard(x,edit){const c=x.cfg,dis=edit?"":" disabled",ops=S.ops.filter(o
   ${Object.keys(grupos).map(g=>`<div class="fg"><span class="lbl">${g}</span>${grupos[g].map(p=>`<label class="chk"><input type="checkbox" data-pp="${p[0]}"${(c.paneles||[]).includes(p[0])?" checked":""}${dis}> ${esc(p[1])}</label>`).join("")}</div>`).join("")}
   <p class="note" style="margin:0">Si hay más paneles tildados que lugares en el mosaico, se muestran por grupos según la rotación (sin rotación, solo el primer grupo).</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${edit?'<button type="button" class="small" data-pg="1">Guardar</button>':""}${x.dev&&CC.dev&&x.dev.id===CC.dev.id?`<button type="button" class="ghost small" data-pab="${x.i}">Abrir en esta PC</button>`:""}${x.tv&&ccEsPlan()?`<button type="button" class="ghost small" data-tvq="${x.tv.id}">Desvincular TV</button>`:""}</div></div>`;}
-async function ccRender(soloLista){const eq=$("ccEq"),sa=$("ccSala"),pa=$("ccPant");
+// Antes de redibujar se guarda lo que el usuario cambió y todavía no guardó (casillas, listas, textos y el foco) y después se repone.
+function ccSnap(){const out={c:[],f:null},ae=document.activeElement;
+  document.querySelectorAll("#secCC input,#secCC select").forEach(i=>{const card=i.closest("[data-pk]");
+    const key=i.id?"#"+i.id:card?(card.dataset.pk+"|"+(i.dataset.pf?"pf:"+i.dataset.pf:i.dataset.pp?"pp:"+i.dataset.pp:"")):"";if(!key||key.endsWith("|"))return;
+    let cambio;if(i.type==="checkbox")cambio=i.checked!==i.defaultChecked;else if(i.tagName==="SELECT")cambio=[...i.options].some(o=>o.selected!==o.defaultSelected);else cambio=i.value!==i.defaultValue;
+    if(cambio)out.c.push([key,i.type==="checkbox"?i.checked:i.value]);if(i===ae)out.f=[key,i.selectionStart,i.selectionEnd];});
+  return out;}
+function ccBuscar(key){if(key[0]==="#")return document.getElementById(key.slice(1));const [pk,w]=key.split("|"),[t,n]=w.split(":");
+  const card=[...document.querySelectorAll("#ccPant [data-pk]")].find(c=>c.dataset.pk===pk);return card?card.querySelector(`[data-${t}="${CSS.escape(n)}"]`):null;}
+function ccRestore(sn){sn.c.forEach(([k,v])=>{const i=ccBuscar(k);if(!i||i.disabled)return;if(i.type==="checkbox"?i.checked===v:i.value===v)return;if(i.type==="checkbox")i.checked=v;else i.value=v;
+    if(i.dataset.pf==="op"){const pl=i.closest("[data-pk]").querySelector("[data-plug]");if(pl)pl.hidden=v!=="consulta";}
+    const card=i.closest("[data-pk]");if(card)card.dataset.sucio="1";});
+  document.querySelectorAll('#ccPant .cccard[data-sucio] [data-pg]').forEach(b=>{b.textContent="Guardar (hay cambios sin guardar)";});
+  if(sn.f){const i=ccBuscar(sn.f[0]);if(i){i.focus({preventScroll:true});try{if(sn.f[1]!=null)i.setSelectionRange(sn.f[1],sn.f[2]);}catch(e){}}}}
+let ccPinta=Promise.resolve();
+function ccRender(soloLista){ccPinta=ccPinta.then(async()=>{const sn=ccSnap();await ccRenderIn(soloLista);ccRestore(sn);}).catch(()=>{});return ccPinta;}
+async function ccRenderIn(soloLista){const eq=$("ccEq"),sa=$("ccSala"),pa=$("ccPant");
   if(!modOn("centro_control")){eq.innerHTML='<span class="muted">El plan de tu empresa no incluye el centro de control.</span>';sa.hidden=pa.hidden=true;return;}
   if(!SES.tok){eq.innerHTML='<span class="muted">Iniciá sesión para usar el centro de control.</span>';sa.hidden=pa.hidden=true;return;}
   if(SES.eph){eq.innerHTML='<span class="muted">En modo solo lectura o demo el centro de control no está disponible.</span>';sa.hidden=pa.hidden=true;return;}
@@ -4108,7 +4133,7 @@ $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.dqt){const r=await SB.c.from("room_devices").delete().eq("id",b.dataset.dqt);$("ccMsg").textContent=r.error?"No se pudo: "+rpcErr(r.error):"Equipo quitado de la sala.";await ccLoad();ccRender();return;}
   if(b.dataset.pg){const card=b.closest("[data-pk]"),k=card.dataset.pk,v=n=>card.querySelector(`[data-pf="${n}"]`).value;
     const cfg={nombre:nmS(v("nombre")).slice(0,40),op:v("op"),lugar:v("lugar")||"",mosaico:+v("mosaico"),rot:+v("rot"),letra:+v("letra"),ajuste:["auto","achicar","no"].includes(v("ajuste"))?v("ajuste"):"auto",paneles:[...card.querySelectorAll("[data-pp]")].filter(x=>x.checked).map(x=>x.dataset.pp)};
-    const st=Object.assign({},CC.room.state);st.pantallas=Object.assign({},st.pantallas||{},{[k]:cfg});await ccGuardarEstado(st,"Pantalla guardada: se actualiza en el momento.");return;}});
+    const st=Object.assign({},CC.room.state);st.pantallas=Object.assign({},st.pantallas||{},{[k]:cfg});if(await ccGuardarEstado(st,"Pantalla guardada: se actualiza en el momento."))ccRender(true);return;}});
 
 // ======================= Versión y novedades =======================
 $("appVer").textContent="Versión "+APP_VERSION;

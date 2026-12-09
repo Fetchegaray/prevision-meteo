@@ -1527,6 +1527,9 @@ const whyTxt=st=>Object.keys(st.p).filter(k=>st.p[k]===2).map(k=>WHY[k]).join(",
 
 // ======================= Mapa =======================
 const map=L.map("map",{zoomControl:true,worldCopyJump:true}).setView([S.place.lat,S.place.lon],9);
+// capas propias: la batimetría queda debajo de rutas y marcas; la posición estimada, encima de todo (también de los waypoints)
+map.createPane("batPane").style.zIndex=350;map.createPane("estPane").style.zIndex=640;
+const estRend=L.svg({pane:"estPane"});
 // OpenStreetMap + señalización náutica de OpenSeaMap (usar la app desde el link publicado)
 const baseOSM=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
 const seamarks=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenSeaMap"});
@@ -1583,7 +1586,7 @@ function drawBath(G){
       const t=L0+" m";ctx.lineWidth=3;ctx.strokeStyle="rgba(255,255,255,.9)";ctx.strokeText(t,mx,my);ctx.fillStyle="#0b2a45";ctx.fillText(t,mx,my);}
   });
   if(bathOv)bathGroup.removeLayer(bathOv);
-  bathOv=L.imageOverlay(cv.toDataURL(),map.getBounds(),{interactive:false,zIndex:250}).addTo(bathGroup);
+  bathOv=L.imageOverlay(cv.toDataURL(),map.getBounds(),{interactive:false,zIndex:250,pane:"batPane"}).addTo(bathGroup);
 }
 let bathTimer=null;
 async function refreshBath(){
@@ -1637,9 +1640,9 @@ function estDraw(){eLayer.clearLayers();const e=estHora(),w=S.route&&S.route.wps
   document.querySelectorAll("#wpBody tr[data-i]").forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle("wpest",!!e&&i===e.i);tr.classList.toggle("wpsig",!!e&&i===e.sig);});
   document.querySelectorAll("#wps .wp").forEach((d,i)=>d.classList.toggle("wpest",!!e&&i===e.i));
   if(!e)return;const ac=cssv("--accent");
-  if(e.leg)L.polyline([[e.leg.a.lat,e.leg.a.lon],[e.leg.b.lat,e.leg.b.lon]],{color:ac,weight:5,opacity:.75,dashArray:"8 8",interactive:false}).addTo(eLayer);
-  L.circleMarker([w[e.i].lat,w[e.i].lon],{radius:17,color:ac,weight:4,fill:false}).bindTooltip(`Estimado: ${esc(w[e.i].name||("WP "+(e.i+1)))}`,{permanent:true,direction:"top",offset:[0,-16],className:"esttip"}).addTo(eLayer);
-  if(e.leg)L.circleMarker([e.pos.lat,e.pos.lon],{radius:8,color:ac,weight:3,dashArray:"3 3",fillColor:"#fff",fillOpacity:.9}).bindTooltip("Posición estimada por el horario (no llega posición de a bordo). "+esc(e.txt)).addTo(eLayer);}
+  if(e.leg)L.polyline([[e.leg.a.lat,e.leg.a.lon],[e.leg.b.lat,e.leg.b.lon]],{color:ac,weight:5,opacity:.9,dashArray:"8 8",interactive:false,pane:"estPane",renderer:estRend}).addTo(eLayer);
+  L.circleMarker([w[e.i].lat,w[e.i].lon],{radius:17,color:ac,weight:5,fill:false,interactive:false,pane:"estPane",renderer:estRend}).bindTooltip(`Estimado: ${esc(w[e.i].name||("WP "+(e.i+1)))}`,{permanent:true,direction:"top",offset:[0,-16],className:"esttip"}).addTo(eLayer);
+  if(e.leg)L.circleMarker([e.pos.lat,e.pos.lon],{radius:8,color:ac,weight:3,dashArray:"3 3",fillColor:"#fff",fillOpacity:.9,pane:"estPane",renderer:estRend}).bindTooltip("Posición estimada por el horario (no llega posición de a bordo). "+esc(e.txt)).addTo(eLayer);}
 setInterval(()=>{if(!document.hidden)estDraw();},60e3);
 function colorSamples(st){sLayer.clearLayers();if(!st)return;st.forEach(x=>{L.circleMarker([x.lat,x.lon],{radius:6,weight:2,color:"#fff",fillOpacity:1,fillColor:cssv(x.cls==="na"?"--muted":"--"+x.cls)}).bindTooltip(esc(x.tip)).addTo(sLayer);});}
 map.on("click",e=>{const p={lat:e.latlng.lat,lon:e.latlng.lng};
@@ -2496,7 +2499,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.7.1",ESQUEMA_REQ=12;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.7.2",ESQUEMA_REQ=12;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},

@@ -30,6 +30,10 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.7.2] · 2026-12-08
+### Corregido
+- Carta: con la batimetría activada, la posición estimada (aro naranja y tramo punteado) quedaba debajo y casi no se veía. Ahora la batimetría va en una capa propia debajo de todo lo dibujado (ruta, puntos del pronóstico, regla, recorrido), y la posición estimada va en una capa encima de todas, incluso de los waypoints.
+
 ## [2.7.1] · 2026-12-08
 ### Agregado
 - Carta y planilla de derrota: si no llega posición del buque (de a bordo o del GPS del equipo en los últimos 30 minutos), se estima dónde está según la hora de partida y la velocidad de la ruta:

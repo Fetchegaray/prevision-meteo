@@ -269,6 +269,7 @@ body.kiosco .khide,body.kiosco header,.kiosco #appNav,.kiosco .modeban,.kiosco .
 .kiosco .tblfix{max-height:calc(100vh - 80px)}
 .kiosco ::-webkit-scrollbar{width:16px;height:16px}.kiosco ::-webkit-scrollbar-thumb{background:#8aa3b5;border-radius:8px;border:3px solid transparent;background-clip:padding-box}
 .hcell.hsel{outline:4px solid var(--accent);outline-offset:-4px}
+.ctldlg{width:min(920px,96vw)}.ctlgrid{display:grid;gap:8px}.ctltile{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:96px;display:flex;flex-direction:column;gap:6px;background:var(--panel);cursor:pointer;user-select:none}.ctltile.sel{outline:3px solid var(--accent)}.ctltile .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 ol.guia{margin:0;padding-left:22px;display:grid;gap:4px}#ccGuia summary{cursor:pointer}
 .kiomsg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:1.1rem;background:var(--bg);z-index:10}
 body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
@@ -1042,6 +1043,13 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
   <div class="hdbody" id="hpApr" hidden></div>
   <div class="hdbody" id="hpNov" hidden><article class="manbody" id="novBody"><p class="muted">Cargando…</p></article></div>
 </aside>
+<dialog id="ctlDlg" aria-labelledby="ctlH" class="ctldlg">
+  <div style="display:flex;gap:8px;align-items:center"><h2 id="ctlH" style="margin:0">Controlar pantalla</h2><span class="sp"></span><button type="button" class="ghost small" id="ctlClose">Cerrar</button></div>
+  <p class="note" style="margin:6px 0">Tocá un panel para mostrarlo y marcarlo en la pantalla. Con la rueda del mouse sobre el panel (o ▲ ▼) lo desplazás. Mientras lo controlás, la rotación se detiene 2 minutos. La primera orden puede tardar hasta 4 segundos; después responde enseguida.</p>
+  <div id="ctlBody" class="stack"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="ghost small" id="ctlSeguir">Seguir con la rotación</button></div>
+  <p class="note" id="ctlMsg" role="status" style="margin:4px 0 0"></p>
+</dialog>
 <dialog id="opDlg" aria-labelledby="opDlgH">
   <h2 id="opDlgH">Nueva operación</h2>
   <form id="opForm" class="stack" style="margin-top:10px">
@@ -2462,7 +2470,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.6.7",ESQUEMA_REQ=11;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.7.0",ESQUEMA_REQ=12;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3939,18 +3947,34 @@ function hostRender(){const st=CCH.state||{},key=CCH.key||"",cfg=Object.assign({
   if(g.querySelector(".tvpair"))g.innerHTML="";
   pan.forEach((k,i)=>{const u=src(k);let c=viejos[u];
     if(!c){c=document.createElement("div");c.className="hcell";c.dataset.listo="";c.innerHTML=`<iframe title="${esc(panelInfo(k)[1])}" src="${esc(u)}"></iframe><span class="hcap">${esc(panelInfo(k)[1])}</span>`;}
-    c.dataset.grupo=String(Math.floor(i/n));const sl=i%n;c.style.gridRow=String(Math.floor(sl/cols)+1);c.style.gridColumn=String(sl%cols+1);
+    c.dataset.p=k;c.dataset.grupo=String(Math.floor(i/n));const sl=i%n;c.style.gridRow=String(Math.floor(sl/cols)+1);c.style.gridColumn=String(sl%cols+1);
     nuevos[u]=c;if(c.parentNode!==g)g.appendChild(c);});
   Object.keys(viejos).forEach(u=>{if(!nuevos[u])viejos[u].remove();});CCH.frames=nuevos;
   const nG=Math.ceil(pan.length/n);
   const mostrar=gi=>{CCH.grupo=gi;Object.values(CCH.frames).forEach(c=>c.classList.toggle("hoff",c.dataset.grupo!==String(gi)));};
-  mostrar(CCH.grupo<nG?CCH.grupo:0);
+  CCH.mostrar=mostrar;mostrar(CCH.grupo<nG?CCH.grupo:0);
   if(nG>1&&+cfg.rot>0){const paso=Math.max(10,+cfg.rot)*1000;
     // Pasa al grupo siguiente cuando sus paneles terminaron de cargar (como máximo espera 90 s).
-    const sig=t0=>{const gi=(CCH.grupo+1)%nG,cs=Object.values(CCH.frames).filter(c=>c.dataset.grupo===String(gi));
+    const sig=t0=>{if(Date.now()<(CCH.pausa||0)){CCH.rotT=setTimeout(()=>sig(t0),2000);return;}const gi=(CCH.grupo+1)%nG,cs=Object.values(CCH.frames).filter(c=>c.dataset.grupo===String(gi));
       if(cs.every(c=>c.dataset.listo)||Date.now()-t0>90e3){mostrar(gi);CCH.rotT=setTimeout(()=>sig(Date.now()),paso);}
       else CCH.rotT=setTimeout(()=>sig(t0),2000);};
     CCH.rotT=setTimeout(()=>sig(Date.now()),paso);}}
+// ---- control remoto desde la PC principal: la pantalla lee sus órdenes (rápido mientras se usa, cada 4 s si no) ----
+function hostMando(m){const c=m.cmd||{};if(c.t==="seguir"){CCH.pausa=0;return;}
+  const cell=Object.values(CCH.frames||{}).find(x=>x.dataset.p===c.p);if(!cell)return;
+  CCH.pausa=Date.now()+120e3;if(cell.classList.contains("hoff")&&CCH.mostrar)CCH.mostrar(+cell.dataset.grupo);
+  Object.values(CCH.frames).forEach(x=>x.classList.toggle("hsel",x===cell));clearTimeout(CCH.selT);CCH.selT=setTimeout(()=>cell.classList.remove("hsel"),8000);
+  const f=cell.querySelector("iframe");const d=c.t==="mov"?+c.d||0:c.t==="tope"?-50:0;
+  if(d)try{f.contentWindow.postMessage({pm:"mover",d},location.origin);}catch(e){}}
+async function hostMandos(){let desde=null;
+  const leer=()=>CCH.tv?SB.c.rpc("tv_mandos",{p_secreto:TVSEC,p_desde:desde}):SB.c.rpc("cc_mandos",{p_room:HOST.sala,p_pantalla:CCH.key,p_desde:desde});
+  const vuelta=async()=>{let espera=4000;
+    try{const {data,error}=await leer();
+      if(error){espera=/PGRST202|does not exist|no existe/i.test(error.code+" "+error.message)?300e3:15e3;}
+      else if(data){if(desde!==null&&(data.mandos||[]).length){(data.mandos||[]).forEach(hostMando);CCH.ultMando=Date.now();}desde=+data.ultimo||desde||0;
+        if(Date.now()-(CCH.ultMando||0)<60e3)espera=700;}}catch(e){espera=15e3;}
+    setTimeout(vuelta,document.hidden?15e3:espera);};
+  vuelta();}
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.pm!=="listo")return;
   Object.values(CCH.frames||{}).forEach(c=>{const f=c.querySelector("iframe");if(f&&f.contentWindow===e.source)c.dataset.listo="1";});});
 async function hostOpNames(){if(!SES.tok&&!CCH.tv)return;try{if(CCH.tv)return;const {data}=await SB.c.from("operations").select("id,name").in("status",["planificada","activa"]);(data||[]).forEach(o=>CCH.opName[o.id]=o.name);}catch(e){}}
@@ -3966,7 +3990,7 @@ async function ccHostStart(){hostBuild();CCH.key=HOST?HOST.key:"";
     COLLS.forEach((c,i)=>{if(!res[i].error)T[c.t]=res[i].data||[];});
     const os=await SB.c.from("org_settings").select("data").eq("org_id",CCH.org).maybeSingle();
     (T.operations||[]).forEach(o=>CCH.opName[o.id]=o.name);hostDatos({tablas:T,org_settings:os.error?null:(os.data&&os.data.data)||null});};
-  await tablas();setInterval(tablas,20e3);
+  await tablas();setInterval(tablas,20e3);if(HOST&&/^[0-9a-f-]{36}:\d{1,2}$/.test(CCH.key))hostMandos();
   try{SB.c.channel("sala-"+HOST.sala).on("postgres_changes",{event:"UPDATE",schema:"public",table:"control_rooms",filter:"id=eq."+HOST.sala},p=>{CCH.state=(p.new&&p.new.state)||{};if(CCH.state.foco&&!CCH.opName[CCH.state.foco])hostOpNames().then(()=>{CCH.sig="";hostRender();});else hostRender();}).subscribe();}catch(e){}
   try{new BroadcastChannel("pm-cc").onmessage=e=>{if(e.data&&e.data.sala===HOST.sala&&e.data.state){CCH.state=e.data.state;hostRender();}};}catch(e){}}
 // ---- TV: vinculación con código y luego mosaico ----
@@ -3986,7 +4010,7 @@ async function HOST_TV(est){CCH.key="tv:"+est.id;
     if(error||!data){try{localStorage.removeItem("pm-tv-secreto");}catch(e){}location.reload();return;}
     (data.tablas.operations||[]).forEach(o=>CCH.opName[o.id]=o.name);CCH.state=(data.sala&&data.sala.state)||{};hostRender();
     hostDatos({tablas:data.tablas,org_settings:data.org_settings,windguru:data.windguru});hostEnviar({pm:"pos",p:data.posiciones||[]});};
-  await carga();setInterval(carga,15e3);
+  await carga();setInterval(carga,15e3);hostMandos();
   setTimeout(()=>location.reload(),Math.max(60e3,Date.parse(est.vence)-Date.now()+5e3));}
 
 // ======================= Herramientas → Centro de control =======================
@@ -4064,7 +4088,29 @@ function ccCard(x,edit){const c=x.cfg,dis=edit?"":" disabled",ops=S.ops.filter(o
     <label class="lbl">Si un panel no entra<select data-pf="ajuste"${dis}>${[["auto","Se desplaza solo"],["achicar","Se achica para que entre"],["no","Queda la barra para moverlo a mano"]].map(([v,t])=>`<option value="${v}"${(c.ajuste||"auto")===v?" selected":""}>${t}</option>`).join("")}</select></label></div>
   ${Object.keys(grupos).map(g=>`<div class="fg"><span class="lbl">${g}</span>${grupos[g].map(p=>`<label class="chk"><input type="checkbox" data-pp="${p[0]}"${(c.paneles||[]).includes(p[0])?" checked":""}${dis}> ${esc(p[1])}</label>`).join("")}</div>`).join("")}
   <p class="note" style="margin:0">Si hay más paneles tildados que lugares en el mosaico, se muestran por grupos según la rotación (sin rotación, solo el primer grupo).</p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">${edit?'<button type="button" class="small" data-pg="1">Guardar</button>':""}${x.dev&&CC.dev&&x.dev.id===CC.dev.id?`<button type="button" class="ghost small" data-pab="${x.i}">Abrir en esta PC</button>`:""}${x.tv&&ccEsPlan()?`<button type="button" class="ghost small" data-tvq="${x.tv.id}">Desvincular TV</button>`:""}</div></div>`;}
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${edit?'<button type="button" class="small" data-pg="1">Guardar</button>':""}${edit&&(x.tv||x.dev)?`<button type="button" class="ghost small" data-ctl="${esc(x.key)}">Controlar</button>`:""}${x.dev&&CC.dev&&x.dev.id===CC.dev.id?`<button type="button" class="ghost small" data-pab="${x.i}">Abrir en esta PC</button>`:""}${x.tv&&ccEsPlan()?`<button type="button" class="ghost small" data-tvq="${x.tv.id}">Desvincular TV</button>`:""}</div></div>`;}
+// ---- control remoto: diálogo en la PC principal ----
+const CTL={key:"",cola:0,t:null,sel:""};
+async function ctlEnviar(cmd){const {error}=await SB.c.rpc("cc_mando",{p_room:CC.room.id,p_pantalla:CTL.key,p_cmd:cmd});
+  $("ctlMsg").textContent=error?"No se pudo: "+(/PGRST202|cc_mando/i.test(error.code+" "+error.message)?"falta ejecutar en Supabase el SQL 012_control_remoto.sql.":rpcErr(error)):"";}
+function ctlAbrir(key){CTL.key=key;CTL.sel="";const st=CC.room.state||{},cfg=Object.assign({},PCFG_DEF,(st.pantallas||{})[key]||{});
+  const n=[1,2,4,6].includes(+cfg.mosaico)?+cfg.mosaico:4,cols=n===1?1:n===2?2:n===4?2:3;
+  const pan=(cfg.paneles||[]).filter(k=>panelInfo(k)&&(cfg.op!=="consulta"||k==="consulta"||k==="ops"));
+  const card=[...document.querySelectorAll("#ccPant [data-pk]")].find(c=>c.dataset.pk===key);$("ctlH").textContent="Controlar · "+(card?card.querySelector("b").textContent:"pantalla");
+  const grupos=[];for(let i=0;i<pan.length;i+=n)grupos.push(pan.slice(i,i+n));
+  $("ctlBody").innerHTML=pan.length?grupos.map((g,gi)=>`${grupos.length>1?`<div class="lbl">Grupo ${gi+1}</div>`:""}<div class="ctlgrid" style="grid-template-columns:repeat(${cols},1fr)">${g.map(k=>`<div class="ctltile" data-cp="${esc(k)}" tabindex="0"><b>${esc(panelInfo(k)[1])}</b><div class="row"><button type="button" class="ghost small" data-cm="tope">⤒ Arriba</button><button type="button" class="ghost small" data-cm="arr">▲</button><button type="button" class="ghost small" data-cm="aba">▼</button></div></div>`).join("")}</div>`).join(""):'<span class="muted">Esta pantalla no tiene paneles elegidos.</span>';
+  $("ctlMsg").textContent="";$("ctlDlg").showModal();}
+$("ctlClose").addEventListener("click",()=>$("ctlDlg").close());
+$("ctlSeguir").addEventListener("click",()=>{ctlEnviar({t:"seguir"});$("ctlMsg").textContent="La pantalla sigue con la rotación.";});
+$("ctlBody").addEventListener("click",e=>{const t=e.target.closest("[data-cp]");if(!t)return;const p=t.dataset.cp,b=e.target.closest("[data-cm]");
+  document.querySelectorAll("#ctlBody .ctltile").forEach(x=>x.classList.toggle("sel",x===t));CTL.sel=p;
+  if(!b){ctlEnviar({t:"ver",p});return;}const m=b.dataset.cm;
+  ctlEnviar(m==="tope"?{t:"tope",p}:{t:"mov",p,d:m==="arr"?-1:1});});
+// la rueda se junta y se manda cada 250 ms (una orden por tanda)
+$("ctlBody").addEventListener("wheel",e=>{const t=e.target.closest("[data-cp]");if(!t)return;e.preventDefault();
+  if(CTL.sel!==t.dataset.cp){document.querySelectorAll("#ctlBody .ctltile").forEach(x=>x.classList.toggle("sel",x===t));CTL.sel=t.dataset.cp;}
+  CTL.cola+=e.deltaMode===1?e.deltaY*40:e.deltaY;if(CTL.t)return;
+  CTL.t=setTimeout(()=>{const d=Math.max(-5,Math.min(5,Math.round(CTL.cola/350*100)/100));CTL.cola=0;CTL.t=null;if(d)ctlEnviar({t:"mov",p:CTL.sel,d});},250);},{passive:false});
 // Antes de redibujar se guarda lo que el usuario cambió y todavía no guardó (casillas, listas, textos y el foco) y después se repone.
 function ccSnap(){const out={c:[],f:null},ae=document.activeElement;
   document.querySelectorAll("#secCC input,#secCC select").forEach(i=>{const card=i.closest("[data-pk]");
@@ -4120,6 +4166,7 @@ $("secCC").addEventListener("change",async e=>{const t=e.target;
   if(t.id==="ccMulti"){const st=Object.assign({},CC.room.state,{multi:t.checked});await ccGuardarEstado(st);return;}
   if(t.dataset.pf==="op"){const card=t.closest("[data-pk]");card.querySelector("[data-plug]").hidden=t.value!=="consulta";}});
 $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ctl){ctlAbrir(b.dataset.ctl);return;}
   if(b.id==="ccDet"){ccDetectar();return;}
   if(b.dataset.pab!=null){ccAbrir(+b.dataset.pab);return;}
   if(b.id==="ccAbrirTodas"){(CC.dev.screens||[]).forEach((s,i)=>ccAbrir(i));return;}
@@ -4138,7 +4185,7 @@ $("secCC").addEventListener("click",async e=>{const b=e.target.closest("button")
 // ======================= Versión y novedades =======================
 $("appVer").textContent="Versión "+APP_VERSION;
 const ESQ={v:null};
-const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquema"};
+const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquema",12:"012_control_remoto"};
 async function esqCheck(){if(!SES.tok||!SB.c)return;
   const {data,error}=await SB.c.rpc("esquema_version");ESQ.v=error?0:data;
   if(!(SB.ctx&&SB.ctx.platform_admin)||ESQ.v>=ESQUEMA_REQ){$("esqBan").hidden=true;return;}

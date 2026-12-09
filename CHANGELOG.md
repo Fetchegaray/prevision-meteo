@@ -26,8 +26,22 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 009_seguridad | 2.5.0 | Aislamiento entre empresas, monitor de ciberseguridad, respuesta a incidentes |
 | 010_centro_control | 2.6.0 | Salas, equipos, TV con código, posición en vivo |
 | 011_version_esquema | 2.6.1 | Número de versión de la base (la app y el servidor avisan si falta un SQL) |
+| 012_control_remoto | 2.7.0 | Control remoto de las pantallas desde la PC principal (elegir y desplazar paneles) |
 
 ---
+
+## [2.7.0] · 2026-12-08
+### Agregado
+- Centro de control: control remoto de las pantallas desde la PC principal. En la tarjeta de cada TV o pantalla de otra PC, el botón «Controlar» abre un dibujo de su mosaico:
+  - Tocando un panel, se muestra y queda marcado en la pantalla.
+  - Con la rueda del mouse sobre el panel (o con ▲ ▼ y «⤒ Arriba») se desplaza.
+  - Mientras se controla, la rotación se detiene 2 minutos. «Seguir con la rotación» la retoma antes.
+  - La primera orden puede tardar hasta 4 segundos; después responden en menos de 1 segundo.
+### Seguridad
+- Solo pueden mandar órdenes el titular, el administrador o el planificador de la empresa, con doble factor. Cada TV lee solo sus órdenes con su vinculación; las ventanas de pantalla, solo usuarios de la empresa.
+- Las órdenes son cortas y de tipos fijos, tienen un freno de 600 por minuto por sala y se borran solas a los 2 minutos.
+### Base de datos
+- SQL nuevo **012_control_remoto.sql**: tabla interna `app.sala_mandos` (sin acceso directo) y funciones `cc_mando`, `cc_mandos` y `tv_mandos`.
 
 ## [2.6.7] · 2026-12-08
 ### Corregido

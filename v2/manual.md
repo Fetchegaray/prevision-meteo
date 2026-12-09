@@ -180,6 +180,14 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 
 **Mover los paneles con el control remoto o el teclado:** con ← y → elegís un panel (queda marcado con un borde) y con ↑ y ↓ lo desplazás. Con el control con puntero (LG Magic Remote), poné el puntero sobre el panel y usá la rueda.
 
+**Controlar una pantalla desde la PC principal:** en la tarjeta de una TV o de una pantalla de otra PC, tocá «Controlar». Aparece un dibujo de su mosaico:
+- Tocá un panel para mostrarlo y marcarlo en la pantalla.
+- Con la rueda del mouse sobre el panel, o con ▲ ▼, lo desplazás. «⤒ Arriba» lo vuelve al principio.
+- Mientras lo controlás, la rotación se detiene 2 minutos; «Seguir con la rotación» la retoma antes.
+- La primera orden puede tardar hasta 4 segundos; después responde enseguida.
+- Lo pueden usar el titular, el administrador o el planificador. Necesita el SQL 012 en la base.
+- Para usar un solo mouse en varias PC con Windows, también sirve «Mouse without Borders» (gratis, dentro de PowerToys de Microsoft): pasás de una PC a otra llevando el mouse al borde de la pantalla.
+
 **Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Solo pueden unirse PC con un usuario de la misma empresa: desde otra empresa no se ve ni se puede tocar la sala. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
 - Tamaño de letra: de 80 % a 200 %, para leer de lejos.
 Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Si cambian los datos (una operación, la corrección de combustible, un buque), las pantallas también se actualizan solas: la TV en hasta 15 segundos y las PC en hasta 20, sin recargar. Las pantallas solo muestran: no guardan cambios.

@@ -188,6 +188,12 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 - Lo pueden usar el titular, el administrador o el planificador. Necesita el SQL 012 en la base.
 - Para usar un solo mouse en varias PC con Windows, también sirve «Mouse without Borders» (gratis, dentro de PowerToys de Microsoft): pasás de una PC a otra llevando el mouse al borde de la pantalla.
 
+**Posición estimada por horario:** si no llega posición del buque (de a bordo o del GPS del equipo) desde hace 30 minutos, la carta y la planilla de derrota muestran dónde debería estar según la partida y las velocidades de la ruta:
+- El último waypoint pasado queda marcado en la carta («Estimado: …») y en la planilla; el siguiente, resaltado más suave.
+- El tramo en curso se ve punteado, con un punto en la posición estimada.
+- Una nota indica hacia qué waypoint navega y a qué hora llegaría, o si está en una detención o ya arribó.
+- Se actualiza cada minuto. Cuando vuelve a llegar posición real, la estimación desaparece.
+
 **Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Solo pueden unirse PC con un usuario de la misma empresa: desde otra empresa no se ve ni se puede tocar la sala. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
 - Tamaño de letra: de 80 % a 200 %, para leer de lejos.
 Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Si cambian los datos (una operación, la corrección de combustible, un buque), las pantallas también se actualizan solas: la TV en hasta 15 segundos y las PC en hasta 20, sin recargar. Las pantallas solo muestran: no guardan cambios.

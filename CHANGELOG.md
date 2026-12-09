@@ -30,6 +30,16 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.7.1] · 2026-12-08
+### Agregado
+- Carta y planilla de derrota: si no llega posición del buque (de a bordo o del GPS del equipo en los últimos 30 minutos), se estima dónde está según la hora de partida y la velocidad de la ruta:
+  - El último waypoint pasado queda marcado en la carta («Estimado: …») y en la planilla.
+  - El tramo en curso se ve punteado, con un punto en la posición estimada.
+  - El waypoint siguiente queda resaltado más suave en la planilla.
+  - Una nota indica el próximo waypoint y su hora estimada de arribo, o la detención o el arribo final.
+  - Se actualiza cada minuto. Cuando llega posición real, la estimación desaparece sola.
+  - Funciona también en las pantallas y la TV.
+
 ## [2.7.0] · 2026-12-08
 ### Agregado
 - Centro de control: control remoto de las pantallas desde la PC principal. En la tarjeta de cada TV o pantalla de otra PC, el botón «Controlar» abre un dibujo de su mosaico:

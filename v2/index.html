@@ -270,6 +270,9 @@ body.kiosco .khide,body.kiosco header,.kiosco #appNav,.kiosco .modeban,.kiosco .
 .kiosco ::-webkit-scrollbar{width:16px;height:16px}.kiosco ::-webkit-scrollbar-thumb{background:#8aa3b5;border-radius:8px;border:3px solid transparent;background-clip:padding-box}
 .hcell.hsel{outline:4px solid var(--accent);outline-offset:-4px}
 .ctldlg{width:min(920px,96vw)}.ctlgrid{display:grid;gap:8px}.ctltile{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:96px;display:flex;flex-direction:column;gap:6px;background:var(--panel);cursor:pointer;user-select:none}.ctltile.sel{outline:3px solid var(--accent)}.ctltile .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.estnote{margin:0 0 6px;padding:6px 10px;border-left:4px solid var(--accent);background:var(--panel)}
+tr.wpest td{background:color-mix(in srgb,var(--accent) 16%,transparent)!important}tr.wpsig td{background:color-mix(in srgb,var(--accent) 6%,transparent)!important}
+.wp.wpest{outline:2px solid var(--accent);border-radius:8px}.esttip{font-weight:700}
 ol.guia{margin:0;padding-left:22px;display:grid;gap:4px}#ccGuia summary{cursor:pointer}
 .kiomsg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:1.1rem;background:var(--bg);z-index:10}
 body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
@@ -640,6 +643,7 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
       <label for="wpDep">Partida<input type="datetime-local" id="wpDep"></label>
       <label for="wpUtc">Hora<select id="wpUtc"><option value="0">Hora local</option><option value="1">UTC</option></select></label>
     </div>
+    <p class="note estnote" id="wpEst" role="status" hidden></p>
     <div class="tbl"><table class="wpt"><thead><tr><th>P</th><th>Para waypoint</th><th title="Pedir pronóstico de Windguru en este waypoint">Windguru</th><th>Modo del tramo</th><th>Marcación °T (carta)</th><th>Marc. calc.</th><th>Dist. tramo</th><th>Distancia total</th><th>Latitud</th><th>Longitud</th><th>TEC</th><th>Velocidad</th><th>ETA</th><th>Detención en el WP</th><th>ETD</th><th>Notas</th><th></th></tr></thead><tbody id="wpBody"></tbody></table></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center" class="noprint">
       <button type="button" class="ghost small" id="wpAdd">Agregar waypoint</button>
@@ -1615,7 +1619,28 @@ function drawMap(fit){
     w.forEach((p,i)=>{const m=L.marker([p.lat,p.lon],{icon:icon(cssv(nav&&i===S.nav.active?"--accent":"--ink"),i+1),draggable:!nav,title:p.name||("WP "+(i+1))}).addTo(rLayer);
       m.on("dragend",e=>{const q=e.target.getLatLng();w[i].lat=q.lat;w[i].lon=q.lng;save();routeChanged();});});
     if(fit&&w.length)map.fitBounds(L.latLngBounds(w.map(p=>[p.lat,p.lon])).pad(0.2));}
+  estDraw();
 }
+// ---- posición estimada por el horario de la ruta (solo cuando no llega posición real del buque) ----
+const eLayer=L.layerGroup().addTo(map);
+const posReal=()=>!!((LIVE.last&&Date.now()-LIVE.last<30*6e4)||(NV.watch!=null&&NV.fix));
+function estHora(){if(S.mode==="point"||!S.route||!S.route.dep||posReal())return null;const w=S.route.wps;if(w.length<2)return null;
+  const LI=legsInfo();if(LI.tt==null||!LI.legs.length)return null;const dep=S.route.dep,h=(Date.now()-dep)/36e5;
+  if(h<0||h>LI.tEnd+24)return null;const nm=i=>w[i].name||("WP "+(i+1)),at=x=>dep+x*36e5;
+  if(h>=LI.tEnd)return {i:w.length-1,sig:null,pos:w[w.length-1],txt:`Arribo estimado a «${nm(w.length-1)}» a las ${hhmm(at(LI.tEnd))}.`};
+  const sp=LI.stops.find(x=>h>=x.h0&&h<x.h1);
+  if(sp)return {i:sp.i,sig:sp.i+1<w.length?sp.i+1:null,pos:w[sp.i],txt:`En «${nm(sp.i)}» (${sp.type.toLowerCase()}) hasta las ${hhmm(at(sp.h1))}.`};
+  const L0=LI.legs.filter(l=>l.t0!=null&&h>=l.t0).pop()||LI.legs[0];const fr=L0.dt?clamp((h-L0.t0)/L0.dt,0,1):1;
+  return {i:L0.i,sig:L0.i+1,leg:L0,pos:interp(L0.a,L0.b,fr),txt:`Pasó «${nm(L0.i)}»; navega hacia «${nm(L0.i+1)}», arribo estimado ${hhmm(at(L0.t0+L0.dt))} (${f(fr*L0.d,1)} de ${f(L0.d,1)} nm del tramo).`};}
+function estDraw(){eLayer.clearLayers();const e=estHora(),w=S.route&&S.route.wps||[];
+  const nota=$("wpEst");if(nota){nota.hidden=!e;nota.textContent=e?"Sin posición de a bordo · Estimado por el horario de la ruta: "+e.txt:"";}
+  document.querySelectorAll("#wpBody tr[data-i]").forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle("wpest",!!e&&i===e.i);tr.classList.toggle("wpsig",!!e&&i===e.sig);});
+  document.querySelectorAll("#wps .wp").forEach((d,i)=>d.classList.toggle("wpest",!!e&&i===e.i));
+  if(!e)return;const ac=cssv("--accent");
+  if(e.leg)L.polyline([[e.leg.a.lat,e.leg.a.lon],[e.leg.b.lat,e.leg.b.lon]],{color:ac,weight:5,opacity:.75,dashArray:"8 8",interactive:false}).addTo(eLayer);
+  L.circleMarker([w[e.i].lat,w[e.i].lon],{radius:17,color:ac,weight:4,fill:false}).bindTooltip(`Estimado: ${esc(w[e.i].name||("WP "+(e.i+1)))}`,{permanent:true,direction:"top",offset:[0,-16],className:"esttip"}).addTo(eLayer);
+  if(e.leg)L.circleMarker([e.pos.lat,e.pos.lon],{radius:8,color:ac,weight:3,dashArray:"3 3",fillColor:"#fff",fillOpacity:.9}).bindTooltip("Posición estimada por el horario (no llega posición de a bordo). "+esc(e.txt)).addTo(eLayer);}
+setInterval(()=>{if(!document.hidden)estDraw();},60e3);
 function colorSamples(st){sLayer.clearLayers();if(!st)return;st.forEach(x=>{L.circleMarker([x.lat,x.lon],{radius:6,weight:2,color:"#fff",fillOpacity:1,fillColor:cssv(x.cls==="na"?"--muted":"--"+x.cls)}).bindTooltip(esc(x.tip)).addTo(sLayer);});}
 map.on("click",e=>{const p={lat:e.latlng.lat,lon:e.latlng.lng};
   if(ruler.on){rulerClick(e.latlng);return;}
@@ -1715,6 +1740,7 @@ function renderWpTable(){
       <td style="white-space:nowrap"><select data-f="stopT" aria-label="Tipo de detención WP ${i+1}"><option value="">—</option>${STOPS.map(x=>`<option${p.stopT===x?" selected":""}>${x}</option>`).join("")}</select> <input class="n3" data-f="stopH" type="number" min="0" step="0.5" value="${p.stopH??""}" placeholder="h" aria-label="Horas de detención WP ${i+1}"></td>
       <td>${etd==null||!sh?'<span class="muted">—</span>':whenR(etd)}</td><td><input class="nt" data-f="note" value="${esc(p.note||"")}" aria-label="Notas WP ${i+1}"></td>
       <td><button type="button" class="ghost small" data-mv="-1" aria-label="Subir">↑</button> <button type="button" class="ghost small" data-mv="1" aria-label="Bajar">↓</button> <button type="button" class="ghost small" data-del="1" aria-label="Quitar">✕</button></td></tr>`;}).join("");
+  estDraw();
 }
 $("wpBody").addEventListener("change",e=>{const inp=e.target.closest("[data-f]");if(!inp)return;const i=+inp.closest("tr").dataset.i,k=inp.dataset.f,v=inp.value;
   const w=S.route.wps[inp.dataset.leg!=null?+inp.dataset.leg:i];
@@ -2470,7 +2496,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.7.0",ESQUEMA_REQ=12;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.7.1",ESQUEMA_REQ=12;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3768,7 +3794,7 @@ function liveFeed(rows){if(NV.watch!=null)return;   // si este equipo tiene su p
   (rows||[]).slice().sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).forEach(r=>{const t=Date.parse(r.at);if(!(t>LIVE.last))return;LIVE.last=t;LIVE.pos.push(r);if(LIVE.pos.length>3000)LIVE.pos.shift();
     onFix({coords:{latitude:+r.lat,longitude:+r.lon,speed:r.sog!=null?r.sog/1.94384:null,heading:r.cog!=null?+r.cog:null,accuracy:r.acc!=null?+r.acc:null},timestamp:t},true);});
   if(LIVE.last){const m=Math.round((Date.now()-LIVE.last)/6e4);$("nStatus").textContent=`Posición recibida de a bordo: ${dayName(LIVE.last)} ${hhmm(LIVE.last)}${m>=2?` (hace ${m} min)`:""}.`;}
-  if(S.ui&&S.ui.view==="op"&&S.ui.step==="comb")renderFuelLive();}
+  if(S.ui&&S.ui.view==="op"&&S.ui.step==="comb")renderFuelLive();estDraw();}
 async function liveStart(opId){try{$("nShare").checked=!!(S.nav&&S.nav.share);}catch(e){}if(LIVE.op===opId)return;liveStop();LIVE.op=opId;LIVE.pos=[];LIVE.last=0;
   if(NV.watch==null){NV.track=[];NV.fix=null;NV.prev=null;}
   if(KIO&&KIO.tv)return;                                   // la TV recibe las posiciones con sus datos

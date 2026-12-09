@@ -179,9 +179,9 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 
 **Mover los paneles con el control remoto o el teclado:** con ← y → elegís un panel (queda marcado con un borde) y con ↑ y ↓ lo desplazás. Con el control con puntero (LG Magic Remote), poné el puntero sobre el panel y usá la rueda.
 
-**Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
+**Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Solo pueden unirse PC con un usuario de la misma empresa: desde otra empresa no se ve ni se puede tocar la sala. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
 - Tamaño de letra: de 80 % a 200 %, para leer de lejos.
-Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Las pantallas solo muestran: no guardan cambios.
+Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Si cambian los datos (una operación, la corrección de combustible, un buque), las pantallas también se actualizan solas: la TV en hasta 15 segundos y las PC en hasta 20, sin recargar. Las pantallas solo muestran: no guardan cambios.
 
 **TV por WiFi:**
 - Cualquier TV con navegador: abrí en la TV la dirección que muestra el centro de control (termina en «?tv»). Aparece un código de 6 números; escribilo en «Vincular TV». La TV queda vinculada 24 horas, solo para ver, sin usuario. Después hay que vincularla de nuevo. «Desvincular TV» la corta antes.

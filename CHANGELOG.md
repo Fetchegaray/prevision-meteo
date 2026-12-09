@@ -29,6 +29,13 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.6] · 2026-12-08
+### Corregido
+- Pantallas y TV: los cambios en los datos (por ejemplo, la corrección del consumo de combustible de una operación, un buque o un perfil) no llegaban a los paneles hasta recargar la página. Ahora la pantalla revisa los datos (la TV cada 15 segundos, la PC cada 20) y, si algo cambió, los paneles se redibujan solos sin recargar.
+### Cambiado
+- La TV hace una sola consulta para todos sus paneles, en lugar de una por panel.
+- La guía de armado aclara que solo se unen PC con usuarios de la misma empresa (lo controla la base de datos).
+
 ## [2.6.5] · 2026-12-08
 ### Agregado
 - Pantallas y TV: nueva opción «Si un panel no entra», en la tarjeta de cada pantalla. Puede desplazarse solo (opción inicial: baja despacio, espera, vuelve arriba y se detiene 20 s si alguien lo mueve a mano), achicarse para que entre o dejar la barra para moverlo a mano.

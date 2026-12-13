@@ -27,8 +27,30 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 010_centro_control | 2.6.0 | Salas, equipos, TV con código, posición en vivo |
 | 011_version_esquema | 2.6.1 | Número de versión de la base (la app y el servidor avisan si falta un SQL) |
 | 012_control_remoto | 2.7.0 | Control remoto de las pantallas desde la PC principal (elegir y desplazar paneles) |
+| 013_compartir_operaciones | 2.8.0 | Compartir operaciones entre empresas (vinculadas o independientes) y permisos por empresa |
 
 ---
+
+## [2.8.0] · 2026-12-13
+### Cambiado
+- La app siempre abre en **Inicio**, para elegir con qué trabajar. Antes volvía a la última pantalla (por ejemplo, la última operación consultada).
+### Agregado
+- **Herramientas → Compartir operaciones:** se puede pasar una operación completa a otro usuario de la plataforma sin descargar ni mandar archivos. La copia queda en la empresa de ese usuario (si está en varias, se elige cuál):
+  - El destinatario se busca por su correo exacto. El administrador de la plataforma ve además la lista de usuarios.
+  - Se copian la operación (derrota, ventanas, lugar), el buque, el perfil de límites, los partes de combustible del buque desde la partida y las mediciones de corriente y visibilidad tomadas a menos de 20 km de la derrota en esas fechas. El grupo de cámaras no se copia.
+  - **Cambios compartidos:** las dos copias quedan vinculadas y lo que cambia una empresa (operación, buque, perfil, partes, mediciones) pasa a la otra. La app trae esos cambios sola cada minuto y medio, si no hay nada sin guardar.
+  - **Cambios independientes:** se copia una vez y cada empresa sigue por su cuenta.
+  - Quien compartió puede pasar una vinculada a independiente, o dejar de compartirla. Al dejar de compartir elige si a la otra empresa le queda la operación (sin el buque, el perfil, los partes ni las mediciones que le llegaron) o se la quita.
+  - Al cerrar una operación recibida como copia independiente, la app avisa qué buques y perfiles no son de la flota propia y ofrece borrarlos.
+  - Las operaciones muestran «Compartida con…», «Vinculada con…» o «Recibida de…». Inicio avisa las invitaciones para aceptar y lo recibido en la última semana.
+- **Permisos por empresa** (solo el administrador de la plataforma, en la misma pestaña): si la empresa puede compartir, qué roles pueden, usuarios que se agregan o se sacan, y si lo que comparte lo tiene que aceptar la empresa que recibe (su titular o su administrador). Por defecto ninguna empresa puede compartir, salvo el administrador de la plataforma.
+### Seguridad
+- Todo pasa por funciones con doble factor; las tablas nuevas son internas, sin acceso directo. Solo quien compartió puede independizar o dejar de compartir. La búsqueda por correo no muestra usuarios de otras empresas salvo al administrador de la plataforma.
+- Cada paso queda en la auditoría de las dos empresas (compartir, recibir, aceptar, rechazar, independizar, dejar de compartir, cambios de permisos).
+### Base de datos
+- SQL nuevo **013_compartir_operaciones.sql**: tablas internas `app.op_share_cfg`, `app.op_shares` y `app.op_share_map`; columna `shared_from` en operaciones, buques, perfiles, partes y mediciones; espejo de cambios entre empresas; funciones `compartir_puedo`, `compartir_destinos`, `compartir_operacion`, `compartir_responder`, `compartir_independizar`, `compartir_terminar`, `compartir_lista`, `adm_compartir_cfg` y `adm_compartir_cfg_guardar`.
+### Servidor
+- Sin cambios: no hay sitios externos, rutas ni archivos nuevos.
 
 ## [2.7.2] · 2026-12-08
 ### Corregido

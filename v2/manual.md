@@ -34,7 +34,7 @@ Botón «Salir» arriba a la derecha. Si hay cambios pendientes, la app termina 
 
 ## Inicio
 
-Muestra tu nombre, empresa, plan y rol; las operaciones activas y planificadas (tocá una para abrirla); los lugares guardados (tocá uno para consultar su pronóstico) y el estado de Windguru. Botones «Nueva operación» y «Consulta rápida».
+La app siempre abre en Inicio. Muestra tu nombre, empresa, plan y rol; las operaciones activas y planificadas (tocá una para abrirla); los lugares guardados (tocá uno para consultar su pronóstico) y el estado de Windguru. Botones «Nueva operación» y «Consulta rápida». Si otra empresa te compartió una operación, Inicio lo avisa: las invitaciones para aceptar o rechazar y lo que recibiste en la última semana, con el botón «Abrir».
 
 ## Operaciones
 
@@ -211,6 +211,27 @@ Solo para el administrador de la plataforma. Muestra el estado del servidor que 
 
 ### Cuenta y usuarios
 Tus datos, rol, plan y módulos; cambio de contraseña (12 caracteres o más). Para titulares y administradores, la administración de usuarios (ver «Usuarios, roles y modos»). Para el administrador de la plataforma, también las empresas. Al pie, los últimos movimientos (auditoría).
+
+### Compartir operaciones
+Pasa una operación completa a otro usuario de la plataforma, sin descargar ni mandar archivos. La copia queda en la empresa de ese usuario y la ve todo su equipo.
+
+1. Elegí la operación y escribí el correo exacto del destinatario. Tocá «Buscar destinatario». Si está en varias empresas, elegí a cuál va.
+2. Elegí los cambios:
+   - **Compartidos:** las dos empresas trabajan sobre la misma operación. Lo que cambia una (derrota, ventanas, estado, buque, perfil, partes de combustible, mediciones) le llega a la otra. La app trae los cambios sola cada minuto y medio, cuando no tenés nada sin guardar.
+   - **Independientes:** se hace una copia y cada empresa sigue por su cuenta.
+3. Tocá «Compartir». Si la empresa tiene que esperar aceptación, al otro le llega una invitación (la acepta su titular o su administrador). Si no, la copia aparece directamente.
+
+Se copian la operación, el buque, el perfil de límites (con el nombre de tu empresa entre paréntesis), los partes de combustible del buque desde un día antes de la partida y las mediciones de corriente y visibilidad tomadas a menos de 20 km de la derrota o del lugar en esas fechas. El grupo de cámaras no se copia.
+
+En la tabla de abajo están las operaciones que compartiste y las que recibiste. Si la compartiste vos:
+- **Pasar a independiente:** se corta el vínculo y cada empresa sigue con su copia.
+- **Dejar de compartir:** elegís si a la otra empresa le dejás la operación (sin tu buque, tu perfil, tus partes ni tus mediciones) o se la quitás. Ojo: si el otro cargó partes en tu buque, se van con el buque.
+
+Una operación recibida vinculada solo la puede compartir la empresa que la creó. Si borrás una operación vinculada en tu empresa, se corta el vínculo y la otra conserva la suya.
+
+Al cerrar una operación que recibiste como copia independiente, la app te avisa qué buques y perfiles vinieron con ella y no son de tu flota, y te ofrece borrarlos. Si borrás un buque, también se borran sus partes.
+
+**Permisos por empresa** (solo el administrador de la plataforma): para cada empresa se define si puede compartir, qué roles pueden hacerlo, excepciones por usuario («Puede compartir» o «No puede compartir» aunque su rol diga otra cosa) y si lo que comparte lo tiene que aceptar la empresa que recibe. Por defecto ninguna empresa puede compartir. El administrador de la plataforma siempre puede.
 
 ## Usuarios, roles y modos
 

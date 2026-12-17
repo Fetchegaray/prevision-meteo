@@ -244,7 +244,9 @@ Al cerrar una operación que recibiste como copia independiente, la app te avisa
 - Administrador de la plataforma: además da de alta, edita, da de baja y borra empresas.
 
 ### Alta, cambios y baja de usuarios
-Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un correo que ya tiene cuenta en la plataforma (por ejemplo, en otra empresa) solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna, queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
+Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un correo que ya tiene cuenta en la plataforma (por ejemplo, en otra empresa) solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna (ni acá ni en BP-cal), queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
+
+La misma cuenta sirve para BP-cal, la calculadora de bollard pull del paquete: se entra con el mismo correo, contraseña y segundo factor, y la primera vez BP-cal arma la empresa con el mismo rol. Los datos de BP-cal se guardan aparte.
 
 ### Módulos
 Cada plan (Personal, Profesional, Empresa) incluye módulos: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. En la columna Módulos se destilda lo que un usuario no debe ver.

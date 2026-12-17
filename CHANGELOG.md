@@ -28,8 +28,22 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 011_version_esquema | 2.6.1 | Número de versión de la base (la app y el servidor avisan si falta un SQL) |
 | 012_control_remoto | 2.7.0 | Control remoto de las pantallas desde la PC principal (elegir y desplazar paneles) |
 | 013_compartir_operaciones | 2.8.0 | Compartir operaciones entre empresas (vinculadas o independientes) y permisos por empresa |
+| 014_bpcal | 2.8.1 | Base propia de BP-cal (calculadora de bollard pull) con el mismo inicio de sesión; la baja de usuarios y el monitor tienen en cuenta a BP-cal |
 
 ---
+
+## [2.8.1] · 2026-12-17
+### Agregado
+- **Misma cuenta para BP-cal:** los usuarios de Previsión meteorológica entran a BP-cal (calculadora de bollard pull, `Fetchegaray/BP-cal`) con el mismo correo, contraseña y segundo factor. La primera vez que entran, BP-cal les crea su empresa con el mismo rol. Los datos de BP-cal se guardan aparte y no se mezclan con los de esta app.
+### Cambiado
+- **Baja de un usuario:** si el usuario sigue en alguna empresa de BP-cal, su cuenta no se bloquea al darlo de baja acá; solo deja de ver esta empresa.
+- **Cuentas compartidas:** un usuario que también está en otra empresa de BP-cal cuenta como «de otra empresa». Su contraseña y su segundo factor los cambia el administrador de la plataforma, igual que con dos empresas de Previsión meteorológica.
+### Seguridad
+- El monitor de seguridad no cuenta como «usuarios sin empresa» a los que están solo en BP-cal, y suma los cambios de roles, empresas y contraseñas de BP-cal con los mismos avisos.
+### Base de datos
+- SQL nuevo **014_bpcal.sql**, después de 013. Crea el esquema `bpcal` (empresas, usuarios, flota, cálculos, preferencias y registro), las funciones `bpcal_*` y el bucket privado `bpcal-certificados`. Redefine `app.otra_empresa`, `adm_usuario_baja` y `seg_eventos`. Esta app no lo necesita para funcionar, pero conviene ejecutarlo antes de usar BP-cal con sesión.
+### Servidor
+- Sin cambios.
 
 ## [2.8.0] · 2026-12-13
 ### Cambiado

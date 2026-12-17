@@ -29,8 +29,18 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 012_control_remoto | 2.7.0 | Control remoto de las pantallas desde la PC principal (elegir y desplazar paneles) |
 | 013_compartir_operaciones | 2.8.0 | Compartir operaciones entre empresas (vinculadas o independientes) y permisos por empresa |
 | 014_bpcal | 2.8.1 | Base propia de BP-cal (calculadora de bollard pull) con el mismo inicio de sesión; la baja de usuarios y el monitor tienen en cuenta a BP-cal |
+| 015_bpcal_ayuda_buques | 2.8.2 | BP-cal: ayuda con IA propia, últimos movimientos e importación de buques de meteo |
 
 ---
+
+## [2.8.2] · 2026-12-17
+### Agregado
+- **BP-cal puede traer los buques de esta app:** un usuario que está en las dos apps elige buques de sus empresas de acá y los suma a la flota de BP-cal (nombre, tipo y MMSI). Acá no cambia nada.
+### Base de datos
+- SQL nuevo **015_bpcal_ayuda_buques.sql**, después de 014: ayuda con IA de BP-cal (conocimiento y consultas aparte de los de esta app, en el esquema `bpcal`), últimos movimientos de las empresas de BP-cal y lista de buques para importar (`bpcal_meteo_buques`, solo de las empresas del usuario).
+- Función de IA nueva **`ayuda-bpcal`** en `supabase/functions/`. Usa la misma clave `ANTHROPIC_API_KEY`; la función `ayuda` de esta app no cambia.
+### Servidor
+- Sin cambios.
 
 ## [2.8.1] · 2026-12-17
 ### Agregado

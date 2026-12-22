@@ -31,9 +31,15 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 014_bpcal | 2.8.1 | Base propia de BP-cal (calculadora de bollard pull) con el mismo inicio de sesión; la baja de usuarios y el monitor tienen en cuenta a BP-cal |
 | 015_bpcal_ayuda_buques | 2.8.2 | BP-cal: ayuda con IA propia, últimos movimientos e importación de buques de meteo |
 | 016_tableros | sin cambios en la app | Módulo «tableros» en el plan Empresa y base propia de Tableros (`Fetchegaray/tableros`). La baja de usuarios, las cuentas compartidas y el monitor tienen en cuenta a Tableros |
+| 018_master | sin cambios en la app (pendiente de ejecutar) | Master de empresas, personas y permisos, etapa 1: copia y compara |
 | 017_tableros_ayuda | sin cambios en la app | Tableros: ayuda con IA propia (conocimiento, consultas y cupo diario) |
 
 ---
+
+## Base de datos 018 · 2026-12-22 (la app sigue en 2.8.2, para validar: sin ejecutar)
+### Agregado
+- SQL nuevo **018_master.sql**: master de empresas, personas, apps, módulos y accesos. En esta etapa copia lo que hoy vale en las tres apps y lo compara; ninguna app lo usa y no cambia ningún acceso.
+- Consola del superadministrador en `prevision-datos/master/`: tablero, árbol, buscador, ciberseguridad y control de la copia. Sin publicar.
 
 ## Respaldo completo · 2026-12-22 (la app sigue en 2.8.2)
 ### Corregido

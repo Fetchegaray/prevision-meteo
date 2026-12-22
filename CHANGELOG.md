@@ -30,8 +30,22 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 013_compartir_operaciones | 2.8.0 | Compartir operaciones entre empresas (vinculadas o independientes) y permisos por empresa |
 | 014_bpcal | 2.8.1 | Base propia de BP-cal (calculadora de bollard pull) con el mismo inicio de sesión; la baja de usuarios y el monitor tienen en cuenta a BP-cal |
 | 015_bpcal_ayuda_buques | 2.8.2 | BP-cal: ayuda con IA propia, últimos movimientos e importación de buques de meteo |
+| 016_tableros | sin cambios en la app | Módulo «tableros» en el plan Empresa y base propia de Tableros (`Fetchegaray/tableros`). La baja de usuarios, las cuentas compartidas y el monitor tienen en cuenta a Tableros |
 
 ---
+
+## Base de datos 016 · 2026-12-22 (la app sigue en 2.8.2)
+### Agregado
+- **Módulo «tableros»:** cada usuario de la empresa lo tiene habilitado en Cuenta → usuarios, y destildándolo pierde el acceso a la herramienta Tableros en el momento. Se incluye en el plan Empresa.
+### Cambiado
+- **Baja de un usuario:** si tiene un alta propia en Tableros, su cuenta no se bloquea al darlo de baja acá.
+- **Cuentas compartidas:** un usuario que también está en otra empresa de Tableros cuenta como «de otra empresa».
+### Seguridad
+- El monitor suma los cambios de roles, empresas, contraseñas y borrados masivos de Tableros.
+### Base de datos
+- SQL nuevo **016_tableros.sql**, después de 015. Crea el esquema `tableros` y las funciones `tableros_*`. Redefine `app.otra_empresa`, `adm_usuario_baja`, `seg_eventos` y cuatro funciones de administración de BP-cal.
+### Servidor
+- Sin cambios.
 
 ## [2.8.2] · 2026-12-17
 ### Agregado

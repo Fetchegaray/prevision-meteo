@@ -246,7 +246,7 @@ Al cerrar una operación que recibiste como copia independiente, la app te avisa
 ### Alta, cambios y baja de usuarios
 Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa otra app en la misma empresa se suma con su cuenta de siempre. Un correo de otra empresa solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja le quita solo Previsión meteorológica: en BP-cal y Tableros sigue igual. Si no le queda ninguna app, la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
 
-La misma cuenta sirve para BP-cal, la calculadora de bollard pull del paquete: y para Tableros: se entra con el mismo correo, contraseña y segundo factor. El acceso a cada app se da por separado: estar en una no da entrada a las otras.
+La misma cuenta sirve para BP-cal, la calculadora de bollard pull, y para Tableros: se entra con el mismo correo, contraseña y segundo factor. El acceso a cada app se da por separado: estar en una no da entrada a las otras.
 
 ### Módulos
 Los módulos son: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. El administrador de la plataforma define cuáles tiene cada empresa. En la columna Módulos, el titular o administrador destilda lo que un usuario no debe ver: solo aparecen los habilitados para la empresa.

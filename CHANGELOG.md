@@ -34,8 +34,25 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 017_tableros_ayuda | sin cambios en la app | Tableros: ayuda con IA propia (conocimiento, consultas y cupo diario) |
 | 018_master | sin cambios en la app | Master de empresas, personas y permisos, etapa 1: copia y compara |
 | 019_master_tableros | sin cambios en la app | Master, etapa 2: Tableros toma sus permisos del master |
+| 020_master_bpcal_meteo | 2.9.0 | Master, etapas 3 y 4: BP-cal y esta app toman sus permisos del master |
 
 ---
+
+## [2.9.0] · 2026-12-22
+### Cambiado
+- Los permisos salen de la **Consola master**. Todos conservan la empresa, el rol, el modo y los módulos que tenían.
+- En Cuenta y usuarios solo se reparten los módulos habilitados para la empresa, y se ven con su nombre completo.
+- Las empresas se crean y se cambian solo en la Consola master. Los módulos ya no dependen del plan.
+- Una baja quita solo esta app. Estar en esta app ya no da acceso solo a BP-cal ni a Tableros.
+- Un compañero que ya usa otra app en la misma empresa se suma con su misma cuenta.
+### Seguridad
+- Una cuenta bloqueada solo la vuelve a habilitar el administrador de la plataforma.
+- Nadie puede crear, borrar ni renombrar empresas por fuera de la consola.
+### Servidor
+- Sin cambios: la consola es un enlace, no hace falta tocar la política de contenido.
+### Base de datos
+- **020_master_bpcal_meteo.sql**: ata `memberships` y `bpcal.miembros` al master en los dos sentidos. Suma los topes de módulos de la empresa (`organizations.modulos`) y los módulos por persona en BP-cal.
+- Vuelta atrás, cada app por separado: Consola master → Control, o `select master.app_uso('meteo', false);` y `select master.app_uso('bpcal', false);`. Punto de retorno: `2026-12-22-antes-de-bpcal-y-meteo-en-master`.
 
 ## Base de datos 019 · 2026-12-22 (la app sigue en 2.8.2, ejecutada)
 ### Base de datos

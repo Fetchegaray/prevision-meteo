@@ -158,7 +158,7 @@ Elegí qué secciones incluir y la meteorología a exportar. El Excel lleva una 
 Exportar o importar toda la configuración en un archivo, y cerrar sesión. Con sesión, todo vive en la base de tu empresa.
 
 ### Centro de control
-Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una TV por HDMI o una TV por WiFi. Hace falta el módulo «Centro de control» (plan Empresa). Funciona mejor en Chrome o Edge.
+Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una TV por HDMI o una TV por WiFi. Hace falta el módulo «Centro de control». Funciona mejor en Chrome o Edge.
 
 **En cada PC:**
 1. Herramientas → Centro de control → «Unir este equipo a la sala de control». Poné un nombre al equipo, por ejemplo «PC puente».
@@ -241,15 +241,15 @@ Al cerrar una operación que recibiste como copia independiente, la app te avisa
 - Planificador: crea y edita operaciones, buques, lugares, perfiles, rutas y cámaras.
 - Capitán: consulta todo y carga sondajes, observaciones y capturas.
 - Lectura: solo consulta.
-- Administrador de la plataforma: además da de alta, edita, da de baja y borra empresas.
+- Administrador de la plataforma: además maneja las empresas, en la Consola master.
 
 ### Alta, cambios y baja de usuarios
-Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un correo que ya tiene cuenta en la plataforma (por ejemplo, en otra empresa) solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja lo saca de la empresa; si no le queda ninguna (ni acá ni en BP-cal), queda bloqueado pero no se borra. La empresa tiene que tener al menos un titular.
+Herramientas → Cuenta y usuarios → Alta de usuario: correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa otra app en la misma empresa se suma con su cuenta de siempre. Un correo de otra empresa solo lo puede sumar el administrador de la plataforma, y tampoco podés cambiar la contraseña ni el segundo factor de un usuario que pertenece también a otra empresa. En la tabla podés cambiar nombre, rol, modo y módulos, poner una contraseña inicial nueva (y reiniciar el segundo factor) y dar de baja. Dar de baja le quita solo Previsión meteorológica: en BP-cal y Tableros sigue igual. Si no le queda ninguna app, la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
 
-La misma cuenta sirve para BP-cal, la calculadora de bollard pull del paquete: se entra con el mismo correo, contraseña y segundo factor, y la primera vez BP-cal arma la empresa con el mismo rol. Los datos de BP-cal se guardan aparte.
+La misma cuenta sirve para BP-cal, la calculadora de bollard pull del paquete: y para Tableros: se entra con el mismo correo, contraseña y segundo factor. El acceso a cada app se da por separado: estar en una no da entrada a las otras.
 
 ### Módulos
-Cada plan (Personal, Profesional, Empresa) incluye módulos: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. En la columna Módulos se destilda lo que un usuario no debe ver.
+Los módulos son: pronóstico, operaciones, derrota, carta, combustible, flota, subacuático, Windguru, informes, centro de control, video, asistente y administración. El administrador de la plataforma define cuáles tiene cada empresa. En la columna Módulos, el titular o administrador destilda lo que un usuario no debe ver: solo aparecen los habilitados para la empresa.
 
 ### Modos de acceso
 Columna «Modo» de cada usuario. Se aplica en su próximo ingreso.
@@ -259,7 +259,7 @@ Columna «Modo» de cada usuario. Se aplica en su próximo ingreso.
 En ambos modos el usuario no puede administrar usuarios ni pedir descargas de Windguru, aunque su rol lo permita. Nadie puede cambiar su propio modo, el administrador de la plataforma siempre es normal y la empresa necesita un titular en modo normal. Arriba de la pantalla, el usuario ve un aviso con su modo.
 
 ### Empresas (administrador de la plataforma)
-Alta con su titular, cambio de plan, notas y baja. Una empresa dada de baja deja sin acceso a sus usuarios y conserva sus datos. El borrado definitivo solo se puede hacer con empresas dadas de baja y escribiendo el nombre exacto.
+Las empresas, su límite de personas y las apps y módulos que tienen habilitados se manejan en la Consola master. Una empresa dada de baja deja sin acceso a sus usuarios y conserva sus datos.
 
 ## Ayuda y asistente
 
@@ -274,7 +274,7 @@ En modo solo lectura o demo las consultas no se guardan ni se votan.
 - «Sin conexión: cambios pendientes»: no hay internet; la app reintenta sola cada 30 segundos. No cierres la pestaña hasta ver «Guardado».
 - «No se pudo guardar: la sesión venció o falta permiso»: salí y volvé a entrar; si sigue, tu rol o modo no permite guardar eso.
 - El código de 6 números no entra: poné la hora del celular en automático y usá el código siguiente.
-- No veo un menú: tu plan, tus módulos o tu modo demo no lo incluyen. Consultá al administrador.
+- No veo un menú: los módulos de tu empresa, los tuyos o tu modo demo no lo incluyen. Consultá al administrador.
 - El pronóstico dice «Sin dato»: alguna fuente no respondió; probá «Actualizar ahora».
 - «Falta ejecutar …sql en Supabase»: el administrador tiene que correr ese archivo en Supabase → SQL Editor.
 - La cámara no se ve: la dirección tiene que ser https y sin usuario ni contraseña; RTSP directo no funciona en el navegador.

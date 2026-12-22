@@ -1009,6 +1009,7 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
   <div class="panel stack"><div id="cuInfo"></div>
     <form id="cuPwForm" class="grid2" hidden><label class="lbl" for="cuPw1">Contraseña nueva<input type="password" id="cuPw1" autocomplete="new-password"></label><label class="lbl" for="cuPw2">Repetir<input type="password" id="cuPw2" autocomplete="new-password"></label><button type="submit" class="ghost small">Cambiar contraseña</button></form>
     <p class="note" id="cuMsg" role="status" style="margin:0"></p></div>
+  <div id="cuMaster" class="panel stack" hidden><h3 style="margin:0">Empresas</h3><p class="note" style="margin:0">Las altas, las bajas y las apps y módulos habilitados de cada empresa se manejan en la Consola master.</p><div><a href="https://fetchegaray.github.io/master/" target="_blank" rel="noopener">Abrir la Consola master</a></div></div>
   <div id="cuOrgs" class="stack" hidden>
     <h3 style="margin:0">Empresas <span class="muted" style="font-weight:400">(administrador de la plataforma)</span></h3>
     <div class="panel tbl"><table><thead><tr><th>Empresa</th><th>Plan</th><th>Activa</th><th>Usuarios</th><th>Titulares</th><th>Notas</th><th></th></tr></thead><tbody id="coBody"></tbody></table></div>
@@ -1020,12 +1021,12 @@ body.host{overflow:hidden}body.host>*:not(#ccHost){display:none!important}
   </div>
   <div id="cuAdmin" class="stack" hidden>
     <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><h3 style="margin:0">Usuarios</h3><label class="lbl" for="cuOrgSel" id="cuOrgSelL" hidden>Empresa<select id="cuOrgSel"></select></label></div>
-    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Modo</th><th>Estado</th><th>Módulos (destildá para deshabilitar)</th><th>Acciones</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
+    <div class="panel tbl"><table><thead><tr><th>Usuario</th><th>Rol</th><th>Modo</th><th>Estado</th><th>Módulos (los habilitados para la empresa)</th><th>Acciones</th></tr></thead><tbody id="cuUsers"></tbody></table></div>
     <form id="cuNew" class="panel stack"><div class="lbl">Alta de usuario</div>
       <div class="grid2"><label class="lbl" for="cnEmail">Correo<input id="cnEmail" type="email" autocomplete="off" required></label><label class="lbl" for="cnName">Nombre y apellido<input id="cnName" maxlength="120"></label>
         <label class="lbl" for="cnRole">Rol<select id="cnRole"></select></label><label class="lbl" for="cnPw">Contraseña inicial<input id="cnPw" type="text" autocomplete="off" minlength="10" required></label></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost small" data-genpw="cnPw">Generar contraseña</button><button type="submit">Dar de alta</button></div>
-      <p class="note" style="margin:0">Pasale al usuario el correo y la contraseña inicial por un canal seguro. Al primer ingreso activa el segundo factor (app de autenticación del celular) y elige su propia contraseña.</p>
+      <p class="note" style="margin:0">Pasale al usuario el correo y la contraseña inicial por un canal seguro. Al primer ingreso activa el segundo factor (app de autenticación del celular) y elige su propia contraseña. Un compañero que ya usa otra app en tu empresa se suma con su misma cuenta. Una baja de acá quita solo Previsión meteorológica.</p>
       <p class="note" id="cnMsg" role="status" style="margin:0"></p></form>
     <h3 style="margin:0">Últimos movimientos (auditoría)</h3>
     <div class="panel tbl"><table><thead><tr><th>Cuándo</th><th>Acción</th><th>Dato</th><th>Quién</th></tr></thead><tbody id="cuAudit"></tbody></table></div>
@@ -2536,7 +2537,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.8.2",ESQUEMA_REQ=13;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.9.0",ESQUEMA_REQ=20;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -2857,10 +2858,10 @@ $("rtBody").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 // herramientas: cuenta y usuarios
 const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",captain:"Capitán",viewer:"Lectura"};
 async function renderCuenta(){
-  if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuOrgs").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
+  if(!SES.tok){$("cuInfo").innerHTML='No iniciaste sesión. <button type="button" class="ghost small" id="cuLogin">Ingresar</button>';$("cuAdmin").hidden=true;$("cuOrgs").hidden=true;$("cuMaster").hidden=true;$("cuPwForm").hidden=true;const b=$("cuLogin");if(b)b.onclick=auOpen;return;}
   $("cuPwForm").hidden=SES.eph;
-  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} · plan ${esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${[...SB.mods].join(", ")}.<br>Versión de la app ${APP_VERSION}${ESQ.v!=null?" · base de datos versión "+ESQ.v:""}.</span>${SES.eph?`<br><b>${SES.demo?"Modo demo":"Modo solo lectura"}:</b> podés usar la app, pero no se guarda ningún cambio.`:""}`;
-  const plat=!SES.eph&&!!SB.ctx.platform_admin,adm=!SES.eph&&(plat||SB.role==="owner"||SB.role==="admin");$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat;if(!adm)return;
+  $("cuInfo").innerHTML=`<b>${esc(SB.email||"")}</b><br>${esc(SB.org.name)} · rol ${ROLES[SB.role]||SB.role} ${SB.ctx.master?"":" · plan "+esc(SB.org.plan_name)}${SB.ctx.platform_admin?" · administrador de la plataforma":""}<br><span class="muted">Segundo factor activo. Módulos habilitados: ${esc([...SB.mods].map(modNom).join(", "))}.<br>Versión de la app ${APP_VERSION}${ESQ.v!=null?" · base de datos versión "+ESQ.v:""}.</span>${SES.eph?`<br><b>${SES.demo?"Modo demo":"Modo solo lectura"}:</b> podés usar la app, pero no se guarda ningún cambio.`:""}`;
+  const plat=!SES.eph&&!!SB.ctx.platform_admin,adm=!SES.eph&&(plat||SB.role==="owner"||SB.role==="admin");$("cuAdmin").hidden=!adm;$("cuOrgs").hidden=!plat||!!SB.ctx.master;$("cuMaster").hidden=!plat||!SB.ctx.master;if(!adm)return;
   if(!CU.plans){const {data}=await SB.c.from("plans").select("id,name,modules").order("id");CU.plans=data||[];}
   if(plat)await cuLoadOrgs();
   $("cuOrgSelL").hidden=!plat;
@@ -2873,6 +2874,7 @@ async function renderCuenta(){
   const a=await SB.c.from("audit_log").select("at,action,entity,user_id").eq("org_id",CU.org).order("at",{ascending:false}).limit(20);
   const names={};(CU.users||[]).forEach(u=>names[u.user_id]=u.full_name||u.email);
   $("cuAudit").innerHTML=(a.data||[]).map(x=>`<tr><td class="mono">${dayName(Date.parse(x.at))} ${hhmm(Date.parse(x.at))}</td><td>${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="mono">${esc((names[x.user_id]||x.user_id||"sistema").toString().slice(0,24))}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">Sin movimientos.</td></tr>';}
+const MOD_N={pronostico:"Pronóstico",operaciones:"Operaciones",derrota:"Derrota y zarpada",carta:"Carta y plotter",informes:"Informes",combustible:"Combustible",flota:"Flota y sondajes",subacuatico:"Subacuático",windguru:"Windguru",centro_control:"Centro de control",video:"Cámaras y video",asistente:"Asistente",administracion:"Administración"},modNom=m=>MOD_N[m]||m;
 const CU={org:null,users:null,orgs:null,plans:null};
 const rpcErr=e=>{const m=String((e&&e.message)||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/room_devices|tv_|vessel_positions/i.test(m)?"Falta ejecutar 010_centro_control.sql en Supabase (SQL Editor).":/seg_/i.test(m)?"Falta ejecutar 009_seguridad.sql en Supabase (SQL Editor).":/compartir/i.test(m)?"Falta ejecutar 013_compartir_operaciones.sql en Supabase (SQL Editor).":/modo|ayuda|access/i.test(m)?"Falta ejecutar 008_modos_y_ayuda.sql en Supabase (SQL Editor).":"Falta ejecutar 006_usuarios_empresas_camaras.sql en Supabase (SQL Editor)."):m;};
 function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",N="23456789",all=A+N,r=new Uint32Array(14);crypto.getRandomValues(r);
@@ -2888,7 +2890,7 @@ async function cuLoadOrgs(){const {data,error}=await SB.c.rpc("adm_empresas");if
 async function cuLoadUsers(){const {data,error}=await SB.c.rpc("adm_usuarios",{p_org:CU.org});
   if(error){$("cuUsers").innerHTML=`<tr><td colspan="6">${esc(rpcErr(error))}</td></tr>`;CU.users=[];return;}
   CU.users=data||[];const plat=!!SB.ctx.platform_admin,o=(CU.orgs||[]).find(x=>x.org_id===CU.org),planId=o?o.plan_id:SB.org.plan;
-  const pl=(CU.plans||[]).find(p=>p.id===planId),allMods=(pl&&pl.modules)||SB.org.modules||[];
+  const pl=(CU.plans||[]).find(p=>p.id===planId),tp=SB.ctx.master?await SB.c.rpc("adm_tope",{p_org:CU.org}):null,allMods=(tp&&!tp.error&&tp.data)||(pl&&pl.modules)||SB.org.modules||[];
   const meOwner=plat||(CU.org===SB.org.org_id&&SB.role==="owner");
   $("cuUsers").innerHTML=CU.users.map(u=>{const me=u.user_id===SB.ctx.user_id,lock=u.role==="owner"&&!meOwner;
     const st=[u.must_change_pw?'<span class="badge warn">Falta cambiar la contraseña</span>':"",u.mfa?'<span class="badge go">2FA activo</span>':'<span class="badge warn">2FA sin activar</span>',
@@ -2897,7 +2899,7 @@ async function cuLoadUsers(){const {data,error}=await SB.c.rpc("adm_usuarios",{p
     <td><select data-uf="role" aria-label="Rol"${lock||me?" disabled":""}>${Object.keys(ROLES).filter(r=>meOwner||r!=="owner"||u.role==="owner").map(r=>`<option value="${r}"${r===u.role?" selected":""}>${ROLES[r]}</option>`).join("")}</select></td>
     <td class="txt" style="min-width:170px">${modeCell(u,lock||me||u.platform_admin)}</td>
     <td class="txt" style="min-width:150px">${st}</td>
-    <td class="txt">${allMods.map(md=>`<label class="chk" style="display:inline-flex;margin:2px 8px 2px 0"><input type="checkbox" data-mod="${md}"${(u.modules_off||[]).includes(md)?"":" checked"}${lock?" disabled":""}> ${md}</label>`).join("")}</td>
+    <td class="txt">${allMods.map(md=>`<label class="chk" style="display:inline-flex;margin:2px 8px 2px 0"><input type="checkbox" data-mod="${md}"${(u.modules_off||[]).includes(md)?"":" checked"}${lock?" disabled":""}> ${esc(modNom(md))}</label>`).join("")}</td>
     <td style="white-space:nowrap">${lock?'<span class="muted">Solo un titular</span>':`<button type="button" class="ghost small" data-usave="1">Guardar</button>${me?"":` <button type="button" class="ghost small" data-upw="1">Nueva contraseña…</button> <button type="button" class="ghost small" data-udel="1">Dar de baja</button>`}`}
       <div data-upwbox hidden style="margin-top:6px;display:grid;gap:4px"><input data-uf="pw" type="text" autocomplete="off" placeholder="Contraseña inicial" aria-label="Contraseña inicial nueva">
         <label class="chk" style="font-size:.8rem"><input type="checkbox" data-uf="mfa"> Reiniciar también el segundo factor (perdió el celular)</label>
@@ -2942,8 +2944,9 @@ $("coBody").addEventListener("click",async e=>{const b=e.target.closest("button"
     $("coMsg").textContent=error?"No se pudo: "+rpcErr(error):data.msg;if(!error){cuLoadOrgs();renderCuenta();}}});
 $("cuUsers").addEventListener("change",async e=>{const sel=e.target.closest('[data-uf="access"]');if(sel){modeShow(sel);return;}if(e.target.closest("[data-fk]")){featCount(e.target.closest("tr"));return;}
   const c=e.target.closest("[data-mod]");if(!c)return;const tr=c.closest("tr"),uidx=tr.dataset.u;
-  const off=[...tr.querySelectorAll("[data-mod]")].filter(x=>!x.checked).map(x=>x.dataset.mod);
+  const cs=[...tr.querySelectorAll("[data-mod]")],u0=(CU.users||[]).find(x=>x.user_id===uidx),off=[...((u0&&u0.modules_off)||[]).filter(m=>!cs.some(x=>x.dataset.mod===m)),...cs.filter(x=>!x.checked).map(x=>x.dataset.mod)];
   const {error}=await SB.c.from("memberships").update({modules_off:off}).eq("org_id",CU.org||SB.org.org_id).eq("user_id",uidx);
+  if(error)c.checked=!c.checked;else if(u0)u0.modules_off=off;
   $("cuMsg").textContent=error?"No se pudo cambiar: "+error.message:"Módulos actualizados."+(uidx===SB.ctx.user_id?" Volvé a ingresar para verlo aplicado.":"");});
 $("cuPwForm").addEventListener("submit",async e=>{e.preventDefault();const a=$("cuPw1").value,b=$("cuPw2").value;
   if(a.length<12){$("cuMsg").textContent="Usá al menos 12 caracteres.";return;}if(a!==b){$("cuMsg").textContent="Las contraseñas no coinciden.";return;}
@@ -4415,7 +4418,7 @@ $("shAjDel").addEventListener("click",()=>{const V=new Set([...document.querySel
   P.forEach(k=>delete S.prof[k]);if(P.has(S.profKey))S.profKey=Object.keys(S.prof)[0];
   shAj=null;$("shAjDlg").close();save();renderAll();});
 
-const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquema",12:"012_control_remoto",13:"013_compartir_operaciones"};
+const ESQ_ARCH={9:"009_seguridad",10:"010_centro_control",11:"011_version_esquema",12:"012_control_remoto",13:"013_compartir_operaciones",14:"014_bpcal",15:"015_bpcal_ayuda_buques",16:"016_tableros",17:"017_tableros_ayuda",18:"018_master",19:"019_master_tableros",20:"020_master_bpcal_meteo"};
 async function esqCheck(){if(!SES.tok||!SB.c)return;
   const {data,error}=await SB.c.rpc("esquema_version");ESQ.v=error?0:data;
   if(!(SB.ctx&&SB.ctx.platform_admin)||ESQ.v>=ESQUEMA_REQ){$("esqBan").hidden=true;return;}

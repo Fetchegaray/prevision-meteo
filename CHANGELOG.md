@@ -35,7 +35,14 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
-## Base de datos 017 · 2026-12-22 (la app sigue en 2.8.2, pendiente de ejecutar)
+## Respaldo completo · 2026-12-22 (la app sigue en 2.8.2)
+### Corregido
+- La copia diaria no incluía BP-cal ni Tableros, y tampoco los permisos. Ahora copia todos los esquemas propios, y los nuevos entran solos.
+### Agregado
+- Cada copia se restaura en una base de prueba y se comparan tablas, filas, funciones y reglas de seguridad antes de darla por buena.
+- **Puntos de retorno** en `respaldos/puntos/` de `prevision-datos`, que no se borran a los 30 días. Primero: `2026-12-22-antes-del-master`, con ramas `respaldo/2026-12-22-antes-del-master` en los cuatro repositorios. Cómo volver: `respaldos/COMO-RESTAURAR.md`.
+
+## Base de datos 017 · 2026-12-22 (la app sigue en 2.8.2, ejecutada)
 ### Base de datos
 - SQL nuevo **017_tableros_ayuda.sql**, después de 016: conocimiento, consultas y cupo de la ayuda de Tableros, en el esquema `tableros`. No cambia nada de esta app ni de BP-cal.
 - Función de IA nueva **`ayuda-tableros`** en `supabase/functions/`. Usa la misma clave `ANTHROPIC_API_KEY`.

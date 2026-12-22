@@ -346,3 +346,4 @@ En GitHub, cada commit se ve en `https://github.com/Fetchegaray/prevision-meteo/
 | 2.8.0 | a02a38f | 2026-12-13 |
 | 2.8.1 | c5c1bb1 (base: prevision-datos fc76218) | 2026-12-17 |
 | 2.8.2 | 8c12cb2 (base: prevision-datos 0368633) | 2026-12-17 |
+| 2.9.0 | 7059969 (base: prevision-datos 72901bb) | 2026-12-22 |

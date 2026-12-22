@@ -33,8 +33,17 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 016_tableros | sin cambios en la app | Módulo «tableros» en el plan Empresa y base propia de Tableros (`Fetchegaray/tableros`). La baja de usuarios, las cuentas compartidas y el monitor tienen en cuenta a Tableros |
 | 017_tableros_ayuda | sin cambios en la app | Tableros: ayuda con IA propia (conocimiento, consultas y cupo diario) |
 | 018_master | sin cambios en la app | Master de empresas, personas y permisos, etapa 1: copia y compara |
+| 019_master_tableros | sin cambios en la app | Master, etapa 2: Tableros toma sus permisos del master |
 
 ---
+
+## Base de datos 019 · 2026-12-22 (la app sigue en 2.8.2, ejecutada)
+### Base de datos
+- **019_master_tableros.sql** ejecutado: Tableros toma el rol y los módulos de cada persona de la Consola master. Todos conservaron su acceso (0 diferencias).
+- En esta app desaparece la casilla «tableros» de Cuenta → usuarios: el acceso a Tableros se da desde Tableros → Cuenta o desde la consola. Quien se dé de alta acá ya no entra solo a Tableros.
+- Vuelta atrás: Consola master → Control de la copia, o `select master.app_uso('tableros', false);`. Punto de retorno: `2026-12-22-antes-de-tableros-en-master`.
+### Servidor
+- Sin cambios.
 
 ## Base de datos 018 · 2026-12-22 (la app sigue en 2.8.2, ejecutada)
 ### Agregado

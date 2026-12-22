@@ -31,8 +31,16 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 014_bpcal | 2.8.1 | Base propia de BP-cal (calculadora de bollard pull) con el mismo inicio de sesión; la baja de usuarios y el monitor tienen en cuenta a BP-cal |
 | 015_bpcal_ayuda_buques | 2.8.2 | BP-cal: ayuda con IA propia, últimos movimientos e importación de buques de meteo |
 | 016_tableros | sin cambios en la app | Módulo «tableros» en el plan Empresa y base propia de Tableros (`Fetchegaray/tableros`). La baja de usuarios, las cuentas compartidas y el monitor tienen en cuenta a Tableros |
+| 017_tableros_ayuda | sin cambios en la app | Tableros: ayuda con IA propia (conocimiento, consultas y cupo diario) |
 
 ---
+
+## Base de datos 017 · 2026-12-22 (la app sigue en 2.8.2, pendiente de ejecutar)
+### Base de datos
+- SQL nuevo **017_tableros_ayuda.sql**, después de 016: conocimiento, consultas y cupo de la ayuda de Tableros, en el esquema `tableros`. No cambia nada de esta app ni de BP-cal.
+- Función de IA nueva **`ayuda-tableros`** en `supabase/functions/`. Usa la misma clave `ANTHROPIC_API_KEY`.
+### Servidor
+- Sin cambios.
 
 ## Base de datos 016 · 2026-12-22 (la app sigue en 2.8.2)
 ### Agregado

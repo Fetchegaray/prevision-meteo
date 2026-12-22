@@ -32,14 +32,19 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 015_bpcal_ayuda_buques | 2.8.2 | BP-cal: ayuda con IA propia, últimos movimientos e importación de buques de meteo |
 | 016_tableros | sin cambios en la app | Módulo «tableros» en el plan Empresa y base propia de Tableros (`Fetchegaray/tableros`). La baja de usuarios, las cuentas compartidas y el monitor tienen en cuenta a Tableros |
 | 017_tableros_ayuda | sin cambios en la app | Tableros: ayuda con IA propia (conocimiento, consultas y cupo diario) |
-| 018_master | sin cambios en la app (pendiente de ejecutar) | Master de empresas, personas y permisos, etapa 1: copia y compara |
+| 018_master | sin cambios en la app | Master de empresas, personas y permisos, etapa 1: copia y compara |
 
 ---
 
-## Base de datos 018 · 2026-12-22 (la app sigue en 2.8.2, para validar: sin ejecutar)
+## Base de datos 018 · 2026-12-22 (la app sigue en 2.8.2, ejecutada)
 ### Agregado
-- SQL nuevo **018_master.sql**: master de empresas, personas, apps, módulos y accesos. En esta etapa copia lo que hoy vale en las tres apps y lo compara; ninguna app lo usa y no cambia ningún acceso.
-- Consola del superadministrador en `prevision-datos/master/`: tablero, árbol, buscador, ciberseguridad y control de la copia. Sin publicar.
+- **018_master.sql** ejecutado: master de empresas, personas, apps, módulos y accesos. Etapa 1: copia lo que hoy vale en las tres apps y lo compara (0 diferencias). Ninguna app lo usa todavía y no cambió ningún acceso.
+- Consola del superadministrador publicada en su propio repositorio: `Fetchegaray/master`, https://fetchegaray.github.io/master/. Solo consulta.
+- Función `ayuda` publicada en Supabase (hasta ahora no lo estaba).
+### Seguridad
+- Funciones `ayuda`, `ayuda-bpcal` y `ayuda-tableros`: apagado «Verify JWT with legacy secret», que solo acepta la firma vieja (HS256) y las sesiones usan ES256. El acceso lo valida la base con el token del usuario y segundo factor.
+### Servidor
+- Falta cargar `ANTHROPIC_API_KEY` en Supabase → Edge Functions → Secrets para que los asistentes respondan con IA.
 
 ## Respaldo completo · 2026-12-22 (la app sigue en 2.8.2)
 ### Corregido

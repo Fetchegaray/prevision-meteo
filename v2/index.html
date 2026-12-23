@@ -2537,7 +2537,7 @@ $("fuVessel").addEventListener("change",()=>{S.route.vessel=$("fuVessel").value|
 const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
 const REMKEY="prevnaval-recordar";
 const PMC=window.PM_CONF||{};
-const APP_VERSION="2.9.0",ESQUEMA_REQ=20;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
+const APP_VERSION="2.10.0",ESQUEMA_REQ=20;   // versión de la app y del esquema de base que necesita (ver CHANGELOG.md)   // en el servidor: {servidor:true,login:"/login.html",salir:"/gate/salir"}
 let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
 // la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
 const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
@@ -3651,10 +3651,12 @@ function helpVis(){const any=helpBot()||helpMan();$("navHelp").hidden=!any;$("he
   document.querySelector('[data-ht="ia"]').hidden=!helpBot();document.querySelector('[data-ht="man"]').hidden=!helpMan();
   document.querySelector('[data-ht="apr"]').hidden=!helpApr();$("manDl").hidden=!helpMan();
   if(!any)$("helpDlg").hidden=true;}
-// texto sin tildes, en minúsculas y en palabras útiles (para buscar)
-const STOPW=new Set("como para que por con los las del una uno unos unas sus mas pero sin sobre este esta esto ese esa eso hay tengo quiero puedo donde cuando cual cuales hace hacer tiene ver veo vos usted algo".split(" "));
-const normTxt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-const toks=t=>normTxt(t).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOPW.has(w)).map(w=>w.length>5?w.replace(/(es|s)$/,""):w);
+// texto sin tildes, reducido a la raíz de cada palabra y con sinónimos (para buscar)
+const STOPW=new Set("como para que por con los las del una uno unos unas sus mas pero sin sobre este esta esto estos estas ese esa eso esos esas hay tengo tiene tienen quiero quisiera necesito puedo puede pueden podes podria donde cuando cuanto cuanta cuantos cuantas cual cuales hace hacer hago ver veo vos usted algo algun alguna muy bien mal desde hasta entre solo cada todo toda todos todas otro otra son estoy fue ser era aca ahi ahora tambien porque cosa cosas app programa ayuda deja dejan voy vas necesita necesitan falta hacen".split(" "));
+const SINON=[["borrar",/^(borr|elimin|quit|suprim|sac(o|a|ar|as|arl.*)$|saque)/],["exportar",/^(export|descarg|imprim|informe|baj(ar|arl.*)$)/],["guardar",/^(guard|salv(o|ar)$)/],["mover",/^(mov(er|erl.*|i.*)$|muev|desplaz|corr(o|er|erl.*)$)/],["agregar",/^(agreg|carg(o|a|ar|arl.*|ue)$|anad|sum(o|ar)$|crear|creo$|alta$|nuevo|nueva)/],["clave",/^(clave|contrasen|password)/],["celular",/^(celular|telefono|movil)/],["usuario",/^(usuari|persona|emplead|permis|rol|roles)$/],["remolcador",/^(remolcador|tug)/],["remolque",/^(remolqu|remolc(o|ar)$|tow)/],["cabo",/^(cabo|cabos|linea|lineas|cable|cables|amarra)/],["profundidad",/^(profund|calado|sonda$)/],["tv",/^(tv|tele|televis|smart)/],["pantalla",/^(pantalla|monitor)/],["cambiar",/^(cambi|modific|edit)/],["ingreso",/^(ingres|entr(o|ar)$|login|logue|sesion)/],["ola",/^(ola|olas|oleaje|swell)/],["viento",/^(vient|rafag|racha)/],["zarpada",/^(zarp|salida|partida)/],["combustible",/^(combust|gasoil|fuel|gast(o|ar|a)$)/],["buque",/^(buque|barco|embarcac|nave$)/],["buceo",/^(buce|buzo|subacu|inmers|agua$)/],["limite",/^(limit|perfil)/],["camara",/^camara/]];
+const normTxt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const raizDe=w=>{const g=SINON.find(x=>x[1].test(w));return g?"="+g[0]:/\d/.test(w)?w:w.replace(/s$/,"").slice(0,5);};
+const toks=t=>normTxt(t).replace(/wi-fi/g,"wifi").replace(/bollard pull/g,"bp").split(/[^a-z0-9]+/).filter(w=>(w.length>=3||w==="bp"||w==="te"||w==="hs"||w==="tv"||w==="pc"||/^\w?\d\w?$/.test(w)&&w.length===2)&&!STOPW.has(w)).map(raizDe);
 const slug=t=>normTxt(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // Markdown mínimo: títulos, listas, párrafos, negrita, código, enlaces y botones de acción [[ir:...]]
 function mdInline(t){return esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
@@ -3678,13 +3680,28 @@ async function manLoad(){if(HELP.md)return HELP.md;if(HELP.loading)return HELP.l
     HELP.md.split("\n").forEach(ln=>{const m=ln.match(/^(##|###)\s+(.*)$/);
       if(m){const lv=m[1].length;if(lv===2)top=m[2];cur={id:"man-"+slug(m[2]),title:m[2],lv,parent:lv===3?top:null,md:""};secs.push(cur);}
       else if(cur)cur.md+=ln+"\n";});
-    secs.forEach(x=>{x.tk=toks(x.title);x.bt=toks(x.md);x.df=toks((x.md.match(/^\s*[-\d.]+\s*([^:\n]{1,40}):/gm)||[]).join(" "));});HELP.secs=secs;return HELP.md;})();
+    secs.forEach(x=>{x.tk=toks(x.title);x.pk=toks(x.parent);x.bt=toks(x.md);x.df=toks((x.md.match(/^\s*[-*\d. ]+\s*([^:\n]{1,60}):/gm)||[]).join(" "));});HELP.secs=secs;
+    HELP.df=new Map();secs.forEach(x=>new Set([...x.tk,...x.pk,...x.bt]).forEach(w=>HELP.df.set(w,(HELP.df.get(w)||0)+1)));return HELP.md;})();
   return HELP.loading;}
 async function kbLoad(force){if(!SES.tok)return [];if(HELP.kb&&!force)return HELP.kb;
   const {data,error}=await SB.c.from("ayuda_conocimiento").select("id,pregunta,respuesta,origen,votos").eq("activa",true).order("votos",{ascending:false}).limit(500);
   HELP.kb=error?[]:(data||[]).map(k=>Object.assign(k,{tk:toks(k.pregunta),bt:toks(k.respuesta)}));return HELP.kb;}
-function scoreOf(q,tk,bt){let sc=0;q.forEach(w=>{const a=tk.filter(x=>x.startsWith(w)||w.startsWith(x)).length,b=bt.filter(x=>x===w).length;sc+=a*4+Math.min(b,5);});return sc;}
-function manSearch(q,n){const t=toks(q);if(!t.length)return [];return HELP.secs.map(s=>({s,sc:scoreOf(t,s.tk,s.bt)+t.filter(w=>s.df.includes(w)).length*3})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,n||5);}
+// Puntaje: pesan más las palabras poco comunes y las del título. c = parte de la pregunta que cubre la sección
+function pesoDe(w){const n=HELP.df&&HELP.df.get(w);return n?Math.log(1+(HELP.secs.length+.5)/(n+.5)):1.4;}
+function scoreOf(q,s,pre){const u=[...new Set(q)],L=1+s.bt.length/140;let p=0,c=0,t=0;
+  u.forEach((w,i)=>{const eq=pre&&i===u.length-1&&w[0]!=="="?x=>x.replace("=","").startsWith(w):x=>x===w,n=s.bt.filter(eq).length,k=pesoDe(w),
+    v=(s.tk.some(eq)?1.6:0)+((s.df||[]).some(eq)?.7:0)+((s.pk||[]).some(eq)?.35:0)+n*2/(n+L);t+=k;p+=k*v;if(v>.35)c+=k;});
+  return {p:t?p*(.4+.6*c/t):0,c:t?c/t:0};}
+function manSearch(q,n,pre){const t=toks(q);if(!t.length)return [];return HELP.secs.map(s=>{const x=scoreOf(t,s,pre);return {s,sc:x.p,c:x.c};}).filter(x=>x.sc>0&&x.s.md.trim()).sort((a,b)=>b.sc-a.sc).slice(0,n||5);}
+// de una sección larga, los renglones que responden (con los títulos de los que dependen)
+const niv=x=>{const m=/^(\s*)(-|\d+\.)\s/.exec(x);return m?m[1].length:-1;};
+// una lista de criterios va completa: a medias puede confundir
+function hermanos(l,i){const n=niv(l[i]),r=[i];if(n<1)return r;for(let g=i-1;g>=0&&niv(l[g])>=n;g--)if(niv(l[g])===n)r.push(g);for(let g=i+1;g<l.length&&niv(l[g])>=n;g++)if(niv(l[g])===n)r.push(g);return r.reduce((a,z)=>a+l[z].length,0)<=1900?r:[i];}
+function manExtract(s,q,max){const l=s.md.split("\n").filter(x=>x.trim());if(s.md.length<=max)return s.md.trim();
+  const t=[...new Set(toks(q))],T=l.map(x=>new Set(toks(x))),r=w=>{const n=T.filter(x=>x.has(w)).length;return n?1/n:0;};
+  const P=l.map((x,i)=>({i,p:t.reduce((a,w)=>a+(T[i].has(w)?r(w):0),0)})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p),ok=new Set();let n=0;
+  for(const {i} of P){const cad=[i];for(let g=i-1,c=niv(l[i]);g>=0&&c>=0;g--)if(niv(l[g])<c){cad.push(g);c=niv(l[g]);}const add=[...new Set([...cad,...hermanos(l,i)])].filter(z=>!ok.has(z)),k=add.reduce((a,z)=>a+l[z].length,0);if(n&&n+k>max)continue;add.forEach(z=>ok.add(z));n+=k;if(ok.size>=7)break;}
+  const I=[...ok].sort((a,b)=>a-b),R=I.filter((i,k)=>!/:(\*\*)?\s*$/.test(l[i])||k+1<I.length&&niv(l[I[k+1]])>niv(l[i])).map(i=>l[i]);return (R.length?R:l.slice(0,4)).reduce((a,x,i,A)=>a+(i?(/^\s*(-|\d+\.)\s/.test(x)?"\n":"\n\n"):"")+x,"");}
 // ---- vista del manual ----
 function manRenderAll(){if(!HELP.md){$("manBody").innerHTML='<p class="muted">No se pudo cargar el manual. Probá de nuevo con conexión.</p>';return;}
   $("manToc").innerHTML=HELP.secs.map(x=>`<a href="#${x.id}" data-mansec="${x.id}" class="l${x.lv}">${esc(x.title)}</a>`).join("");
@@ -3692,7 +3709,7 @@ function manRenderAll(){if(!HELP.md){$("manBody").innerHTML='<p class="muted">No
 async function manShow(id){helpTab("man");await manLoad();if(!$("manBody").querySelector("h2"))manRenderAll();$("manQ").value="";
   if(id){const el=document.getElementById(id);if(el)el.scrollIntoView({block:"start"});}}
 $("manQ").addEventListener("input",()=>{const q=$("manQ").value.trim();if(!q){manRenderAll();return;}
-  const R=manSearch(q,12);$("manBody").innerHTML=R.length?R.map(({s})=>`<div class="manhit" data-mansec="${s.id}"><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b><br><span class="muted">${esc(s.md.replace(/[#*`\[\]]/g,"").slice(0,180))}…</span></div>`).join(""):'<p class="muted">No hay resultados. Probá con otras palabras o preguntale al asistente.</p>';});
+  const R=manSearch(q,12,true);$("manBody").innerHTML=R.length?R.map(({s})=>`<div class="manhit" data-mansec="${s.id}"><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b><br><span class="muted">${esc(s.md.replace(/[#*`\[\]]/g,"").slice(0,180))}…</span></div>`).join(""):'<p class="muted">No hay resultados. Probá con otras palabras o preguntale al asistente.</p>';});
 // ---- acciones que puede proponer el asistente: [[ir:...]] ----
 function actInfo(k){const p=k.split(":"),L={inicio:"Inicio",ops:"Operaciones",consulta:"Consulta rápida"},LB={buques:"Buques",lugares:"Lugares",perfiles:"Perfiles de trabajo",rutas:"Rutas guardadas"},
   TL={windguru:"Windguru y Windy",camaras:"Cámaras",config:"Datos y configuración",cuenta:"Cuenta y usuarios"},ST={plan:"Planificar",ventana:"Meteorología",comb:"Combustible",seg:"Seguimiento",cierre:"Cierre"};
@@ -3714,31 +3731,51 @@ function ctxDesc(){const u=S.ui||{},o=curOp(),out=[];
   return out.join(". ").slice(0,600);}
 // ---- chat ----
 function chatAdd(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;$("chatLog").appendChild(d);d.scrollIntoView({block:"end"});return d;}
+const SUGER={op:["¿Cómo busco la mejor hora de zarpada?","¿Cómo se calcula el combustible?","¿Cómo comparto la operación?"],lib:["¿Cómo cargo un buque?","¿Cómo cambio los límites de un perfil?","¿Cómo guardo una ruta?"],tool:["¿Cómo muestro la app en una TV?","¿Cómo doy de alta un usuario?","¿Cómo agrego una cámara?"],"":["¿Cómo creo una operación?","¿Qué significa el veredicto?","¿Cómo se calcula el pronóstico?"]};
+const sugeridas=()=>`<div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${(SUGER[(S.ui||{}).view]||SUGER[""]).map(q=>`<button type="button" class="ghost small" style="white-space:normal;text-align:left" data-preg="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
 function chatHello(){if($("chatLog").children.length)return;
-  chatAdd("b",`<p>Hola${SES.tok&&SB.ctx&&SB.ctx.full_name?", "+esc(SB.ctx.full_name.split(" ")[0]):""}. Preguntame cómo hacer algo en la app o qué significa un dato.</p><p class="muted" style="font-size:.82rem">${helpIa()?"Respondo con el manual, con lo que fui aprendiendo y con la pantalla que estás viendo.":"Respondo buscando en el manual"+(SES.tok?" y en lo aprendido.":".")}</p>`);}
+  chatAdd("b",`<p>Hola${SES.tok&&SB.ctx&&SB.ctx.full_name?", "+esc(SB.ctx.full_name.split(" ")[0]):""}. Preguntame cómo hacer algo en la app o qué significa un dato.</p><p class="muted" style="font-size:.82rem">${helpIa()?"Respondo con el manual, con lo que fui aprendiendo y con la pantalla que estás viendo.":"Respondo buscando en el manual"+(SES.tok?" y en lo aprendido.":".")}</p>`+sugeridas());}
 function votesHtml(id){return id?`<div class="votes" data-qid="${id}"><button type="button" class="ghost small" data-vote="1">👍 Sirvió</button><button type="button" class="ghost small" data-vote="-1">👎 No sirvió</button></div>`:"";}
-async function askLocal(q){await manLoad();const kb=await kbLoad();const t=toks(q);
-  const K=kb.map(k=>({k,sc:scoreOf(t,k.tk,k.bt)+(normTxt(k.pregunta).replace(/[^a-z0-9]/g,"")===normTxt(q).replace(/[^a-z0-9]/g,"")?50:0)})).filter(x=>x.sc>=Math.max(4,t.length*3)).sort((a,b)=>b.sc-a.sc);
-  const R=manSearch(q,2);let html="",txt="";
+// pantalla resumida para la IA: sin nombres de buques, operaciones ni lugares
+function ctxIa(){const u=S.ui||{},o=curOp(),out=["Vista: "+({inicio:"Inicio",ops:"Operaciones",consulta:"Consulta rápida",lib:"Biblioteca → "+u.lib,tool:"Herramientas → "+u.tool,op:"Operación"}[u.view]||u.view)];
+  if(u.view==="op"&&o)out.push(`${KINDS[o.kind]||o.kind}, paso ${({plan:"Planificar",ventana:"Meteorología",comb:"Combustible",seg:"Seguimiento",cierre:"Cierre"})[u.step]||u.step}`);
+  if(SES.eph)out.push(SES.demo?"Modo demo: no se guarda nada":"Modo solo lectura: no se guarda nada");return out.join(". ").slice(0,260);}
+// botón para ir a la parte de la app de la que habla la respuesta, si no es la que ya está abierta
+const IR_SEC={inicio:"inicio",operaciones:"ops","crear-una-operacion":"ops","consulta-rapida":"consulta",buques:"lib:buques",lugares:"lib:lugares","perfiles-de-trabajo":"lib:perfiles","perfiles-y-limites":"lib:perfiles","rutas-guardadas":"lib:rutas","windguru-y-windy":"tool:windguru",camaras:"tool:camaras","datos-y-configuracion":"tool:config","cuenta-y-usuarios":"tool:cuenta","alta-cambios-y-baja-de-usuarios":"tool:cuenta","exportar-pdf-excel":"tool:export","paso-1-planificar":"op:plan","paso-2-meteorologia":"op:ventana","zarpada-y-mejor-hora-de-salida-ruta":"op:ventana","paso-3-combustible":"op:comb","paso-4-seguimiento":"op:seg","paso-5-cierre":"op:cierre"};
+function irDe(s){const k=s&&IR_SEC[s.id.slice(4)],u=S.ui||{},act=u.view==="lib"?"lib:"+u.lib:u.view==="tool"?"tool:"+u.tool:u.view==="op"?"op:"+u.step:u.view;return k&&k!==act?actBtn(k):"";}
+async function askLocal(q){if(!await manLoad())return {html:"<p>No se pudo cargar el manual. Revisá la conexión.</p>",txt:""};const kb=await kbLoad(),t=toks(q),nq=normTxt(q).replace(/[^a-z0-9]/g,"");
+  const K=kb.map(k=>{const x=scoreOf(t,k),ig=normTxt(k.pregunta).replace(/[^a-z0-9]/g,"")===nq;return {k,sc:x.p+(ig?50:0),c:ig?1:x.c};}).filter(x=>x.c>=.65).sort((a,b)=>b.sc-a.sc);
+  const B=manSearch(q,4),ok=B.length&&(B[0].c>=.45||B[0].c>=.3&&(B.length<2||B[0].sc>=B[1].sc*1.25)),R=ok?B.filter((x,i)=>!i||i<2&&x.sc>=B[0].sc*.75&&x.c>=.45):[],abrir=(s,l)=>!helpMan()?"":`<button type="button" class="ghost small" data-mansec="${s.id}">${l}</button>`;let html="",txt="";
   if(K.length){html+=`<p><b>Respuesta aprendida</b></p>${mdRender(K[0].k.respuesta,2)}`;txt+=K[0].k.respuesta+"\n";}
   if(R.length){html+=`<p>${K.length?"En el manual también:":"Esto dice el manual:"}</p>`;
-    R.forEach(({s})=>{const ex=s.md.trim().split("\n").slice(0,8).join("\n");html+=`<p><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b></p>${mdRender(ex,3)}${helpMan()?`<div class="acts"><button type="button" class="ghost small" data-mansec="${s.id}">Abrir esta sección</button></div>`:""}`;txt+=s.title+": "+ex.slice(0,400)+"\n";});}
-  if(!html)html="<p>No encontré eso en el manual. Probá con otras palabras"+(SES.tok&&!SES.eph?"; la pregunta queda registrada para mejorar la ayuda":"")+".</p>";
+    R.forEach(({s})=>{const ex=manExtract(s,q,2000);html+=`<p><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b></p>${mdRender(ex,3)}<div class="acts">${abrir(s,"Abrir esta sección")}</div>`;txt+=s.title+": "+ex.slice(0,2000)+"\n";});}
+  const otras=B.filter(b=>!R.includes(b)).slice(0,3).map(({s})=>abrir(s,esc(s.title))).join("");
+  if(!html)html="<p>No encontré una respuesta clara en el manual. Probá con otras palabras, por ejemplo el nombre del botón o del dato.</p>";
+  if(otras)html+=`<p class="muted">${ok?"También puede servirte:":"Lo más parecido que hay:"}</p><div class="acts">${otras}</div>`;
   let id=null;if(SES.tok&&!SES.eph){try{const {data}=await SB.c.rpc("ayuda_registrar",{p_pregunta:q,p_respuesta:txt||"(sin respuesta en el manual)",p_vista:ctxDesc().slice(0,300),p_fuente:"manual",p_kb:K.slice(0,3).map(x=>x.k.id)});id=data||null;}catch(e){}}
   return {html,txt,id,src:"Respuesta desde el manual"+(K.length?" y lo aprendido":"")};}
-async function askIa(q){let r;try{r=await SB.c.functions.invoke("ayuda",{body:{pregunta:q,vista:ctxDesc(),historial:HELP.hist.slice(-6)}});}catch(e){return {fail:true};}
+// a la IA va lo mínimo: qué secciones coinciden, la pantalla resumida (sin nombres) y la charla anterior solo si la pregunta la sigue
+const sigueA=q=>HELP.hist.length>1&&(!toks(q).length||/^(y|pero|entonces|eso|esa|ese|tambien|ahi|sigue|como sigo)\b/.test(normTxt(q).replace(/^[^a-z]+/,"")));
+async function askIa(q){await manLoad();const h=sigueA(q)?HELP.hist.slice(-2):[],B=manSearch(h.length?h[0].content+" "+q:q,3),sec=B.filter((x,i)=>!i||x.sc>=B[0].sc*.6).map(x=>x.s.id.slice(4));
+  let r;try{r=await SB.c.functions.invoke("ayuda",{body:{pregunta:q,vista:ctxIa(),secciones:sec,historial:h.map(m=>({role:m.role,content:m.content.slice(0,400)}))}});}catch(e){return {fail:true};}
   const {data,error}=r;
   if(error){let body=null;try{body=error.context&&typeof error.context.json==="function"?await error.context.json():null;}catch(e){}
+    const falta=body&&(body.falta||(/ANTHROPIC_API_KEY/.exec(body.msg||"")||[])[0]);if(falta||body&&body.cupo)HELP.sinIA={t:Date.now(),falta:falta||""};
     if(body&&body.msg&&body.limite)return {html:`<p>${esc(body.msg)}</p>`,txt:body.msg,stop:true};return {fail:true,why:body&&body.msg};}
   if(!data||!data.ok){if(data&&data.msg)return {html:`<p>${esc(data.msg)}</p>`,txt:data.msg,stop:true};return {fail:true};}
-  return {html:mdRender(data.respuesta,2),txt:data.respuesta,id:data.id||null,src:"Asistente con IA"+(data.restantes!=null?` · te quedan ${data.restantes} preguntas hoy`:"")};}
-$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("chatQ").value.trim();if(!q||HELP.busy)return;
+  const x=String(data.respuesta).trim(),k=data.tokens,b=/\[\[ir:/.test(x)?"":irDe(B[0]&&B[0].s);
+  return {html:mdRender(x,2)+(b?`<div class="acts">${b}</div>`:""),txt:x,id:data.id||null,src:(data.aprendida?"Respuesta aprendida":"Asistente con IA")+(data.restantes!=null?` · te quedan ${data.restantes} preguntas hoy`:"")+(k&&helpApr()?` · ${+k.entrada} + ${+k.salida} tokens`:"")};}
+// por qué no respondió la IA. Vuelve a probar a los 15 minutos
+const hayIA=()=>{if(HELP.sinIA&&Date.now()-HELP.sinIA.t>9e5)HELP.sinIA=null;return helpIa()&&!HELP.sinIA;};
+const porque=w=>HELP.sinIA?(HELP.sinIA.falta?(helpApr()?`La IA no está activa: falta cargar ${HELP.sinIA.falta} en Supabase. Busqué en el manual.`:"Respuesta desde el manual."):"La IA llegó a su cupo gratuito de hoy, que se renueva a las 21 h. Busqué en el manual."):"El asistente con IA no está disponible en este momento; busqué en el manual."+(helpApr()&&w?` Motivo: ${w}.`:"");
+async function preguntar(q,soloManual){if(!q||HELP.busy)return;
   HELP.busy=true;$("chatGo").disabled=true;$("chatQ").value="";chatAdd("u",esc(q));const w=chatAdd("b",'<p class="muted">Pensando…</p>');
-  let a=null;if(helpIa())a=await askIa(q);
-  if(!a||a.fail){const note=a&&a.fail?(a.why?"El asistente con IA no respondió ("+a.why+"); busqué en el manual.":"El asistente con IA no está disponible; busqué en el manual."):"";a=await askLocal(q);if(note)a.src=note;}
-  w.innerHTML=a.html+(a.src?`<div class="src">${esc(a.src)}</div>`:"")+votesHtml(a.id);
+  let a=null;try{if(!soloManual&&hayIA())a=await askIa(q);
+    if(!a||a.fail){const why=a&&a.why;a=await askLocal(q);if(helpIa()&&!soloManual)a.src=porque(why);}}catch(e){a={html:"<p>No pude responder. Revisá la conexión.</p>",txt:""};}
+  w.innerHTML=a.html+(a.src?`<div class="src">${esc(a.src)}</div>`:"")+votesHtml(a.id);w.scrollIntoView({block:w.offsetHeight>$("chatLog").parentElement.clientHeight*.7?"start":"nearest"});
   HELP.hist.push({role:"user",content:q.slice(0,1000)},{role:"assistant",content:String(a.txt||"").slice(0,2000)});HELP.hist=HELP.hist.slice(-12);
-  HELP.busy=false;$("chatGo").disabled=false;$("chatQ").focus();});
+  HELP.busy=false;$("chatGo").disabled=false;$("chatQ").focus();}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();preguntar($("chatQ").value.trim());});
 $("chatQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
 // ---- abrir, cerrar y pestañas ----
 function helpTab(t){HELP.tab=t;document.querySelectorAll("[data-ht]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ht===t)));
@@ -3751,6 +3788,7 @@ $("helpClose").addEventListener("click",()=>{$("helpDlg").hidden=true;});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpDlg").hidden&&!document.querySelector("dialog[open]"))$("helpDlg").hidden=true;});
 document.querySelectorAll("[data-ht]").forEach(b=>b.addEventListener("click",()=>helpTab(b.dataset.ht)));
 $("helpDlg").addEventListener("click",async e=>{
+  const pr=e.target.closest("[data-preg]");if(pr){preguntar(pr.dataset.preg,true);return;}
   const a=e.target.closest("[data-act]");if(a){const x=actInfo(a.dataset.act);if(x){x.run();if(window.innerWidth<900&&!a.dataset.act.startsWith("manual"))$("helpDlg").hidden=true;}return;}
   const ms=e.target.closest("[data-mansec]");if(ms){e.preventDefault();manShow(ms.dataset.mansec);return;}
   const v=e.target.closest("[data-vote]");if(v){const box=v.closest("[data-qid]"),id=box.dataset.qid;

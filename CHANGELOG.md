@@ -38,6 +38,22 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.10.0] · 2026-12-23
+### Agregado
+- **Preguntas sugeridas** en el Asistente, según lo que tenés abierto. Se contestan con el manual y no gastan cupo de IA.
+### Cambiado
+- El asistente usa **Cloudflare Workers AI** (plan gratuito, modelo Gemma 4 26B). El cupo de la IA es uno solo para Previsión meteorológica, BP-cal y Stab, y se renueva a las 21 h.
+- A la IA se le manda lo mínimo: las secciones del manual que tienen que ver con la pregunta, la pantalla resumida y la conversación anterior solo si la pregunta la continúa.
+- La búsqueda en el manual entiende sinónimos y da más peso a las palabras que importan. Si no encuentra una respuesta clara, lo dice y sugiere secciones parecidas.
+- Las preguntas que ya tienen una respuesta aprendida igual se contestan sin usar la IA. Si la IA no responde, la ayuda busca en el manual.
+- Manual: «Centro de control» se dividió en secciones más cortas.
+### Seguridad
+- A la IA ya no se le mandan nombres de buques, operaciones ni lugares, ni coordenadas.
+### Servidor
+- Función `ayuda` nueva (repositorio `prevision-datos`), publicada en Supabase. Usa `CF_ACCOUNT_ID` y `CF_API_TOKEN`.
+### Base de datos
+- Sin cambios.
+
 ## [2.9.0] · 2026-12-22
 ### Cambiado
 - Los permisos salen de la **Consola master**. Todos conservan la empresa, el rol, el modo y los módulos que tenían.

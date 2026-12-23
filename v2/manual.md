@@ -169,7 +169,8 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 
 **Si las opciones de las pantallas aparecen en gris:** este equipo no es el principal. Tocá «Unir y hacer principal a este equipo» en el aviso de «Pantallas» (o «Hacer principal a este equipo» si ya está unido) y se habilitan.
 
-**Configurar una pantalla** (en «Pantallas», solo desde el principal):
+### Configurar una pantalla de la sala
+En «Pantallas», solo desde el principal:
 - Contenido: la operación abierta en el principal, una operación fija o la consulta rápida de un lugar.
 - Paneles: se tildan de la lista. Operaciones activas; clima (veredicto, condiciones actuales, gráfico, pronóstico hora por hora, ventanas y mejor salida, fuentes, Windy, bajo el agua, cruce a criterio); navegación (carta con la ruta y el buque, seguimiento en vivo, bitácora prevista, planificación); flota (combustible en vivo, combustible por tramo, cámaras) y consulta rápida.
 - Mosaico: 1, 2, 4 o 6 paneles a la vez.
@@ -177,8 +178,11 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 - En TV con poca memoria conviene usar 1 o 2 paneles a la vez.
 - Si un panel no entra: «Se desplaza solo» (baja despacio, espera abajo y vuelve arriba; si lo movés a mano se detiene 20 segundos), «Se achica para que entre» (nada se desplaza; con mucho contenido, como una bitácora larga en un lugar chico, la letra puede quedar muy chica) o «Queda la barra para moverlo a mano».
 - Si mientras configurás una pantalla otra PC se conecta o da señales de vida, lo que estabas cambiando no se pierde; el botón avisa «Guardar (hay cambios sin guardar)».
+- Tamaño de letra: de 80 % a 200 %, para leer de lejos.
+Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Si cambian los datos (una operación, la corrección de combustible, un buque), las pantallas también se actualizan solas: la TV en hasta 15 segundos y las PC en hasta 20, sin recargar. Las pantallas solo muestran: no guardan cambios.
 
-**Mover los paneles con el control remoto o el teclado:** con ← y → elegís un panel (queda marcado con un borde) y con ↑ y ↓ lo desplazás. Con el control con puntero (LG Magic Remote), poné el puntero sobre el panel y usá la rueda.
+### Mover y controlar las pantallas
+**Con el control remoto o el teclado:** con ← y → elegís un panel (queda marcado con un borde) y con ↑ y ↓ lo desplazás. Con el control con puntero (LG Magic Remote), poné el puntero sobre el panel y usá la rueda.
 
 **Controlar una pantalla desde la PC principal:** en la tarjeta de una TV o de una pantalla de otra PC, tocá «Controlar». Aparece un dibujo de su mosaico:
 - Tocá un panel para mostrarlo y marcarlo en la pantalla.
@@ -188,23 +192,26 @@ Para mostrar la app en pantallas adicionales: el monitor externo de una PC, una 
 - Lo pueden usar el titular, el administrador o el planificador. Necesita el SQL 012 en la base.
 - Para usar un solo mouse en varias PC con Windows, también sirve «Mouse without Borders» (gratis, dentro de PowerToys de Microsoft): pasás de una PC a otra llevando el mouse al borde de la pantalla.
 
-**Posición estimada por horario:** si no llega posición del buque (de a bordo o del GPS del equipo) desde hace 30 minutos, la carta y la planilla de derrota muestran dónde debería estar según la partida y las velocidades de la ruta:
+### Posición estimada por horario
+Si no llega posición del buque (de a bordo o del GPS del equipo) desde hace 30 minutos, la carta y la planilla de derrota muestran dónde debería estar según la partida y las velocidades de la ruta:
 - El último waypoint pasado queda marcado en la carta («Estimado: …») y en la planilla; el siguiente, resaltado más suave.
 - El tramo en curso se ve punteado, con un punto en la posición estimada.
 - Una nota indica hacia qué waypoint navega y a qué hora llegaría, o si está en una detención o ya arribó.
 - Se actualiza cada minuto. Cuando vuelve a llegar posición real, la estimación desaparece.
 
-**Guía de armado:** en Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Solo pueden unirse PC con un usuario de la misma empresa: desde otra empresa no se ve ni se puede tocar la sala. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
-- Tamaño de letra: de 80 % a 200 %, para leer de lejos.
-Al tocar «Guardar», la pantalla se actualiza en el momento (la TV, en hasta 15 segundos). Si cambian los datos (una operación, la corrección de combustible, un buque), las pantallas también se actualizan solas: la TV en hasta 15 segundos y las PC en hasta 20, sin recargar. Las pantallas solo muestran: no guardan cambios.
+### Guía de armado de la sala
+En Herramientas → Centro de control, «¿Cómo lo querés armar?» muestra los pasos para cada caso: una PC con monitor extra o TV por HDMI, una PC con una o varias TV por WiFi, y varias PC con una principal y otras secundarias. Solo pueden unirse PC con un usuario de la misma empresa: desde otra empresa no se ve ni se puede tocar la sala. Las PC secundarias no necesitan estar en la misma red: se conectan a través de la app.
 
-**TV por WiFi:**
+### TV por WiFi
+Vale para el Centro de control.
 - Cualquier TV con navegador: abrí en la TV la dirección que muestra el centro de control (termina en «?tv»). Aparece un código de 6 números; escribilo en «Vincular TV». La TV queda vinculada 24 horas, solo para ver, sin usuario. Después hay que vincularla de nuevo. «Desvincular TV» la corta antes.
 - Chromecast, Google TV o Android TV: «Transmitir a Chromecast / Google TV» elige la TV desde Chrome y la vincula sola. Otra forma: abrí una pantalla y usá el menú de Chrome ⋮ → Transmitir… → Transmitir pestaña.
 
-**Posición en vivo:** en el paso Seguimiento, el equipo de a bordo (tablet o celular con GPS) tilda «Compartir mi posición con la sala de control». Mientras el GPS esté activo y la operación abierta, manda posición, velocidad y rumbo cada 30 s; con Starlink a bordo alcanza. En tierra, la carta y el seguimiento de esa operación muestran el buque real, su estela y el desvío. Las posiciones se guardan 14 días.
+### Posición en vivo del buque
+En el paso Seguimiento, el equipo de a bordo (tablet o celular con GPS) tilda «Compartir mi posición con la sala de control». Mientras el GPS esté activo y la operación abierta, manda posición, velocidad y rumbo cada 30 s; con Starlink a bordo alcanza. En tierra, la carta y el seguimiento de esa operación muestran el buque real, su estela y el desvío. Las posiciones se guardan 14 días.
 
-**Combustible en vivo** (paso Combustible y panel de pantalla): a bordo a la zarpada, consumido hasta ahora, a bordo ahora (estimado), estimado al arribo y el perfil de consumo del buque. Lo consumido se calcula con la posición de a bordo: horas navegando, remolcando (según el modo del tramo) y detenido, por el consumo del buque y el ajuste por sondajes. Si todavía no llegan posiciones, se calcula con la planilla y la hora.
+### Combustible en vivo
+Paso Combustible y panel de pantalla: a bordo a la zarpada, consumido hasta ahora, a bordo ahora (estimado), estimado al arribo y el perfil de consumo del buque. Lo consumido se calcula con la posición de a bordo: horas navegando, remolcando (según el modo del tramo) y detenido, por el consumo del buque y el ajuste por sondajes. Si todavía no llegan posiciones, se calcula con la planilla y la hora.
 
 ### Seguridad
 Solo para el administrador de la plataforma. Muestra el estado del servidor que informa el monitor de ciberseguridad (disco, memoria, certificado, actualizaciones, IPs bloqueadas, integridad de los archivos) y los incidentes, con su gravedad, el análisis de la IA y lo que el monitor ya hizo solo, por ejemplo bloquear una IP. Cada incidente se marca como resuelto o como falsa alarma. En «Respuesta a incidentes» se pueden cerrar las sesiones de un usuario o bloquearlo. Si una cuenta parece robada: cerrale las sesiones o bloqueala, y después ponele una contraseña inicial nueva y reiniciale el segundo factor desde Cuenta y usuarios.
@@ -264,7 +271,7 @@ Las empresas, su límite de personas y las apps y módulos que tienen habilitado
 ## Ayuda y asistente
 
 Botón «Ayuda» del menú o «?» abajo a la derecha. Tiene tres partes:
-- Asistente: escribí tu pregunta. Responde con el manual, con lo aprendido y con lo que estás viendo en pantalla, y puede ofrecer botones para ir directo a la sección. Con 👍 la respuesta pasa a lo aprendido; con 👎 podés escribir qué esperabas y queda para revisar. Hay un límite de 60 preguntas por día por usuario. Si el asistente con IA no está disponible, responde buscando en el manual.
+- Asistente: escribí tu pregunta. Responde con el manual, con lo aprendido y con lo que estás viendo en pantalla, y puede ofrecer botones para ir directo a la sección. Con 👍 la respuesta pasa a lo aprendido; con 👎 podés escribir qué esperabas y queda para revisar. Hay un límite de 60 preguntas por día por usuario y un cupo general de la IA que se renueva a las 21 h. Las preguntas sugeridas se contestan con el manual y no gastan cupo. Si el asistente con IA no está disponible o se terminó el cupo, responde buscando en el manual.
 - Manual: este manual, con índice y buscador, y «Descargar manual».
 - Aprendizaje (solo administrador de la plataforma): consultas con 👎 para corregir, conocimiento aprendido para editar, activar o desactivar, y alta manual de preguntas y respuestas.
 En modo solo lectura o demo las consultas no se guardan ni se votan.

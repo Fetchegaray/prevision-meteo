@@ -35,8 +35,15 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 | 018_master | sin cambios en la app | Master de empresas, personas y permisos, etapa 1: copia y compara |
 | 019_master_tableros | sin cambios en la app | Master, etapa 2: Tableros toma sus permisos del master |
 | 020_master_bpcal_meteo | 2.9.0 | Master, etapas 3 y 4: BP-cal y esta app toman sus permisos del master |
+| 021_sint | sin cambios en la app | Base de SInt (`Fetchegaray/SInt`), cuarta app del master. La baja de usuarios, las cuentas compartidas, el monitor y la consola tienen en cuenta a SInt |
 
 ---
+
+## Base de datos 021 · 2026-12-25 (la app sigue en 2.9.0, ejecutada)
+### Base de datos
+- **021_sint.sql**: suma SInt (interiores de placares, `Fetchegaray/SInt`) como cuarta app del master, con sus tablas y funciones `sint_*`. Arranca habilitada solo para el superadministrador.
+- Las bajas, las cuentas compartidas, el monitor de seguridad y la consola tienen en cuenta a SInt. Los accesos de las otras tres apps no cambiaron.
+- Punto de retorno: `2026-12-25-antes-de-sint`.
 
 ## [2.9.0] · 2026-12-22
 ### Cambiado
